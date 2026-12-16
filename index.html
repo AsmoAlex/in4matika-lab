@@ -286,6 +286,7 @@ function gate(msg) {
       <button class="pill p-lime" id="lb">Увійти</button>
     </form>
     <p class="hint">Немає коду або загубив? Підійди до вчителя.</p>
+    <p class="hint" style="font-size:12px;margin-top:6px">Входячи, ти погоджуєшся з <a href="${IN4.lessons}privacy.html" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>
   </div></section>`;
   const inp = $('#code'), pwW = $('#pwW');
   const norm = () => inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
