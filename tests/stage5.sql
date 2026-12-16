@@ -20,3 +20,4 @@ begin
   exception when others then r := r || 'учень → приховування: ' || sqlerrm || E'\n'; end;
   raise exception 'ЕТАП 5 (скасовано):%', r;
 end $$;
+-- Wed Dec 16 17:32:45 EET 2026
