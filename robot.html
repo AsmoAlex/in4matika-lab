@@ -20,8 +20,20 @@ h1.h b{color:var(--lime)}
 .stage .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;font-weight:800;opacity:.55;white-space:nowrap}
 .stage .acts{position:absolute;top:14px;right:14px;display:flex;gap:8px}
 .panel{display:grid;gap:14px;align-content:start}
-.grp h3{font:900 15px var(--disp);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
-.grp h3 span{font:800 13px "Manrope";text-transform:none;opacity:.6}
+.grp h3{font:900 15px var(--disp);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grp h3 span{font:800 13px "Manrope";text-transform:none;opacity:.6;margin-left:auto}
+.grp h3 .dot{width:26px;height:26px;border-radius:9px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18);display:none}
+.grp h3 .chev{display:none;font-size:14px;transition:transform .25s}
+@media(max-width:860px){
+  .grp{padding:14px 18px}
+  .grp h3{margin:0;cursor:pointer;min-height:34px}
+  .grp h3 .dot,.grp h3 .chev{display:inline-block}
+  .grp .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+  .grp .body>div{overflow:hidden}
+  .grp.open .body{grid-template-rows:1fr}
+  .grp.open .body>div{padding-top:12px}
+  .grp.open h3 .chev{transform:rotate(180deg)}
+}
 .sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .sw button{aspect-ratio:1;border-radius:14px;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);transition:transform .15s}
 .sw button:hover{transform:translateY(-2px)}
@@ -49,11 +61,11 @@ h1.h b{color:var(--lime)}
       <span class="hint">тягни, щоб повернути ↔</span>
     </div>
     <div class="panel">
-      <div class="card grp"><h3>Худі <span id="nh"></span></h3><div class="sw" data-k="hoodie"></div></div>
-      <div class="card grp"><h3>Акцент <span id="na"></span></h3><div class="sw" data-k="accent"></div></div>
-      <div class="card grp"><h3>Взуття <span id="ns"></span></h3><div class="sw" data-k="shoes"></div></div>
-      <div class="card grp"><h3>Емоція <span id="ne"></span></h3><div class="emo" id="emo"></div>
-        <div class="lvl" style="margin-top:12px">Перевірка: рівень учня <input type="range" min="1" max="10" value="1" id="lv"><b id="lvv">1</b></div></div>
+      <div class="card grp" data-g="hoodie"><h3 role="button" tabindex="0">Худі <span id="nh"></span><i class="dot" id="dhoodie"></i><b class="chev">▼</b></h3><div class="body"><div><div class="sw" data-k="hoodie"></div></div></div></div>
+      <div class="card grp" data-g="accent"><h3 role="button" tabindex="0">Акцент <span id="na"></span><i class="dot" id="daccent"></i><b class="chev">▼</b></h3><div class="body"><div><div class="sw" data-k="accent"></div></div></div></div>
+      <div class="card grp" data-g="shoes"><h3 role="button" tabindex="0">Взуття <span id="ns"></span><i class="dot" id="dshoes"></i><b class="chev">▼</b></h3><div class="body"><div><div class="sw" data-k="shoes"></div></div></div></div>
+      <div class="card grp" data-g="emotion"><h3 role="button" tabindex="0">Емоція <span id="ne"></span><b class="chev">▼</b></h3><div class="body"><div><div class="emo" id="emo"></div>
+        <div class="lvl" style="margin-top:12px">Перевірка: рівень учня <input type="range" min="1" max="10" value="1" id="lv"><b id="lvv">1</b></div></div></div></div>
     </div>
   </div>
   <p class="h" style="color:#fff;font-size:20px;margin-top:30px">Приклади</p>
@@ -79,6 +91,7 @@ function draw() {
     box.innerHTML = Object.entries(C).map(([id, [n, h]]) => `<button title="${n}" aria-label="${n}" aria-pressed="${st[k] === id}" data-id="${id}" style="background:${h}"></button>`).join('');
     box.querySelectorAll('button').forEach(b => b.onclick = () => { st[k] = b.dataset.id; bot.set(st); draw(); });
   });
+  ['hoodie','accent','shoes'].forEach(k => q('#d' + k).style.background = C[st[k]][1]);
   q('#nh').textContent = C[st.hoodie][0]; q('#na').textContent = C[st.accent][0]; q('#ns').textContent = C[st.shoes][0];
   const emo = q('#emo'); emo.innerHTML = '';
   Object.entries(EM).forEach(([id, e]) => {
@@ -92,6 +105,11 @@ function draw() {
   });
   q('#ne').textContent = EM[st.emotion].name;
 }
+document.querySelectorAll('.grp h3').forEach(h => {
+  const tog = () => { const g = h.parentElement, was = g.classList.contains('open'); document.querySelectorAll('.grp').forEach(x => x.classList.remove('open')); if (!was) g.classList.add('open'); };
+  h.onclick = tog; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
+});
+document.querySelector('.grp').classList.add('open');
 q('#lv').oninput = e => { lvl = +e.target.value; q('#lvv').textContent = lvl; draw(); };
 q('#wave').onclick = () => bot.wave();
 q('#spin').onclick = () => bot.spin();

@@ -134,7 +134,7 @@
   }
 
   function frame(cam, w, h, ang) {
-    const a = w / h, half = 13.6;
+    const a = w / h, half = 16;
     if (a >= 1) { cam.left = -half * a; cam.right = half * a; cam.top = half; cam.bottom = -half; }
     else { cam.left = -half; cam.right = half; cam.top = half / a; cam.bottom = -half / a; }
     const r = 40, el = .42;
