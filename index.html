@@ -1,2 +1,230 @@
-<!doctype html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>in4 lab</title>
-<body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#3a5ff0;font:800 20px Arial,sans-serif;color:#fff;text-align:center"><div><img src="assets/baitsy.svg" width="160" alt="Байтси"><p>in4 lab — у розробці</p></div></body></html>
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>in4 — мій кабінет</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%2316161b%22/%3E%3Ctext x=%2232%22 y=%2242%22 font-family=%22Arial Black,Arial,sans-serif%22 font-weight=%22900%22 font-size=%2226%22 text-anchor=%22middle%22 letter-spacing=%22-1.5%22 fill=%22%23fff%22%3Ein%3Ctspan fill=%22%23d3f75b%22%3E4%3C/tspan%3E%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@500;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/in4.css">
+<style>
+body{min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px clamp(14px,4vw,32px)}
+.top .r{display:flex;align-items:center;gap:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,32px) 60px}
+
+/* вхід */
+.gate{min-height:calc(100vh - 80px);display:grid;place-items:center;padding:20px}
+.gate .card{width:min(440px,100%);text-align:center;box-shadow:12px 12px 0 var(--ink);animation:pop .5s both}
+.gate h1{font:900 clamp(30px,6vw,44px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.03em;margin:10px 0 6px}
+.gate h1 b{color:var(--blue)}
+.gate p.s{font-weight:700;opacity:.7;margin-bottom:20px}
+.codein{width:100%;font:700 clamp(22px,5.5vw,30px) var(--mono);text-align:center;letter-spacing:.08em;text-transform:uppercase;border:3px solid var(--ink);border-radius:18px;padding:14px 10px;background:var(--soft)}
+.codein:focus{outline:none;border-color:var(--blue);background:#fff}
+.gate .pill{width:100%;margin-top:14px;font-size:18px;padding:.85em}
+.gate .hint{font-size:13px;font-weight:700;opacity:.6;margin-top:14px}
+
+/* кабінет */
+.tabs{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px;margin:6px 0 18px}
+.tabs button{padding:9px 18px;border-radius:999px;font-weight:800;color:#fff}
+.tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
+.hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
+.ava{background:var(--lime);border-radius:26px;display:grid;place-items:center;padding:20px 10px 14px;position:relative;overflow:hidden;min-height:250px}
+.ava .plate{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:62%;height:16px;border-radius:50%;background:rgba(0,0,0,.12)}
+.ava svg{position:relative;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.ava .soon{position:absolute;top:12px;right:12px;font-size:11px;font-weight:800;background:#fff;border-radius:999px;padding:3px 9px}
+.stat h2{font:900 clamp(26px,4.5vw,44px)/1 var(--disp);text-transform:none;letter-spacing:-.03em}
+.lvl{display:flex;align-items:flex-end;gap:14px;margin:16px 0 10px}
+.lvl .n{font:900 clamp(48px,9vw,80px)/.85 var(--disp);color:var(--blue)}
+.lvl .t{font-weight:800}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.num{border-radius:20px;padding:14px 16px;background:var(--soft)}
+.num b{display:flex;align-items:center;gap:8px;font:900 clamp(22px,3.6vw,32px)/1 var(--disp)}
+.num span{font-size:13px;font-weight:800;opacity:.65}
+.num.c{background:#fdf0c9}
+.num .coin{width:34px;height:34px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
+@media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card h3{font:900 18px/1 var(--disp);text-transform:uppercase;margin-bottom:14px}
+.badges{display:flex;flex-wrap:wrap;gap:8px}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:360px;overflow:auto}
+.hist li{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--soft);border-radius:14px;padding:9px 12px;font-weight:700;font-size:14px}
+.hist .d{display:flex;gap:6px;flex:none;font-weight:800}
+.hist .xp{color:var(--blue)}.hist .cn{color:#a8690a}.hist .neg{color:#d6223a}
+.hist small{display:block;font-size:12px;opacity:.55;font-weight:700}
+.empty{opacity:.6;font-weight:700;font-size:14px}
+
+/* рейтинг */
+.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.lb li{display:grid;grid-template-columns:44px 56px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:10px 16px 10px 10px}
+.lb li.me{outline:4px solid var(--lime)}
+.lb .pl{font:900 20px var(--disp);text-align:center}
+.lb li:nth-child(1) .pl{color:#d99a12}.lb li:nth-child(2) .pl{color:#8b93a7}.lb li:nth-child(3) .pl{color:#c0763a}
+.lb .mini{background:var(--soft);border-radius:14px;height:56px;display:grid;place-items:center}
+.lb .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .bd{font-size:16px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb .lv{text-align:right;font-weight:800;white-space:nowrap}
+.lb .lv b{font:900 20px var(--disp);color:var(--blue)}
+.lb .lv small{display:block;font-size:12px;opacity:.6}
+.foot{margin-top:30px;color:#fff}
+#loading{display:grid;place-items:center;min-height:60vh}
+</style>
+</head>
+<body class="gridbg">
+<header class="top">
+  <a class="logo" href="./" aria-label="in4 — кабінет">in<b>4</b></a>
+  <div class="r" id="topR"></div>
+</header>
+<main id="app"><div id="loading"><span class="spin"></span></div></main>
+
+<div class="modal" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickT">
+  <div class="box">
+    <h3 id="nickT">Обери нікнейм</h3>
+    <p style="font-weight:700;margin-bottom:14px">Його бачитимуть інші в рейтингу. Справжнє ім'я бачить лише вчитель. Обирай уважно — змінити нікнейм зможе тільки вчитель.</p>
+    <form id="nickF" class="field">
+      <input id="nickI" maxlength="16" autocomplete="off" placeholder="Наприклад: Байт_7" aria-label="Нікнейм">
+      <div class="err" id="nickE"></div>
+      <button class="pill p-lime" style="font-size:17px">Готово</button>
+    </form>
+  </div>
+</div>
+
+<script src="assets/in4.js"></script>
+<script>
+const TK = 'in4.student';
+let token = store.get(TK), me = null, tab = 'me';
+
+function topBar() {
+  $('#topR').innerHTML = me
+    ? `<span class="bal" title="Байтси"><span class="coin"></span>${fmt(me.coins)}</span><button class="pill" id="out" title="Вийти">Вийти</button>`
+    : `<a class="pill" href="${IN4.lessons}">Уроки</a>`;
+  const o = $('#out'); if (o) o.onclick = logout;
+}
+
+function gate(msg) {
+  me = null; topBar();
+  $('#app').innerHTML = `<section class="gate"><div class="card">
+    <span class="logo" style="font-size:30px">in<b>4</b></span>
+    <h1>Вхід у <b>in4</b></h1>
+    <p class="s">Введи свій особистий код з картки</p>
+    <form id="lf">
+      <input class="codein" id="code" placeholder="IN4-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Код учня" maxlength="16">
+      <div class="err" id="le" style="margin-top:8px">${esc(msg || '')}</div>
+      <button class="pill p-lime" id="lb">Увійти</button>
+    </form>
+    <p class="hint">Немає коду або загубив? Підійди до вчителя.</p>
+  </div></section>`;
+  const inp = $('#code');
+  inp.addEventListener('input', () => {
+    let v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (v.startsWith('IN4')) v = v.slice(3);
+    v = v.slice(0, 8);
+    inp.value = v ? 'IN4-' + v.slice(0, 4) + (v.length > 4 ? '-' + v.slice(4) : '') : '';
+  });
+  inp.focus();
+  $('#lf').onsubmit = async e => {
+    e.preventDefault();
+    const b = $('#lb'); b.disabled = true; b.innerHTML = '<span class="spin"></span>'; $('#le').textContent = '';
+    try {
+      const r = await rpc('student_login', { p_code: inp.value });
+      token = r.token; store.set(TK, token);
+      await load();
+      if (r.first) toast('Вітаємо в in4! +10 XP і 5 Байтсів за перший вхід 🚀');
+    } catch (err) {
+      $('#le').textContent = err.message; b.disabled = false; b.textContent = 'Увійти';
+    }
+  };
+}
+
+async function load() {
+  try {
+    me = await rpc('student_me', { p_token: token });
+  } catch (e) {
+    token = null; store.set(TK, null);
+    return gate(e.hint === 'net' ? e.message : (e.hint === 'blocked' ? e.message : ''));
+  }
+  topBar(); render();
+  if (!me.nickname) openNick();
+}
+
+function render() {
+  $('#app').innerHTML = `<div class="wrap">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-t="me" aria-selected="${tab === 'me'}">Мій профіль</button>
+      <button role="tab" data-t="lb" aria-selected="${tab === 'lb'}">Рейтинг</button>
+    </div>
+    <div id="view"></div>
+    <div class="foot credit">in4матика · Розробив Смотріч Олександр, вчитель інформатики Чорноморського Ліцею №2</div>
+  </div>`;
+  $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
+  tab === 'me' ? profile() : board();
+}
+
+function profile() {
+  const span = Math.max(1, me.level_to - me.level_from), pct = Math.min(100, (me.xp - me.level_from) / span * 100);
+  $('#view').innerHTML = `
+  <section class="hero">
+    <div class="ava"><span class="soon">3D-персонаж — скоро</span><div class="plate"></div>${pixelHero(me.avatar, 190)}</div>
+    <div class="card stat">
+      <h2>${esc(me.nickname || 'Без нікнейму')}</h2>
+      <p class="muted" style="font-weight:700">${esc(me.real_name)} · ${esc(me.class_label)} клас</p>
+      <div class="lvl"><span class="n">${me.level}</span><span class="t">рівень</span></div>
+      <div class="bar"><i id="xpb"></i></div>
+      <p style="font-weight:800;font-size:14px;margin-top:6px">${fmt(me.xp - me.level_from)} / ${fmt(span)} XP до ${me.level + 1} рівня</p>
+      <div class="nums">
+        <div class="num"><b>${fmt(me.xp)}</b><span>досвід (XP)</span></div>
+        <div class="num c"><b><span class="coin"></span>${fmt(me.coins)}</b><span>Байтси</span></div>
+      </div>
+    </div>
+  </section>
+  <section class="grid2">
+    <div class="card"><h3>Бейджі</h3>
+      <div class="badges">${me.badges.length ? me.badges.map(badgeChip).join('') : '<p class="empty">Поки немає — усе попереду!</p>'}</div>
+    </div>
+    <div class="card"><h3>Історія</h3>
+      ${me.history.length ? `<ul class="hist">${me.history.map(h => `<li><span>${esc(h.reason)}<small>${when(h.created_at)}</small></span><span class="d">
+        ${h.d_xp ? `<span class="xp ${h.d_xp < 0 ? 'neg' : ''}">${h.d_xp > 0 ? '+' : ''}${h.d_xp} XP</span>` : ''}
+        ${h.d_coins ? `<span class="cn ${h.d_coins < 0 ? 'neg' : ''}">${h.d_coins > 0 ? '+' : ''}${h.d_coins}<span class="coin" style="margin-left:3px"></span></span>` : ''}</span></li>`).join('')}</ul>`
+        : '<p class="empty">Тут з\'являтимуться твої нагороди.</p>'}
+    </div>
+  </section>`;
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#xpb').style.width = pct + '%'));
+}
+
+async function board() {
+  $('#view').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  try {
+    const list = await rpc('leaderboard', { p_token: token });
+    $('#view').innerHTML = list.length ? `<ul class="lb">${list.map((s, i) => `<li class="${s.me ? 'me' : ''}">
+      <span class="pl">${i + 1}</span>
+      <span class="mini">${pixelHero(s.avatar, 46)}</span>
+      <span><div class="nm">${esc(s.nickname)}${s.me ? ' · це ти' : ''}</div><div class="bd" title="${esc(s.badges.map(b => b.name).join(', '))}">${s.badges.map(b => esc(b.emoji)).join('') || '<span class="muted" style="font-size:13px;font-weight:700;letter-spacing:0">без бейджів</span>'}</div></span>
+      <span class="lv"><b>${s.level}</b> рів.<small>${fmt(s.xp)} XP</small></span>
+    </li>`).join('')}</ul>` : '<div class="card"><p class="empty">Рейтинг поки порожній.</p></div>';
+  } catch (e) { $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+}
+
+function openNick() {
+  $('#nickModal').classList.add('on'); setTimeout(() => $('#nickI').focus(), 100);
+  $('#nickF').onsubmit = async e => {
+    e.preventDefault(); $('#nickE').textContent = '';
+    try {
+      me = await rpc('student_set_nickname', { p_token: token, p_nickname: $('#nickI').value });
+      $('#nickModal').classList.remove('on'); render(); toast('Чудовий нікнейм!');
+    } catch (err) { $('#nickE').textContent = err.message; }
+  };
+}
+
+async function logout() {
+  try { await rpc('student_logout', { p_token: token }); } catch {}
+  token = null; store.set(TK, null); gate();
+}
+
+token ? load() : gate();
+</script>
+</body>
+</html>
