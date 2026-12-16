@@ -1,3 +1,4 @@
+# in4 lab — конвеєр бази даних
 name: db
 on:
   push:
