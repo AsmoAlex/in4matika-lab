@@ -28,7 +28,8 @@ body{min-height:100vh}
 
 /* кабінет */
 .tabs{display:inline-flex;background:rgba(0,0,0,.18);border-radius:999px;padding:4px;margin:6px 0 18px}
-.tabs button{padding:9px 18px;border-radius:999px;font-weight:800;color:#fff}
+.tabs button{padding:9px 18px;border-radius:999px;font-weight:800;color:#fff;white-space:nowrap}
+@media(max-width:480px){.tabs{display:flex;width:100%}.tabs button{flex:1;padding:9px 6px;font-size:14px}}
 .tabs button[aria-selected=true]{background:#fff;color:var(--ink)}
 .hero{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px}
 @media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr)}}
@@ -72,6 +73,90 @@ body{min-height:100vh}
 .lb .lv small{display:block;font-size:12px;opacity:.6}
 .foot{margin-top:30px;color:#fff}
 #loading{display:grid;place-items:center;min-height:60vh}
+.ava3d{background:radial-gradient(circle at 50% 35%,#fff,#dfe5ff 70%);border-radius:26px;position:relative;min-height:300px;overflow:hidden}
+.ava3d .edit{position:absolute;left:12px;top:12px;font-size:13px;padding:.5em .9em}
+/* робот */
+.rlay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.rlay{grid-template-columns:minmax(0,1fr)}}
+.rstage{position:relative;border-radius:30px;background:radial-gradient(circle at 50% 35%,#fff,#dfe5ff 70%);height:clamp(340px,50vw,560px);overflow:hidden}
+.rstage .acts{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+.rstage .acts .pill{padding:.5em .85em}
+.savebar{position:sticky;bottom:12px;z-index:20;display:flex;gap:8px;justify-content:center;margin-top:14px}
+.panel{display:grid;gap:12px;align-content:start}
+.grp h3{font:900 15px var(--disp);text-transform:uppercase;display:flex;align-items:center;gap:10px;cursor:pointer;min-height:30px;margin:0}
+.grp h3 span{font:800 13px "Manrope";text-transform:none;opacity:.6;margin-left:auto}
+.grp h3 .dot{width:24px;height:24px;border-radius:8px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.grp h3 .chev{font-size:13px;transition:transform .25s}
+.grp .body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s ease}
+.grp .body>div{overflow:hidden}
+.grp.open .body{grid-template-rows:1fr}
+.grp.open .body>div{padding-top:12px}
+.grp.open h3 .chev{transform:rotate(180deg)}
+.grp.off{opacity:.55}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sw button{position:relative;overflow:hidden;aspect-ratio:1;border-radius:14px;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18)}
+.sw button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.06)}
+.sw button.lock{cursor:not-allowed;filter:saturate(.55)}
+.sw button.lock::after{content:"🔒\A" attr(data-l);white-space:pre;position:absolute;inset:0;display:grid;place-items:center;font-size:10px;line-height:1.15;font-weight:800;color:var(--ink);background:rgba(255,255,255,.5)}
+.emo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.emo button{position:relative;aspect-ratio:1;border-radius:14px;background:#0b0f16;border:3px solid transparent;display:grid;place-items:center;overflow:hidden}
+.emo button canvas{width:80%;image-rendering:pixelated}
+.emo button[aria-pressed=true]{border-color:var(--lime)}
+.emo button.lock{opacity:.55;cursor:not-allowed}
+.emo button.lock::after{content:"🔒 " attr(data-l);position:absolute;inset:auto 0 0 0;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.6);padding:2px 0}
+.cos{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.cos button{border-radius:16px;background:var(--soft);border:3px solid transparent;padding:4px;font-weight:800;font-size:12px;display:grid;gap:2px}
+.cos button img{width:100%;aspect-ratio:1}
+.cos button[aria-pressed=true]{border-color:var(--ink);background:#eefbc7}
+.cos .none{display:grid;place-items:center;aspect-ratio:1;font-size:26px}
+/* магазин */
+.shophead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;color:#fff}
+.shophead h2{font:900 clamp(24px,4vw,40px)/1 var(--disp);text-transform:uppercase}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.item{background:#fff;border-radius:26px;padding:12px 12px 16px;display:grid;gap:8px;align-content:start;position:relative;transition:transform .2s}
+.item:hover{transform:translateY(-4px)}
+.item .pic{border-radius:18px;background:radial-gradient(circle at 50% 35%,#fff,#e3e9ff 70%);aspect-ratio:1;display:grid;place-items:center;overflow:hidden}
+.item .pic img{width:100%}
+.item.r-rare .pic{background:radial-gradient(circle at 50% 35%,#fff,#d6f3ff 70%)}
+.item.r-epic .pic{background:radial-gradient(circle at 50% 35%,#fff,#ecdcff 70%)}
+.item.r-legend .pic{background:radial-gradient(circle at 50% 35%,#fff8d6,#ffd96b 75%)}
+.item h3{font:900 17px/1.1 var(--disp);text-transform:uppercase}
+.item p{font-size:13px;font-weight:700;opacity:.7;min-height:2.6em}
+.rar{position:absolute;top:20px;left:20px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:#fff}
+.r-common .rar{color:#6b7280}.r-rare .rar{color:#1e88e5}.r-epic .rar{color:#7c3aed}.r-legend .rar{background:var(--ink);color:#ffc928}
+.item .buy{width:100%}
+@media(max-width:520px){.shop{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item{padding:8px 8px 12px;border-radius:20px}.item h3{font-size:13px}.item p{display:none}.item .buy{font-size:12px;padding:.65em .4em;white-space:normal}.rar{top:14px;left:14px;font-size:10px}}
+.price{display:inline-flex;align-items:center;gap:5px;font-weight:900}
+/* розпаковка */
+.unbox{display:grid;place-items:center;gap:10px;text-align:center;padding:10px 0}
+.unbox .crate{width:200px;height:200px;position:relative;display:grid;place-items:center;pointer-events:none}
+.unbox .lid,.unbox .bx{position:absolute;left:10px;right:10px;background:var(--ink);border:4px solid var(--lime);border-radius:18px}
+.unbox .bx{bottom:0;height:120px;display:grid;place-items:center;color:var(--lime);font:900 34px var(--disp)}
+.unbox .lid{bottom:116px;height:34px;transform-origin:0 100%}
+.unbox.open .lid{animation:lid .7s .9s forwards}
+.unbox .bx{animation:shake .9s}
+.unbox.open .bx{animation:shake .9s,drop .5s 1.2s forwards}
+.unbox .reveal{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transform:scale(.4)}
+.unbox.open .reveal{animation:rev .6s 1.4s cubic-bezier(.3,1.6,.5,1) forwards}
+.unbox .conf{position:absolute;font-size:22px;opacity:0}
+.unbox.open .conf{animation:conf 1.2s 1.5s ease-out forwards}
+@keyframes shake{0%,100%{transform:none}20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+@keyframes lid{to{transform:translateY(-40px) rotate(-35deg);opacity:0}}
+@keyframes drop{to{transform:translateY(60px);opacity:0}}
+@keyframes rev{to{opacity:1;transform:none}}
+@keyframes conf{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
+/* рейтинг: топ-10 */
+.lb li{grid-template-columns:44px 64px minmax(0,1fr) auto}
+.lb .mini{height:64px;overflow:hidden}
+.lb .mini img{width:64px;height:64px}
+.lb li.t1{background:linear-gradient(120deg,#fff3b8,#ffd54a 60%,#ffe680);box-shadow:0 0 0 3px #f2b51c,0 8px 26px rgba(242,181,28,.55);animation:gold 2.6s ease-in-out infinite}
+.lb li.t2{background:linear-gradient(120deg,#f4f6fa,#d5dae3)}
+.lb li.t3{background:linear-gradient(120deg,#ffe9d6,#f0b98a)}
+.lb li.tc{background:var(--tc)}
+@keyframes gold{50%{box-shadow:0 0 0 3px #f2b51c,0 8px 36px rgba(242,181,28,.85)}}
+.topn{display:inline-block;font:900 11px var(--disp);border-radius:999px;padding:3px 8px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:2px}
+.lb li.t1 .topn{background:#16161b;color:#ffd54a}
+
 </style>
 </head>
 <body class="gridbg">
@@ -93,6 +178,9 @@ body{min-height:100vh}
   </div>
 </div>
 
+<div class="modal" id="buyModal" role="dialog" aria-modal="true"><div class="box" id="buyBox"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/robot.js"></script>
 <script src="assets/in4.js"></script>
 <script>
 const TK = 'in4.student';
@@ -154,21 +242,24 @@ async function load() {
 function render() {
   $('#app').innerHTML = `<div class="wrap">
     <div class="tabs" role="tablist">
-      <button role="tab" data-t="me" aria-selected="${tab === 'me'}">Мій профіль</button>
+      <button role="tab" data-t="me" aria-selected="${tab === 'me'}">Профіль</button>
+      <button role="tab" data-t="bot" aria-selected="${tab === 'bot'}">Робот</button>
+      <button role="tab" data-t="shop" aria-selected="${tab === 'shop'}">Магазин</button>
       <button role="tab" data-t="lb" aria-selected="${tab === 'lb'}">Рейтинг</button>
     </div>
     <div id="view"></div>
     <div class="foot credit">in4матика · Розробив Смотріч Олександр, вчитель інформатики Чорноморського Ліцею №2</div>
   </div>`;
-  $$('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; render(); });
-  tab === 'me' ? profile() : board();
+  $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
+  killStage();
+  ({ me: profile, bot: robotTab, shop, lb: board })[tab]();
 }
 
 function profile() {
   const span = Math.max(1, me.level_to - me.level_from), pct = Math.min(100, (me.xp - me.level_from) / span * 100);
   $('#view').innerHTML = `
   <section class="hero">
-    <div class="ava"><span class="soon">3D-персонаж — скоро</span><div class="plate"></div>${pixelHero(me.avatar, 190)}</div>
+    <div class="ava3d" id="ava"><button class="pill edit" onclick="go('bot')">🎨 Змінити</button></div>
     <div class="card stat">
       <h2>${esc(me.nickname || 'Без нікнейму')}</h2>
       <p class="muted" style="font-weight:700">${esc(me.real_name)} · ${esc(me.class_label)} клас</p>
@@ -193,19 +284,142 @@ function profile() {
     </div>
   </section>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $('#xpb').style.width = pct + '%'));
+  mountStage($('#ava'), me.avatar);
 }
 
 async function board() {
   $('#view').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
   try {
     const list = await rpc('leaderboard', { p_token: token });
-    $('#view').innerHTML = list.length ? `<ul class="lb">${list.map((s, i) => `<li class="${s.me ? 'me' : ''}">
+    const TC = ['#eefbc7', '#fde1ee', '#ece4fd', '#dff4ff', '#ffe2dc', '#e0f7ef', '#fff1c7'];
+    $('#view').innerHTML = list.length ? `<ul class="lb">${list.map((s, i) => {
+      const cls = i === 0 ? 't1' : i === 1 ? 't2' : i === 2 ? 't3' : i < 10 ? 'tc' : '';
+      return `<li class="${cls} ${s.me ? 'me' : ''}" ${cls === 'tc' ? `style="--tc:${TC[(i - 3) % TC.length]}"` : ''}>
       <span class="pl">${i + 1}</span>
-      <span class="mini">${pixelHero(s.avatar, 46)}</span>
-      <span><div class="nm">${esc(s.nickname)}${s.me ? ' · це ти' : ''}</div><div class="bd" title="${esc(s.badges.map(b => b.name).join(', '))}">${s.badges.map(b => esc(b.emoji)).join('') || '<span class="muted" style="font-size:13px;font-weight:700;letter-spacing:0">без бейджів</span>'}</div></span>
+      <span class="mini"><img alt="" src="${In4Robot.snapshot(s.avatar, 128)}"></span>
+      <span><div class="nm">${esc(s.nickname)}${i < 10 ? `<span class="topn">ТОП-${i + 1}</span>` : ''}${s.me ? ' · це ти' : ''}</div><div class="bd" title="${esc(s.badges.map(b => b.name).join(', '))}">${s.badges.map(b => esc(b.emoji)).join('') || '<span class="muted" style="font-size:13px;font-weight:700;letter-spacing:0">без бейджів</span>'}</div></span>
       <span class="lv"><b>${s.level}</b> рів.<small>${fmt(s.xp)} XP</small></span>
-    </li>`).join('')}</ul>` : '<div class="card"><p class="empty">Рейтинг поки порожній.</p></div>';
+    </li>`; }).join('')}</ul>` : '<div class="card"><p class="empty">Рейтинг поки порожній.</p></div>';
   } catch (e) { $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+}
+
+let stage = null;
+function killStage() { if (stage) { stage.destroy(); stage = null; } }
+function mountStage(el, av) {
+  killStage();
+  if (!window.THREE || !window.In4Robot) { el.innerHTML += '<p class="empty" style="padding:40px;text-align:center">3D не завантажився</p>'; return; }
+  try { stage = In4Robot.mount(el, av || {}); } catch (e) { el.innerHTML += `<p class="empty" style="padding:40px;text-align:center">Цей браузер не показує 3D</p>`; }
+}
+function go(t) { tab = t; render(); scrollTo({ top: 0, behavior: 'smooth' }); }
+const DEF = { hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'normal', costume: null };
+const curAv = () => Object.assign({}, DEF, me.avatar || {});
+const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Епічне', legend: 'Легендарне' };
+
+/* ---------- вкладка «Робот» ---------- */
+function robotTab() {
+  const C = In4Robot.COLORS, EM = In4Robot.EMOTIONS, COS = In4Robot.COSTUMES, lvl = me.level;
+  let st = curAv(), open = 'cos';
+  const owned = (me.items || []).filter(id => COS[id]);
+  $('#view').innerHTML = `<div class="rlay">
+    <div><div class="rstage" id="rs"><div class="acts"><button class="pill" id="wv">👋</button><button class="pill" id="sp">↻</button></div></div>
+      <div class="savebar"><button class="pill p-lime" id="sv" disabled>Зберегти</button><button class="pill" id="rv" disabled>Скасувати</button></div></div>
+    <div class="panel" id="pn"></div></div>`;
+  mountStage($('#rs'), st);
+  const changed = () => JSON.stringify(st) !== JSON.stringify(curAv());
+  const pix = px => { const c = document.createElement('canvas'); c.width = 16; c.height = 10; const g = c.getContext('2d'), col = { '#': '#4fd6ff', p: '#ff5fa2', y: '#ffc928' };
+    px.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c; };
+  function draw() {
+    const cosOn = !!st.costume;
+    const grp = (k, title, sub, dot, body, off) => `<div class="card grp ${open === k ? 'open' : ''} ${off ? 'off' : ''}" data-g="${k}"><h3 role="button" tabindex="0">${title}<span>${esc(sub)}</span>${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}<b class="chev">▼</b></h3><div class="body"><div>${body}</div></div></div>`;
+    const sw = k => (cosOn ? '<p class="empty" style="margin-bottom:8px">Під костюмом цей колір не видно — зніми костюм, щоб змінити.</p>' : '') +
+      `<div class="sw">${Object.entries(C).map(([id, [n, h, l]]) => `<button title="${n}${l > lvl ? ' — з ' + l + ' рівня' : ''}" aria-label="${n}" aria-pressed="${st[k] === id}" data-k="${k}" data-id="${id}" ${l > lvl ? `class="lock" data-l="${l} рів."` : ''} style="background:${h}"></button>`).join('')}</div>`;
+    $('#pn').innerHTML =
+      grp('cos', 'Костюм', st.costume ? COS[st.costume].name : 'без костюма', '',
+        `<div class="cos"><button data-c="" aria-pressed="${!st.costume}"><span class="none">🙂</span>Без костюма</button>${owned.map(id => `<button data-c="${id}" aria-pressed="${st.costume === id}"><img alt="" src="${In4Robot.snapshot(Object.assign({}, st, { costume: id }), 160)}">${esc(COS[id].name)}</button>`).join('')}</div>
+         ${owned.length ? '' : '<p class="empty" style="margin-top:10px">Костюми купуються в <a href="#" onclick="go(\'shop\');return false">магазині</a> за Байтси.</p>'}`) +
+      grp('hoodie', 'Худі', C[st.hoodie][0], C[st.hoodie][1], sw('hoodie'), cosOn) +
+      grp('accent', 'Акцент', C[st.accent][0], C[st.accent][1], sw('accent'), cosOn) +
+      grp('shoes', 'Взуття', C[st.shoes][0], C[st.shoes][1], sw('shoes'), cosOn) +
+      grp('emo', 'Емоція', EM[st.emotion].name, '', '<div class="emo" id="emo"></div>');
+    const emo = $('#emo');
+    Object.entries(EM).forEach(([id, e]) => {
+      const b = document.createElement('button'); b.title = e.name + (e.lvl > lvl ? ` — з ${e.lvl} рівня` : '');
+      b.setAttribute('aria-pressed', st.emotion === id); b.append(pix(e.px));
+      if (e.lvl > lvl) { b.className = 'lock'; b.dataset.l = e.lvl + ' рів.'; }
+      b.onclick = () => { if (e.lvl > lvl) return toast(`«${e.name}» відкриється на ${e.lvl} рівні`); st.emotion = id; upd(); };
+      emo.append(b);
+    });
+    $$('.grp h3').forEach(h => h.onclick = () => { const k = h.parentElement.dataset.g; open = open === k ? '' : k; draw(); });
+    $$('.sw button').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) return toast('Відкриється на ' + b.dataset.l.replace(' рів.', '') + ' рівні'); st[b.dataset.k] = b.dataset.id; upd(); });
+    $$('.cos button').forEach(b => b.onclick = () => { st.costume = b.dataset.c || null; upd(); });
+    $('#sv').disabled = $('#rv').disabled = !changed();
+  }
+  function upd() { stage && stage.set(st); draw(); }
+  $('#wv').onclick = () => stage && stage.wave();
+  $('#sp').onclick = () => stage && stage.spin();
+  $('#rv').onclick = () => { st = curAv(); upd(); };
+  $('#sv').onclick = async () => {
+    const b = $('#sv'); b.disabled = true;
+    try {
+      me = await rpc('student_set_avatar', { p_token: token, p_hoodie: st.hoodie, p_accent: st.accent, p_shoes: st.shoes, p_emotion: st.emotion, p_costume: st.costume || null });
+      toast('Збережено! Тепер так тебе бачать у рейтингу ✨'); stage && stage.wave(); draw();
+    } catch (e) { toast('⚠️ ' + e.message); b.disabled = false; }
+  };
+  draw();
+}
+
+/* ---------- вкладка «Магазин» ---------- */
+async function shop() {
+  $('#view').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  let list;
+  try { list = await rpc('shop_list', { p_token: token }); } catch (e) { return $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  const av = curAv(), cur = av.costume;
+  $('#view').innerHTML = `<div class="shophead"><h2>Магазин</h2><span class="bal"><span class="coin"></span>${fmt(me.coins)} Байтсів</span></div>
+  <div class="shop">${list.map(it => {
+    const lockL = me.level < it.min_level, poor = me.coins < it.price;
+    const btn = it.owned ? (cur === it.id ? '<button class="pill p-soft buy" disabled>✓ Одягнено</button>' : `<button class="pill p-blue buy" data-wear="${it.id}">Одягнути</button>`)
+      : lockL ? `<button class="pill buy" disabled>🔒 з ${it.min_level} рівня</button>`
+      : poor ? `<button class="pill buy" disabled>Не вистачає ${fmt(it.price - me.coins)} <span class="coin"></span></button>`
+      : `<button class="pill p-lime buy" data-buy="${it.id}">Купити · <span class="price"><span class="coin"></span>${fmt(it.price)}</span></button>`;
+    return `<div class="item r-${esc(it.rarity)}"><span class="rar">${RAR[it.rarity] || ''}</span>
+      <div class="pic"><img alt="" loading="lazy" src="${In4Robot.snapshot(Object.assign({}, av, { costume: it.id }), 300)}"></div>
+      <h3>${esc(it.name)}</h3><p>${esc(it.description)}</p>
+      ${it.owned ? '' : `<span class="price"><span class="coin"></span>${fmt(it.price)}${it.min_level > 1 ? `<span class="muted" style="font-size:12px;margin-left:6px">· з ${it.min_level} рів.</span>` : ''}</span>`}
+      ${btn}</div>`; }).join('')}</div>`;
+  $$('[data-buy]').forEach(b => b.onclick = () => confirmBuy(list.find(x => x.id === b.dataset.buy)));
+  $$('[data-wear]').forEach(b => b.onclick = () => wear(b.dataset.wear));
+}
+async function wear(id) {
+  const a = curAv();
+  try { me = await rpc('student_set_avatar', { p_token: token, p_hoodie: a.hoodie, p_accent: a.accent, p_shoes: a.shoes, p_emotion: a.emotion, p_costume: id }); toast('Одягнено!'); topBar(); go('me'); }
+  catch (e) { toast('⚠️ ' + e.message); }
+}
+function confirmBuy(it) {
+  const m = $('#buyModal'), box = $('#buyBox');
+  box.innerHTML = `<h3>Купити «${esc(it.name)}»?</h3>
+    <div class="item r-${esc(it.rarity)}" style="box-shadow:none;padding:0"><div class="pic"><img alt="" src="${In4Robot.snapshot(Object.assign({}, curAv(), { costume: it.id }), 300)}"></div></div>
+    <p style="font-weight:800;margin:14px 0">Ціна: <span class="price"><span class="coin"></span>${fmt(it.price)}</span> · після покупки залишиться ${fmt(me.coins - it.price)}</p>
+    <div class="err" id="bE"></div>
+    <div class="row"><button class="pill p-lime" id="bY">Купити</button><button class="pill" id="bN">Не зараз</button></div>`;
+  m.classList.add('on');
+  $('#bN').onclick = () => m.classList.remove('on');
+  $('#bY').onclick = async () => {
+    $('#bY').disabled = true;
+    try {
+      me = await rpc('shop_buy', { p_token: token, p_item: it.id });
+      topBar(); unbox(it);
+    } catch (e) { $('#bE').textContent = e.message; $('#bY').disabled = false; }
+  };
+}
+function unbox(it) {
+  const conf = ['✨', '⭐', '🎉', '💛', '✨', '🎊', '⭐', '💙'].map((e, i) => { const a = i / 8 * Math.PI * 2; return `<span class="conf" style="--x:${Math.round(Math.cos(a) * 130)}px;--y:${Math.round(Math.sin(a) * 110)}px;left:90px;top:80px">${e}</span>`; }).join('');
+  $('#buyBox').innerHTML = `<div class="unbox" id="ub"><div class="crate"><div class="bx">in4</div><div class="lid"></div>
+    <img class="reveal" alt="" src="${In4Robot.snapshot(Object.assign({}, curAv(), { costume: it.id, emotion: 'wow' }), 300)}">${conf}</div>
+    <h3 style="margin:6px 0 0">${esc(it.name)} — твій!</h3>
+    <div class="row" style="justify-content:center"><button class="pill p-lime" id="uW">Одягнути зараз</button><button class="pill" id="uL">Пізніше</button></div></div>`;
+  requestAnimationFrame(() => $('#ub').classList.add('open'));
+  $('#uW').onclick = () => { $('#buyModal').classList.remove('on'); wear(it.id); };
+  $('#uL').onclick = () => { $('#buyModal').classList.remove('on'); shop(); };
 }
 
 function openNick() {
@@ -221,7 +435,7 @@ function openNick() {
 
 async function logout() {
   try { await rpc('student_logout', { p_token: token }); } catch {}
-  token = null; store.set(TK, null); gate();
+  killStage(); token = null; store.set(TK, null); gate();
 }
 
 token ? load() : gate();
