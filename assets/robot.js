@@ -201,6 +201,83 @@
           crys.rotation.y = t * 1.6; crys.material.emissiveIntensity = 1.1 + Math.sin(t * 4) * .5;
           spk.forEach((p, i) => { const a = t * 2.2 + i / spk.length * Math.PI * 2, r = 2.2 + Math.sin(t * 3 + i) * .5; p.position.set(Math.cos(a) * r, Math.sin(t * 2 + i) * 1.4, Math.sin(a) * r); p.rotation.set(t * 3, t * 2, 0); p.material.opacity = .55 + .45 * Math.sin(t * 5 + i); });
         });
+      } },
+    'costume-kawaii': { name: 'Аніме-няшка', c: ['#ffb3d6', '#ffffff', '#ff7eb9'], glow: '#ff8fd0', phones: false, fx: 'rare', fxc: '#ff8cc6', anim: 'kawaii',
+      extra(k) {
+        const pink = k.m('#ff4fa0'), soft = k.m('#ffd6ea'), white = k.m('#ffffff');
+        // котячі вушка
+        [-1, 1].forEach(sx => {
+          k.box(2.8, 1.4, 2.2, 'hoodie', sx * 3.4, 9, 0, k.head);
+          k.box(2, 1.2, 1.8, 'hoodie', sx * 3.4, 10.4, 0, k.head);
+          k.box(1.1, 1, 1.3, 'hoodie', sx * 3.4, 11.6, 0, k.head);
+          k.box(1.5, 1.8, .3, soft, sx * 3.4, 9.3, 1.12, k.head);
+        });
+        // великий бант
+        const bow = new k.T.Group(); bow.position.set(0, 10.1, 3.9); bow.scale.setScalar(1.35); k.head.add(bow);
+        k.box(1.3, 1.3, 1.1, pink, 0, -.65, 0, bow);
+        const wl = k.box(2.4, 2, .9, pink, -1.6, -1, 0, bow); wl.rotation.z = .25;
+        const wr = k.box(2.4, 2, .9, pink, 1.6, -1, 0, bow); wr.rotation.z = -.25;
+        k.tick(t => { bow.rotation.z = Math.sin(t * 3) * .07; });
+        // рум'янець на рамці екрана
+        [-1, 1].forEach(sx => k.box(1.5, .55, .2, k.m('#ff7eb9', '#ff3d8e'), sx * 2.9, 1.0, 4.62, k.head));
+        // спідничка-рюші
+        k.box(9.4, .9, 7.4, white, 0, 3.5, 0);
+        k.box(9.9, .55, 7.9, soft, 0, 3.15, 0);
+        // сердечка, що злітають
+        const H = ['.#.#.', '#####', '#####', '.###.', '..#..'], hs = [];
+        for (let n = 0; n < 6; n++) {
+          const g = new k.T.Group(), mat = new k.T.MeshBasicMaterial({ color: n % 2 ? '#ff5fa2' : '#ffb3d6', transparent: true });
+          H.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') { const b = new k.T.Mesh(new k.T.BoxGeometry(.32, .32, .32), mat); b.position.set((x - 2) * .32, (4 - y) * .32, 0); g.add(b); } }));
+          g.userData = { a: n / 6 * Math.PI * 2, off: n / 6 }; k.rig.add(g); hs.push(g);
+        }
+        k.tick(t => hs.forEach(g => { const u = g.userData, ph = (t * .28 + u.off) % 1; g.position.set(Math.cos(u.a + t * .4) * 8.5, 6 + ph * 16, Math.sin(u.a + t * .4) * 5); g.children[0].material.opacity = Math.sin(ph * Math.PI); g.rotation.y = Math.sin(t * 2 + u.a) * .5; }));
+      } },
+    'costume-kpop': { name: 'K-pop Айдол', c: ['#f3f0fb', '#9b7bff', '#ffffff'], glow: '#d7b8ff', phones: false, fx: 'epic', fxc: '#c9a7ff', anim: 'kpop',
+      extra(k) {
+        const hA = k.m('#c8b4ff'), hB = k.m('#9ff0dc'), dark = k.m('#2a2a30');
+        // волосся: лавандове з м'ятним пасмом
+        k.box(11.9, 1.7, 9.9, hA, 0, 8.6, -.1, k.head);
+        k.box(11.9, 6.2, 1.4, hA, 0, 2.9, -4.95, k.head);
+        [-1, 1].forEach(sx => { k.box(1.2, 6, 7.4, hA, sx * 6.05, 3.2, -1, k.head); k.box(1.2, 6.4, 1.6, sx < 0 ? hB : hA, sx * 6.05, .6, 3.6, k.head); });
+        k.box(1.3, 1.8, 10, hB, -2.6, 8.6, -.1, k.head);
+        [[-3.6, -2.2, .18, hA, 1.2], [-.6, -2.6, -.1, hA, 1.6], [2.6, -2, -.22, hA, 1.3], [-2.2, 1.2, .1, hB, 1], [1.2, 1.6, -.15, hA, 1.2], [3.9, .6, -.3, hA, .9]]
+          .forEach(([x, z, r, m, h]) => { const b = k.box(3.3, h, 3.2, m, x, 10, z, k.head); b.rotation.z = r; });
+        [[-4.1, hA, -.25], [-1.9, hB, -.2], [.3, hA, -.15], [2.5, hA, -.1], [4.4, hB, -.05]].forEach(([x, m, r]) => { const b = k.box(2.4, 1.5, .9, m, x, 7.75, 4.85, k.head); b.rotation.z = r; });
+        // гарнітура-мікрофон
+        k.box(.35, .35, 4.6, dark, 5.95, 2.3, 2.2, k.head);
+        k.box(2.2, .35, .35, dark, 4.9, 2.3, 4.5, k.head);
+        k.box(.8, .8, .8, k.m('#3a3a44', '#6b4bff'), 3.6, 1.95, 4.6, k.head);
+        // сценічний піджак: лацкани й блискітки
+        [-1, 1].forEach(sx => k.box(.6, 4.6, .3, 'accent', sx * 1.7, 4.4, 3.05));
+        const seq = k.m('#e7dcff', '#b48cff');
+        [[-3, 7.6], [2.9, 6.4], [-2.6, 5.2], [3.1, 8.3], [0, 8.6]].forEach(([x, y]) => k.box(.45, .45, .2, seq, x, y, 3.08));
+      } },
+    'costume-rock': { name: 'Неформал', c: ['#1d1d24', '#e0245e', '#111114'], glow: '#ff3d7f', phones: false, fx: 'rare', fxc: '#ff3d7f', anim: 'rock',
+      extra(k) {
+        const hair = k.m('#d4145a'), black = k.m('#16161b');
+        const silver = new k.T.MeshStandardMaterial({ color: '#dfe3ea', metalness: .9, roughness: .25 });
+        // малинове волосся з довгим чубчиком на один бік
+        k.box(11.9, 1.9, 9.9, hair, 0, 8.6, -.1, k.head);
+        k.box(11.9, 8.6, 1.4, hair, 0, -.4, -4.95, k.head);
+        k.box(1.3, 8.4, 9, hair, -6.05, .2, -.25, k.head);
+        k.box(1.3, 1.95, 10, black, 3.2, 8.6, -.1, k.head);
+        [[-3.8, -2, .35], [-1.6, .6, .15], [.6, -2.4, -.1], [2.4, 1, -.3], [-.4, 2.6, .05], [3.8, -1.2, -.45]].forEach(([x, z, r], i) => {
+          const sp = k.box(1.6, 2.6, 1.6, hair, x, 10.2, z, k.head); sp.rotation.z = r; sp.rotation.x = z * .06;
+          k.box(.9, .9, .9, i % 2 ? black : hair, x - r * 2.2, 12.4, z, k.head).rotation.z = r;
+        });
+        const f1 = k.box(5.4, 1.7, .9, hair, -2.4, 7.5, 4.85, k.head); f1.rotation.z = .12;
+        k.box(2.2, 1.8, .9, hair, -4.2, 5.9, 4.85, k.head);
+        k.box(1.2, 1.4, .9, hair, -4.7, 4.5, 4.85, k.head);
+        // пірсинг: гвоздики та кільце у вусі, гвоздик на рамці
+        [[6.4, 1.6], [5.6, 2.2]].forEach(([y, z]) => k.box(.38, .38, .38, silver, 5.68, y, z, k.head));
+        const ring = new k.T.Mesh(new k.T.TorusGeometry(.5, .13, 8, 20), silver); ring.position.set(5.75, 4.4, 2.3); ring.rotation.y = Math.PI / 2; k.head.add(ring);
+        k.box(.35, .35, .3, silver, 3.9, 7.3, 4.62, k.head);
+        // пояс із заклепками і ланцюжок
+        k.box(8.4, .6, 6.4, black, 0, 4.15, 0);
+        [-3, -1.5, 0, 1.5, 3].forEach(x => k.box(.42, .42, .25, silver, x, 4.22, 3.22));
+        for (let i = 0; i < 7; i++) { const a = i / 6 * Math.PI; k.box(.32, .32, .32, silver, 2.2 + Math.sin(a) * .2 + i * .25, 4.0 - Math.sin(a) * 1.1, 3.3); }
+        // шипи на плечах
+        k.arms.forEach(a => [-.55, .55].forEach(z => { const sp = new k.T.Mesh(new k.T.ConeGeometry(.42, 1.1, 4), silver); sp.position.set(0, .5, z); sp.castShadow = true; a.add(sp); }));
       } }
   };
 
@@ -321,6 +398,21 @@
           const a = Math.sin(t * 7);
           arms[0].rotation.x = -1.25 + a * .45; arms[1].rotation.x = -1.25 - a * .45;
           rig.rotation.z = a * .04;
+        } else if (anim === 'kawaii') {
+          const c = Math.max(0, Math.sin(t * 1.3));
+          arms[0].rotation.x = -.4 - c * 1.9; arms[1].rotation.x = -.4 - c * 1.9;
+          arms[0].rotation.z = -c * .55; arms[1].rotation.z = c * .55;
+          head.rotation.z = Math.sin(t * 1.6) * .14; rig.position.y = Math.abs(Math.sin(t * 2.6)) * .45;
+        } else if (anim === 'kpop') {
+          const ph = Math.floor(t * 1.4) % 4, e = Math.sin((t * 1.4 % 1) * Math.PI);
+          if (ph === 0 || ph === 2) { arms[0].rotation.x = -2.9; arms[1].rotation.x = -2.9; arms[0].rotation.z = -.45; arms[1].rotation.z = .45; }
+          else if (ph === 1) { arms[1].rotation.x = -1.5 - e * .3; arms[0].rotation.x = .2; arms[1].rotation.z = .3; }
+          else { arms[0].rotation.x = -1.5 - e * .3; arms[1].rotation.x = .2; arms[0].rotation.z = -.3; }
+          rig.rotation.z = Math.sin(t * 2.8) * .06; rig.position.y = Math.abs(Math.sin(t * 4.4)) * .5;
+        } else if (anim === 'rock') {
+          head.rotation.x = Math.max(0, Math.sin(t * 6)) * .16;
+          arms[1].rotation.x = -2.8 + Math.sin(t * 6) * .12; arms[1].rotation.z = .25;
+          arms[0].rotation.x = Math.sin(t * 3) * .15; rig.position.y = Math.max(0, Math.sin(t * 6)) * .3;
         } else if (anim === 'wizard') {
           arms[0].rotation.x = Math.sin(t * 2.2) * .1; arms[1].rotation.x = -.15 + Math.sin(t * 1.3) * .05;
         } else {
