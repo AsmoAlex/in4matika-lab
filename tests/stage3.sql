@@ -34,3 +34,4 @@ begin
   r := r || 'рейтинг showcase: ' || ((public.leaderboard(t)) -> 0 -> 'showcase')::text || E'\n';
   raise exception 'ЕТАП 3 (скасовано):%', r;
 end $$;
+-- Wed Dec 16 16:16:06 EET 2026
