@@ -38,6 +38,11 @@ h1.h b{color:var(--lime)}
 .sw button{aspect-ratio:1;border-radius:14px;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);transition:transform .15s}
 .sw button:hover{transform:translateY(-2px)}
 .sw button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.08)}
+.sw button{position:relative;overflow:hidden}
+.sw button.lock{cursor:not-allowed;filter:saturate(.55)}
+.sw button.lock::after{content:"🔒\A" attr(data-l);white-space:pre;position:absolute;inset:0;display:grid;place-items:center;font-size:10px;line-height:1.15;font-weight:800;color:var(--ink);background:rgba(255,255,255,.5);text-align:center}
+.gallery button.lock img{filter:grayscale(.6) opacity(.6)}
+.gallery .need{font-size:11px;opacity:.6}
 .emo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .emo button{position:relative;aspect-ratio:1;border-radius:14px;background:#0b0f16;border:3px solid transparent;display:grid;place-items:center;overflow:hidden}
 .emo button canvas{width:80%;image-rendering:pixelated}
@@ -75,7 +80,7 @@ h1.h b{color:var(--lime)}
 <script src="assets/robot.js"></script>
 <script>
 const C = In4Robot.COLORS, EM = In4Robot.EMOTIONS;
-let st = { hoodie: 'orange', accent: 'teal', shoes: 'yellow', emotion: 'happy' }, lvl = 1;
+let st = { hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'happy' }, lvl = 1;
 const bot = In4Robot.mount(document.getElementById('stage'), st);
 const q = s => document.querySelector(s);
 
@@ -88,8 +93,8 @@ function pixPreview(px) {
 function draw() {
   document.querySelectorAll('.sw').forEach(box => {
     const k = box.dataset.k;
-    box.innerHTML = Object.entries(C).map(([id, [n, h]]) => `<button title="${n}" aria-label="${n}" aria-pressed="${st[k] === id}" data-id="${id}" style="background:${h}"></button>`).join('');
-    box.querySelectorAll('button').forEach(b => b.onclick = () => { st[k] = b.dataset.id; bot.set(st); draw(); });
+    box.innerHTML = Object.entries(C).map(([id, [n, h, l]]) => `<button title="${n}${l > lvl ? ' — відкриється на ' + l + ' рівні' : ''}" aria-label="${n}${l > lvl ? ', відкриється на ' + l + ' рівні' : ''}" aria-pressed="${st[k] === id}" data-id="${id}" ${l > lvl ? `class="lock" data-l="${l} рів."` : ''} style="background:${h}"></button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) return; st[k] = b.dataset.id; bot.set(st); draw(); });
   });
   ['hoodie','accent','shoes'].forEach(k => q('#d' + k).style.background = C[st[k]][1]);
   q('#nh').textContent = C[st.hoodie][0]; q('#na').textContent = C[st.accent][0]; q('#ns').textContent = C[st.shoes][0];
@@ -110,23 +115,26 @@ document.querySelectorAll('.grp h3').forEach(h => {
   h.onclick = tog; h.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tog(); } };
 });
 document.querySelector('.grp').classList.add('open');
-q('#lv').oninput = e => { lvl = +e.target.value; q('#lvv').textContent = lvl; draw(); };
+q('#lv').oninput = e => { lvl = +e.target.value; q('#lvv').textContent = lvl; draw(); drawGal(); };
 q('#wave').onclick = () => bot.wave();
 q('#spin').onclick = () => bot.spin();
-const keys = Object.keys(C), pick = a => a[Math.floor(Math.random() * a.length)];
-q('#rnd').onclick = () => { st.hoodie = pick(keys); st.accent = pick(keys.filter(k => k !== st.hoodie)); st.shoes = pick(keys); bot.set(st); draw(); };
+const pick = a => a[Math.floor(Math.random() * a.length)], open = () => Object.keys(C).filter(k => C[k][2] <= lvl);
+q('#rnd').onclick = () => { const k = open(); st.hoodie = pick(k); st.accent = pick(k.filter(x => x !== st.hoodie)); st.shoes = pick(k); bot.set(st); draw(); };
 draw();
 
 const PRE = [
+  ['Старт', { hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'happy' }],
   ['Класика', { hoodie: 'orange', accent: 'teal', shoes: 'yellow', emotion: 'happy' }],
   ['Лайм', { hoodie: 'lime', accent: 'black', shoes: 'white', emotion: 'wow' }],
   ['Рожевий', { hoodie: 'pink', accent: 'white', shoes: 'pink', emotion: 'love' }],
   ['Нічний', { hoodie: 'black', accent: 'red', shoes: 'red', emotion: 'angry' }],
-  ['Небо', { hoodie: 'sky', accent: 'yellow', shoes: 'blue', emotion: 'normal' }],
-  ['Фіолет', { hoodie: 'violet', accent: 'mint', shoes: 'black', emotion: 'sleepy' }]
+  ['Небо', { hoodie: 'sky', accent: 'yellow', shoes: 'blue', emotion: 'normal' }]
 ];
-q('#gal').innerHTML = PRE.map(([n, o], i) => `<button data-i="${i}"><img alt="${n}" src="${In4Robot.snapshot(o, 240)}">${n}</button>`).join('');
-q('#gal').querySelectorAll('button').forEach(b => b.onclick = () => { st = Object.assign({}, PRE[b.dataset.i][1]); bot.set(st); bot.wave(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); });
+function drawGal() {
+  q('#gal').innerHTML = PRE.map(([n, o], i) => { const need = In4Robot.needLevel(o); return `<button data-i="${i}" class="${need > lvl ? 'lock' : ''}"><img alt="${n}" src="${In4Robot.snapshot(o, 240)}">${n}${need > lvl ? `<span class="need">🔒 з ${need} рівня</span>` : ''}</button>`; }).join('');
+  q('#gal').querySelectorAll('button').forEach(b => b.onclick = () => { if (b.classList.contains('lock')) return; st = Object.assign({}, PRE[b.dataset.i][1]); bot.set(st); bot.wave(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); });
+}
+drawGal();
 </script>
 </body>
 </html>

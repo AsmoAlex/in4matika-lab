@@ -5,11 +5,13 @@
      const png = In4Robot.snapshot({...}, 256);   // картинка для рейтингу
 */
 (function () {
+  /* [назва, колір, рівень відкриття]. На 1 рівні — 5 базових */
   const COLORS = {
-    orange: ['Помаранчевий', '#ff7a1a'], lime: ['Салатовий', '#b9e83a'], blue: ['Синій', '#3a5ff0'],
-    pink: ['Рожевий', '#f2559b'], violet: ['Фіолетовий', '#9b7bf0'], red: ['Червоний', '#ff4632'],
-    teal: ['Бірюзовий', '#18b8b0'], yellow: ['Жовтий', '#ffc928'], white: ['Білий', '#eef0f4'],
-    black: ['Чорний', '#1c1e23'], mint: ['М\'ятний', '#7fe3b8'], sky: ['Небесний', '#6ec6ff']
+    blue: ['Синій', '#3a5ff0', 1], orange: ['Помаранчевий', '#ff7a1a', 1], lime: ['Салатовий', '#b9e83a', 1],
+    white: ['Білий', '#eef0f4', 1], black: ['Чорний', '#1c1e23', 1],
+    red: ['Червоний', '#ff4632', 2], pink: ['Рожевий', '#f2559b', 3], teal: ['Бірюзовий', '#18b8b0', 4],
+    yellow: ['Жовтий', '#ffc928', 5], sky: ['Небесний', '#6ec6ff', 6], violet: ['Фіолетовий', '#9b7bf0', 7],
+    mint: ['М\'ятний', '#7fe3b8', 8]
   };
   const ANTHRACITE = '#30343b', SCREEN = '#0b0f16', GLOW = '#4fd6ff';
 
@@ -48,7 +50,9 @@
   }
 
   const hex = k => (COLORS[k] ? COLORS[k][1] : k) || '#888';
-  const norm = o => Object.assign({ hoodie: 'orange', accent: 'teal', shoes: 'yellow', emotion: 'normal' }, o || {});
+  const norm = o => Object.assign({ hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'normal' }, o || {});
+  /* мінімальний рівень, з якого доступний такий вигляд */
+  const needLevel = o => { o = norm(o); return Math.max(...['hoodie', 'accent', 'shoes'].map(k => (COLORS[o[k]] || [0, 0, 1])[2]), (E[o.emotion] || E.normal).lvl); };
 
   function build(T, opts) {
     const o = norm(opts);
@@ -204,5 +208,5 @@
     return url;
   }
 
-  window.In4Robot = { COLORS, EMOTIONS: E, mount, snapshot };
+  window.In4Robot = { COLORS, EMOTIONS: E, mount, snapshot, needLevel };
 })();
