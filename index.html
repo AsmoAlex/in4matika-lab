@@ -254,7 +254,7 @@ function gate(msg) {
     <h1>Вхід у <b>in4</b></h1>
     <p class="s">Учням — код з картки. Вчителю — логін і пароль.</p>
     <form id="lf">
-      <input class="codein" id="code" placeholder="IN4-XXXX-XXXX або логін" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Код учня або логін вчителя" maxlength="40">
+      <input class="codein" id="code" placeholder="Код IN4-… або логін" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Код учня або логін вчителя" maxlength="40">
       <div class="pw" id="pwW" hidden><input class="codein" id="pw" type="password" placeholder="Пароль вчителя" autocomplete="current-password" aria-label="Пароль"></div>
       <div class="err" id="le" style="margin-top:8px">${esc(msg || '')}</div>
       <button class="pill p-lime" id="lb">Увійти</button>
