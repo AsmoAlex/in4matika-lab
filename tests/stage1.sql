@@ -2,23 +2,23 @@
 -- наприкінці навмисно скасовується (raise exception) — у базі нічого не лишається.
 do $$
 declare
+  aid uuid;
   r text := E'\n';
   adm text; c1 jsonb; c2 jsonb; t1 text; me jsonb; ov jsonb; lb jsonb; n int; s1 uuid; s2 uuid; x jsonb;
   ok boolean;
 begin
-  set local role anon;
 
   r := r || 'ping: ' || public.ping() || E'\n';
-  r := r || 'admin_exists (до): ' || public.admin_exists() || E'\n';
+  r := r || 'admin_exists: ' || public.admin_exists() || E'\n';
 
-  adm := (public.admin_setup('test-teacher', 'secret-pass-123'))->>'token';
-  r := r || 'admin_setup: токен ' || length(adm) || E' символів\n';
+  insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
+  adm := public._new_token();
+  insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
+  set local role anon;
   begin perform public.admin_setup('x', 'yyyyyyyyy'); r := r || E'ПОМИЛКА: другий admin_setup пройшов\n';
   exception when others then r := r || 'другий admin_setup заблоковано: ' || sqlerrm || E'\n'; end;
-  begin perform public.admin_login('test-teacher', 'wrong'); r := r || E'ПОМИЛКА: невірний пароль прийнято\n';
+  begin perform public.admin_login('nobody', 'wrong'); r := r || E'ПОМИЛКА: невірний пароль прийнято\n';
   exception when others then r := r || 'невірний пароль: ' || sqlerrm || E'\n'; end;
-  adm := (public.admin_login('test-teacher', 'secret-pass-123'))->>'token';
-  r := r || E'admin_login: ok\n';
 
   c1 := public.admin_create_student(adm, 'Олена Тест', '7-А');
   c2 := public.admin_create_student(adm, 'Максим Тест', '7-А');

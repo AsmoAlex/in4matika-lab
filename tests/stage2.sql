@@ -1,9 +1,11 @@
 -- Магазин і робот. Відкочується.
 do $$
-declare r text := E'\n'; adm text; t text; sid uuid; me jsonb; sh jsonb;
+declare aid uuid; r text := E'\n'; adm text; t text; sid uuid; me jsonb; sh jsonb;
 begin
+  insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
+  adm := public._new_token();
+  insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
   set local role anon;
-  adm := (public.admin_setup('shop-test', 'secret-pass-123'))->>'token';
   sid := ((public.admin_create_student(adm, 'Покупець', '7'))->>'id')::uuid;
   t := (public.student_login((public.admin_reset_code(adm, sid))->>'code'))->>'token';
   sh := public.shop_list(t);

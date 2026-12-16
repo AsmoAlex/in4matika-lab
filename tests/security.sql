@@ -1,9 +1,11 @@
 -- Безпека: учень не має доступу до адмінки, службових функцій і таблиць. Відкочується.
 do $$
-declare r text := E'\n'; adm text; t1 text; s1 uuid; n int;
+declare aid uuid; r text := E'\n'; adm text; t1 text; s1 uuid; n int;
 begin
+  insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
+  adm := public._new_token();
+  insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
   set local role anon;
-  adm := (public.admin_setup('sec-test', 'secret-pass-123'))->>'token';
   s1 := ((public.admin_create_student(adm, 'Тест Безпеки', '7'))->>'id')::uuid;
   perform public.admin_update_student(adm, s1, null, null, null, true);
   begin perform public.student_login((public.admin_reset_code(adm, s1))->>'code'); r := r || E'ПОМИЛКА: заблокований увійшов\n';
