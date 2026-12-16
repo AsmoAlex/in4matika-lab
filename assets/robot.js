@@ -56,7 +56,7 @@
 
   /* Костюми — повністю змінюють вигляд. Обличчя-екран з емоцією лишається. */
   const COSTUMES = {
-    'costume-frog': { name: 'Жабеня', c: ['#5cc23c', '#3d8f27', '#3d8f27'], glow: '#b6ff6a', phones: false,
+    'costume-frog': { name: 'Робожаб', c: ['#5cc23c', '#3d8f27', '#3d8f27'], glow: '#b6ff6a', phones: false,
       extra(k) {
         [-1, 1].forEach(sx => {
           k.box(3.2, 3, 3, k.m('#5cc23c'), sx * 2.7, 8.6, .6, k.head);
@@ -65,13 +65,13 @@
         });
         k.box(5, 3, .4, k.m('#b8f08f'), 0, 4.6, 3.05);
       } },
-    'costume-ninja': { name: 'Ніндзя', c: ['#1c1e23', '#d8262c', '#1c1e23'], glow: '#ff6a5a', phones: false,
+    'costume-ninja': { name: 'Кібер-ніндзя', c: ['#1c1e23', '#d8262c', '#1c1e23'], glow: '#ff6a5a', phones: false,
       extra(k) {
         k.box(11.4, 1.3, 9.4, 'accent', 0, 6.8, 0, k.head);
         [-1, 1].forEach(sx => { const t = k.box(1.1, .5, 4, 'accent', sx * 1.4, 6.9, -6.2, k.head); t.rotation.x = .35; t.rotation.y = sx * .25; });
         k.box(11.4, 2.2, .5, 'hoodie', 0, -.2, 4.55, k.head);
       } },
-    'costume-pumpkin': { name: 'Гарбуз', c: ['#ff8a1c', '#3c7d26', '#3c7d26'], glow: '#ffb020', phones: false, fx: 'rare', fxc: '#ffb020',
+    'costume-pumpkin': { name: 'Пампкін', c: ['#ff8a1c', '#3c7d26', '#3c7d26'], glow: '#ffb020', phones: false, fx: 'rare', fxc: '#ffb020',
       extra(k) {
         const rib = k.m('#e0680a');
         [-3.6, 0, 3.6].forEach(x => { k.box(1, .4, 9.2, rib, x, 9, 0, k.head); k.box(1, 9.2, .4, rib, x, 0, -4.6, k.head); });
@@ -79,14 +79,14 @@
         k.box(1.4, 2.4, 1.4, k.m('#4f8a2c'), 0, 9, 0, k.head);
         const leaf = k.box(3, .4, 1.8, k.m('#6cc04a'), 1.8, 10.2, 0, k.head); leaf.rotation.z = -.35;
       } },
-    'costume-mummy': { name: 'Мумія', c: ['#e9dfc6', '#cdbf9c', '#cdbf9c'], glow: '#9dff6a', phones: false, fx: 'rare', fxc: '#9dff6a',
+    'costume-mummy': { name: 'Мумійо', c: ['#e9dfc6', '#cdbf9c', '#cdbf9c'], glow: '#9dff6a', phones: false, fx: 'rare', fxc: '#9dff6a',
       extra(k) {
         const band = k.m('#f7f1e1');
         [[1.2, .12], [3.6, -.1], [8.3, .08]].forEach(([y, r]) => { const b = k.box(11.3, .8, 9.3, band, 0, y, 0, k.head); b.rotation.z = r; });
         [[4.6, -.08], [6.2, .1], [7.6, -.05]].forEach(([y, r]) => { const b = k.box(8.3, .7, 6.3, band, 0, y, 0); b.rotation.z = r; });
         const t = k.box(.8, 3, .3, band, 3.6, -1.6, 4.65, k.head); t.rotation.z = .25;
       } },
-    'costume-astro': { name: 'Астронавт', c: ['#f2f2f2', '#ff7a1a', '#f2f2f2'], glow: '#7ff0ff', phones: false, fx: 'rare', fxc: '#5fd8ff',
+    'costume-astro': { name: 'Хьюстон', c: ['#f2f2f2', '#ff7a1a', '#f2f2f2'], glow: '#7ff0ff', phones: false, fx: 'rare', fxc: '#5fd8ff',
       extra(k) {
         k.box(6.4, 5.4, 2.4, k.m('#d9dde5'), 0, 4.6, -4.1);
         k.box(1.2, 3, 1.2, 'accent', -2, 5.8, -5.4);
@@ -98,7 +98,7 @@
         k.box(1.2, 1.2, .6, k.m('#d8262c'), -3, 4.9, 3.05);
         k.box(1.2, 1.2, .6, k.m('#3a5ff0'), -1.4, 4.9, 3.05);
       } },
-    'costume-angler': { name: 'Глибоководна риба', c: ['#ff7d8f', '#e2546a', '#e2546a'], glow: '#ffe36b', phones: false, fx: 'epic', fxc: '#ffe36b',
+    'costume-angler': { name: 'Глибоководна рибімба', c: ['#ff7d8f', '#e2546a', '#e2546a'], glow: '#ffe36b', phones: false, fx: 'epic', fxc: '#ffe36b',
       extra(k) {
         k.box(.5, 4, .5, 'accent', 0, 9, 1.6, k.head);
         k.box(.5, .5, 3.4, 'accent', 0, 12.8, 3.1, k.head);
@@ -119,7 +119,7 @@
         const cape = k.box(9.6, 8.8, .6, k.m('#c8102e'), 0, 1.4, -3.4); cape.rotation.x = .08;
         k.box(9.8, .9, 6.6, k.m('#ffffff'), 0, 8.6, 0);
       } },
-    'costume-elf': { name: 'Ельф', c: ['#2f9e44', '#e03131', '#e03131'], glow: '#9dff8a', phones: false,
+    'costume-elf': { name: 'Ельф-бот', c: ['#2f9e44', '#e03131', '#e03131'], glow: '#9dff8a', phones: false,
       extra(k) {
         const skin = k.m('#ffd2a8');
         [-1, 1].forEach(sx => { const e = k.box(3.8, 1.8, 1.4, skin, sx * 7, 4.2, .5, k.head); e.rotation.z = sx * .5; const tip = k.box(1.8, 1.1, 1.1, skin, sx * 8.7, 5.8, .5, k.head); tip.rotation.z = sx * .9; });
@@ -130,7 +130,7 @@
         k.tick(t => { bell.rotation.z = Math.sin(t * 6) * .4; });
         [-2.4, 0, 2.4].forEach(x => k.box(1.6, 1.2, .5, 'accent', x, 8.4, 3.1));
       } },
-    'costume-nicholas': { name: 'Святий Миколай', c: ['#d42a2a', '#ffffff', '#1c1e23'], glow: '#ffe9c2', phones: false, fx: 'rare', fxc: '#ffffff',
+    'costume-nicholas': { name: 'Кібер-Миколай', c: ['#d42a2a', '#ffffff', '#1c1e23'], glow: '#ffe9c2', phones: false, fx: 'rare', fxc: '#ffffff',
       extra(k) {
         const fur = k.m('#ffffff'), red = k.m('#d42a2a');
         k.box(11.6, 1.6, 9.6, fur, 0, 8.4, 0, k.head);
@@ -165,7 +165,7 @@
           D[d].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') k.box(s, s, 1.2, mat, ox + (x - 2) * s, 9.2 + (6 - y) * s, 0, k.head); }));
         });
       } },
-    'costume-icezombie': { name: 'Зимовий зомбі', c: ['#9fdcff', '#e8f8ff', '#6fb6e0'], glow: '#c9f6ff', phones: false, fx: 'epic', fxc: '#bff2ff', anim: 'zombie',
+    'costume-icezombie': { name: 'Крижаний зомбі', c: ['#9fdcff', '#e8f8ff', '#6fb6e0'], glow: '#c9f6ff', phones: false, fx: 'epic', fxc: '#bff2ff', anim: 'zombie',
       face: ['................', '................', '..##......#.#...', '..##.......#....', '..........#.#...', '................', '..#.#.#.#.#.#...', '...#.#.#.#.#....', '................', '................'],
       extra(k) {
         ['hoodie', 'accent'].forEach(n => { const m = k.mats[n]; m.transparent = true; m.opacity = .88; m.emissive.set('#3aa6e0'); m.emissiveIntensity = .22; m.roughness = .15; m.metalness = .1; });
@@ -176,7 +176,7 @@
         k.box(.3, 3, .3, crack, -4.6, 2, 4.55, k.head).rotation.z = .4;
         k.box(.3, 2.4, .3, crack, 3.8, 5.6, 4.55, k.head).rotation.z = -.5;
       } },
-    'costume-wizard': { name: 'Воїн-Маг', c: ['#3b4a9f', '#ffc928', '#2a2f4a'], glow: '#9fe8ff', phones: false, fx: 'legend', fxc: '#8fe3ff', anim: 'wizard',
+    'costume-wizard': { name: 'Магістр Бамбалейо', c: ['#3b4a9f', '#ffc928', '#2a2f4a'], glow: '#9fe8ff', phones: false, fx: 'legend', fxc: '#8fe3ff', anim: 'wizard',
       extra(k) {
         const robe = k.mats.hoodie, star = k.m('#ffc928', '#7a5200'), beard = k.m('#f1f1f1'), staffM = k.m('#7a4a22');
         k.box(9, 8.6, 7, robe, 0, .3, 0);

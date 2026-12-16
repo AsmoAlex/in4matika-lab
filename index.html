@@ -318,9 +318,19 @@ function gate(msg) {
   pwW.dataset.asked = '1';
 }
 
+/* назви костюмів і фонів беремо з бази (вчитель може їх перейменувати) */
+let namesSynced = false;
+async function syncNames() {
+  if (namesSynced || !token) return;
+  try {
+    const list = await rpc('shop_list', { p_token: token }); namesSynced = true;
+    list.forEach(it => { if (In4Robot.COSTUMES[it.id]) In4Robot.COSTUMES[it.id].name = it.name; if (window.In4Bg && In4Bg.LIST[it.id]) In4Bg.LIST[it.id].name = it.name; });
+  } catch (e) {}
+}
 async function load() {
   try {
     me = await rpc('student_me', { p_token: token });
+    await syncNames();
   } catch (e) {
     token = null; store.set(TK, null);
     return gate(e.hint === 'net' ? e.message : (e.hint === 'blocked' ? e.message : ''));
