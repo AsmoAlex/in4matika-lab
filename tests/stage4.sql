@@ -26,3 +26,4 @@ begin
   r := r || 'фонів у магазині: ' || (select count(*) from jsonb_array_elements(public.shop_list(t)) e where e->>'kind' = 'bg') || E'\n';
   raise exception 'ЕТАП 4 (скасовано):%', r;
 end $$;
+-- Wed Dec 16 17:02:47 EET 2026
