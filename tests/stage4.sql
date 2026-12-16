@@ -16,7 +16,7 @@ begin
   r := r || 'купив фон, coins=' || (me->>'coins') || ' items=' || (me->'items')::text || E'\n';
   me := public.student_set_bg(t, 'bg-winter');
   r := r || 'фон: ' || coalesce(me->'avatar'->>'bg', 'null') || E'\n';
-  me := public.student_set_avatar(t, 'red', 'lime', 'white', 'happy', null);
+  me := public.student_set_avatar(t, 'orange', 'lime', 'white', 'happy', null);
   r := r || 'після зміни кольорів фон лишився: ' || coalesce(me->'avatar'->>'bg', 'null') || E'\n';
   begin perform public.student_set_avatar(t, 'blue', 'lime', 'white', 'happy', 'bg-winter'); r := r || E'ПОМИЛКА: фон як костюм\n';
   exception when others then r := r || 'фон як костюм: ' || sqlerrm || E'\n'; end;
@@ -26,4 +26,4 @@ begin
   r := r || 'фонів у магазині: ' || (select count(*) from jsonb_array_elements(public.shop_list(t)) e where e->>'kind' = 'bg') || E'\n';
   raise exception 'ЕТАП 4 (скасовано):%', r;
 end $$;
--- Wed Dec 16 17:02:47 EET 2026
+-- Wed Dec 16 17:05:38 EET 2026
