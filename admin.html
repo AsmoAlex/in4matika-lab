@@ -78,6 +78,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .hist li{display:flex;justify-content:space-between;gap:10px;background:var(--soft);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700}
 .sw{display:flex;align-items:center;gap:10px;font-weight:800}
 .sw input{width:22px;height:22px;accent-color:#d6223a}
+.av{width:40px;height:40px;border-radius:12px;background:var(--soft);float:left;margin-right:10px}
+.icard{background:#fff;border-radius:22px;padding:12px;display:grid;gap:8px;align-content:start}
+.icard img{width:100%;aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fff,#e3e9ff 70%)}
+.icard.off{opacity:.55}
+.icard b{font:900 15px var(--disp);text-transform:uppercase}
+.icard .two input{width:100%}
 @media print{
   body *{visibility:hidden}
   #printArea,#printArea *{visibility:visible}
@@ -95,9 +101,12 @@ td.num,th.num{text-align:right;white-space:nowrap}
   <b id="selN">0</b>
   <button class="pill p-lime" id="sAward">🏆 Нагородити</button>
   <button class="pill p-vio" id="sBadge">🏅 Бейдж</button>
+  <button class="pill p-pink" id="sGift">🎁 Річ</button>
   <button class="pill" id="sClear">Скасувати</button>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/robot.js"></script>
 <script src="assets/in4.js"></script>
 <script>
 const TK = 'in4.admin';
@@ -163,7 +172,7 @@ function shell() {
   $('#app').innerHTML = `<header class="top">
     <span class="logo">in<b>4</b></span><span class="tt">Адмінка</span>
     <nav role="tablist">
-      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="lg">Журнал</button>
+      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="it">Магазин</button><button data-t="lg">Журнал</button>
     </nav>
     <a class="pill" href="./" target="_blank" rel="noopener">Кабінет учня ↗</a>
     <button class="pill p-ink" id="lo">Вийти</button>
@@ -174,7 +183,7 @@ function shell() {
 }
 function view() {
   $$('.top nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
-  ({ st: students, bd: badges, lg: ledger })[tab]();
+  ({ st: students, bd: badges, it: itemsTab, lg: ledger })[tab]();
   selUI();
 }
 
@@ -205,7 +214,7 @@ function students() {
       <th>Учень</th><th class="hide-m">Клас</th><th class="num">Рів.</th><th class="num hide-m">XP</th><th class="num">Байтси</th><th class="hide-m">Бейджі</th><th class="hide-m">Заходив</th><th style="width:44px"></th></tr></thead>
     <tbody>${list.map(s => `<tr class="st ${sel.has(s.id) ? 'sel' : ''} ${s.blocked ? 'blk' : ''}" data-id="${s.id}">
       <td><input type="checkbox" class="cb" data-c="${s.id}" ${sel.has(s.id) ? 'checked' : ''} aria-label="Вибрати"></td>
-      <td class="nm">${esc(s.real_name)} ${s.blocked ? '<span class="tag">заблоковано</span>' : ''}<small>${s.nickname ? '@' + esc(s.nickname) : 'нікнейм не обрано'} · код …${esc(s.code_tail)}</small></td>
+      <td class="nm"><img class="av" alt="" src="${window.In4Robot ? In4Robot.snapshot(s.avatar || {}, 80) : ''}">${esc(s.real_name)} ${s.blocked ? '<span class="tag">заблоковано</span>' : ''}<small>${s.nickname ? '@' + esc(s.nickname) : 'нікнейм не обрано'} · код …${esc(s.code_tail)}</small></td>
       <td class="hide-m">${esc(s.class_label)}</td>
       <td class="num">${s.level}</td><td class="num hide-m">${fmt(s.xp)}</td>
       <td class="num">${fmt(s.coins)} <span class="coin"></span></td>
@@ -233,6 +242,7 @@ function selUI() {
 $('#sClear').onclick = () => { sel.clear(); view(); };
 $('#sAward').onclick = () => award([...sel]);
 $('#sBadge').onclick = () => giveBadge([...sel]);
+$('#sGift').onclick = () => giftItem([...sel]);
 const nameOf = id => { const s = data.students.find(x => x.id === id); return s ? s.real_name : '?'; };
 
 /* додати учнів + картки з кодами */
@@ -332,6 +342,10 @@ async function studentCard(id) {
     <p class="sect">Бейджі</p>
     <div class="row">${s.badges.length ? s.badges.map(bid => { const b = data.badges.find(x => x.id === bid) || { id: bid, name: bid, emoji: '🏅' };
       return `<span class="badge bc-${esc(b.color || 'lime')}"><span class="e">${esc(b.emoji)}</span>${esc(b.name)} <button title="Забрати бейдж" data-tb="${esc(bid)}" style="font-weight:900;margin-left:4px">×</button></span>`; }).join('') : '<span class="muted" style="font-weight:700">немає</span>'}</div>
+    <p class="sect">Речі з магазину</p>
+    <div class="row">${(s.items || []).length ? s.items.map(iid => { const it = data.items.find(x => x.id === iid) || { name: iid };
+      return `<span class="badge bc-pink">🎽 ${esc(it.name)}${s.avatar && s.avatar.costume === iid ? ' · одягнено' : ''} <button title="Забрати річ" data-ti="${esc(iid)}" style="font-weight:900;margin-left:4px">×</button></span>`; }).join('') : '<span class="muted" style="font-weight:700">немає</span>'}
+      <button class="pill p-soft" id="cG" style="padding:.45em .9em;font-size:13px">🎁 Подарувати</button></div>
     <p class="sect">Історія</p><ul class="hist" id="ch"><li><span class="spin"></span></li></ul>
     <p class="sect">Доступ</p>
     <div class="row"><button class="pill p-soft" id="cR">🔑 Видати новий код</button><button class="pill" id="cD"><span class="danger">Видалити учня</span></button><button class="pill p-ink" onclick="closeM()">Закрити</button></div>`);
@@ -344,6 +358,8 @@ async function studentCard(id) {
       await refresh(); view(); studentCard(id);
     } catch (err) { $('#ce').textContent = err.message; }
   };
+  $('#cG').onclick = () => giftItem([id]);
+  $$('[data-ti]').forEach(b => b.onclick = async () => { if (!confirm('Забрати цю річ в учня?')) return; await act('admin_take_item', { p_student: id, p_item: b.dataset.ti }, 'Річ забрано'); await refresh(); view(); studentCard(id); });
   $$('[data-tb]').forEach(b => b.onclick = async () => { await act('admin_take_badge', { p_student: id, p_badge: b.dataset.tb }, 'Бейдж забрано'); await refresh(); view(); studentCard(id); });
   $('#cR').onclick = async () => {
     if (!confirm(`Видати новий код для «${s.real_name}»? Старий код перестане працювати.`)) return;
@@ -392,12 +408,53 @@ function badgeForm(b = {}) {
   };
 }
 
+/* ---------- магазин ---------- */
+const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Епічне', legend: 'Легендарне' };
+function itemsTab() {
+  const I = data.items || [];
+  $('#v').innerHTML = `<div class="tool"><p style="font:900 20px var(--disp);text-transform:uppercase;flex:1">Магазин костюмів</p>
+    <span class="muted" style="font-weight:700;font-size:14px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
+  <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${I.map(it => {
+    const n = data.students.filter(s => (s.items || []).includes(it.id)).length;
+    return `<form class="icard ${it.active ? '' : 'off'}" data-i="${esc(it.id)}">
+      <img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id, emotion: 'happy' }, 220) : ''}">
+      <b>${esc(it.name)}</b><span class="muted" style="font-size:12px;font-weight:800">${RAR[it.rarity] || it.rarity} · мають: ${n}</span>
+      <label class="field">Назва<input name="n" value="${esc(it.name)}" maxlength="40"></label>
+      <label class="field">Опис<input name="d" value="${esc(it.description)}" maxlength="120"></label>
+      <div class="two"><label class="field">Ціна, Байтси<input name="p" type="number" min="0" value="${it.price}"></label><label class="field">З рівня<input name="l" type="number" min="1" value="${it.min_level}"></label></div>
+      <label class="sw" style="font-size:14px"><input type="checkbox" name="a" ${it.active ? 'checked' : ''} style="accent-color:var(--blue)"> У продажу</label>
+      <div class="row"><button class="pill p-blue">Зберегти</button><button type="button" class="pill" data-g="${esc(it.id)}">🎁 Подарувати</button></div>
+    </form>`; }).join('')}</div>`;
+  $$('.icard').forEach(f => f.onsubmit = async e => {
+    e.preventDefault();
+    await act('admin_save_item', { p_id: f.dataset.i, p_name: f.n.value, p_description: f.d.value, p_price: +f.p.value, p_min_level: +f.l.value, p_active: f.a.checked }, 'Збережено');
+    await refresh(); view();
+  });
+  $$('[data-g]').forEach(b => b.onclick = () => { tab = 'st'; view(); toast('Позначте учнів і натисніть «🎁 Річ»'); });
+}
+function giftItem(ids) {
+  if (!ids.length) return;
+  let pick = null;
+  openM(`<h3>Подарувати річ</h3><div class="who">${ids.map(nameOf).map(esc).join(', ')}</div>
+    <p class="sect">Оберіть річ</p>
+    <div class="bgrid">${(data.items || []).map(it => `<button type="button" class="bopt" data-it="${esc(it.id)}" aria-pressed="false"><img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id }, 140) : ''}" style="width:100%;border-radius:12px">${esc(it.name)}<small>${it.price} Байтсів</small></button>`).join('')}</div>
+    <p class="muted" style="font-weight:700;font-size:13px;margin-top:10px">Байтси учнів не списуються. Учень побачить подарунок в історії.</p>
+    <div class="err" id="gE"></div>
+    <div class="row" style="margin-top:10px"><button class="pill p-lime" id="gY">Подарувати</button><button class="pill" onclick="closeM()">Скасувати</button></div>`);
+  $$('[data-it]').forEach(b => b.onclick = () => { $$('[data-it]').forEach(x => x.setAttribute('aria-pressed', 'false')); b.setAttribute('aria-pressed', 'true'); pick = b.dataset.it; });
+  $('#gY').onclick = async () => {
+    if (!pick) return $('#gE').textContent = 'Оберіть річ.';
+    try { const n = await act('admin_give_item', { p_students: ids, p_item: pick }); closeM(); toast(n ? `Подаровано: ${n} уч.` : 'У них уже є ця річ'); sel.clear(); await refresh(); view(); }
+    catch (err) { $('#gE').textContent = err.message; }
+  };
+}
+
 /* ---------- журнал ---------- */
 async function ledger() {
   $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
   try {
     const L = await rpc('admin_ledger', { p_token: token, p_student: null });
-    const src = { admin: 'вчитель', system: 'система', badge: 'бейдж', task: 'завдання', shop: 'магазин' };
+    const src = { admin: 'вчитель', system: 'система', badge: 'бейдж', task: 'завдання', shop: 'магазин', gift: 'подарунок' };
     $('#v').innerHTML = `<p style="font:900 20px var(--disp);text-transform:uppercase;margin-bottom:12px">Журнал нарахувань</p>
     ${L.length ? `<div class="tbl"><table class="lg"><thead><tr><th>Коли</th><th>Учень</th><th>Що</th><th class="num">XP</th><th class="num">Байтси</th><th class="hide-m">Джерело</th></tr></thead><tbody>
     ${L.map(x => `<tr><td class="muted" style="white-space:nowrap">${when(x.created_at)}</td><td>${esc(x.real_name)}${x.nickname ? `<br><span class="muted" style="font-size:12px">@${esc(x.nickname)}</span>` : ''}</td><td>${esc(x.reason)}</td>
