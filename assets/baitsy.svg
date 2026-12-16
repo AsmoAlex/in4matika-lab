@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Байтси">
+  <defs>
+    <radialGradient id="face" cx="35%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#fff6c2"/><stop offset=".25" stop-color="#ffd84a"/><stop offset=".65" stop-color="#e8a815"/><stop offset="1" stop-color="#b9780a"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff1a8"/><stop offset=".45" stop-color="#e0a010"/><stop offset="1" stop-color="#8a5506"/>
+    </linearGradient>
+    <linearGradient id="rimIn" x1="1" y1="1" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff1a8"/><stop offset=".5" stop-color="#d4960f"/><stop offset="1" stop-color="#9a6207"/>
+    </linearGradient>
+    <linearGradient id="sym" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d99a12"/><stop offset="1" stop-color="#9c5f06"/>
+    </linearGradient>
+    <g id="b">
+      <rect x="40" y="16" width="5" height="12" rx="1.5"/><rect x="51" y="16" width="5" height="12" rx="1.5"/>
+      <rect x="40" y="73" width="5" height="12" rx="1.5"/><rect x="51" y="73" width="5" height="12" rx="1.5"/>
+      <path fill-rule="evenodd" d="M33 25h36v11H45v9h12.5a15.5 15.5 0 0 1 0 31H33zM45 56v9h11.5a4.5 4.5 0 0 0 0-9z"/>
+    </g>
+  </defs>
+  <!-- зубчастий гурт -->
+  <circle cx="50" cy="50" r="48" fill="#7a4a05"/>
+  <circle cx="50" cy="50" r="47" fill="url(#rim)" stroke="#6b4004" stroke-width="1"/>
+  <circle cx="50" cy="50" r="45.5" fill="none" stroke="#fff3b0" stroke-opacity=".55" stroke-width="1.4" stroke-dasharray="1.2 2.2"/>
+  <!-- поле монети -->
+  <circle cx="50" cy="50" r="40" fill="url(#rimIn)"/>
+  <circle cx="50" cy="50" r="37.5" fill="url(#face)"/>
+  <circle cx="50" cy="50" r="33" fill="none" stroke="#a8690a" stroke-opacity=".45" stroke-width="1.2"/>
+  <!-- рельєфна Б: тінь, світло, тіло -->
+  <g transform="translate(50 50) scale(.82) translate(-50 -50) rotate(14 50 50)">
+    <use href="#b" fill="#6b4004" transform="translate(1.2 1.4)"/>
+    <use href="#b" fill="#fff7c8" transform="translate(-.9 -1)"/>
+    <use href="#b" fill="url(#sym)"/>
+  </g>
+  <!-- блиск -->
+  <path d="M22 34a32 32 0 0 1 26-20" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-linecap="round"/>
+</svg>
