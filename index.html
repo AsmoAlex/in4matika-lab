@@ -157,6 +157,58 @@ body{min-height:100vh}
 .topn{display:inline-block;font:900 11px var(--disp);border-radius:999px;padding:3px 8px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:2px}
 .lb li.t1 .topn{background:#16161b;color:#ffd54a}
 
+/* вхід */
+.gate .pw{margin-top:10px}
+/* профіль: дії, бейджі */
+.ava3d .avact{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;z-index:2}
+.ava3d .avact .pill{font-size:13px;padding:.55em .9em}
+.ava3d{min-height:340px}
+.rk{color:var(--blue)}.rk.g{color:#c98a00}
+.card h3 .sub{font:800 13px Manrope;opacity:.5;margin-left:6px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;max-height:420px;overflow:auto;padding:4px}
+.bt{position:relative;display:grid;justify-items:center;gap:2px;text-align:center;background:var(--soft);border-radius:18px;padding:10px 6px;border:3px solid transparent;transition:transform .15s}
+.bt:hover{transform:translateY(-2px)}
+.bt .art{display:block;width:72px;height:72px}
+.bt b{font-size:13px;line-height:1.15}
+.bt small{font-size:11px;font-weight:700;opacity:.55;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bt.on{border-color:var(--ink);background:#fff6cf}
+.bt.on::after{content:"⭐";position:absolute;top:4px;right:6px;font-size:16px}
+.bt.top{background:linear-gradient(140deg,#fff7d1,#ffe17a)}
+/* QR і фото */
+.qrw{display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:520px){.qrw{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
+#qrc{width:220px;height:220px;display:grid;place-items:center;border-radius:14px;overflow:hidden;background:#fff}
+#qrc img,#qrc canvas{display:block}
+#qrc.dead{opacity:.15;filter:blur(3px)}
+.qrt{font:900 20px var(--disp);color:var(--blue);margin:10px 0 4px}
+.ph{display:grid;place-items:center;min-height:300px;background:var(--soft);border-radius:18px;overflow:hidden}
+.ph img{width:100%;display:block}
+/* рейтинг: великі аватари з наліпками */
+.lb li{grid-template-columns:40px 124px minmax(0,1fr) auto;padding:10px 18px 10px 10px}
+.lb .mini{height:124px;width:124px;overflow:visible;position:relative;border-radius:22px;background:radial-gradient(circle at 50% 35%,#fff,#dfe5ff 75%)}
+.lb .mini img{width:124px;height:124px}
+.lb .stk{position:absolute;width:40px;height:40px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.lb .stk svg{width:100%;height:100%;display:block}
+.lb .stk.tp{width:48px;height:48px;top:-10px;left:-12px;transform:rotate(-10deg)}
+.lb .stk.s0{right:-10px;bottom:-6px;transform:rotate(8deg)}
+.lb .stk.s1{right:24px;bottom:-12px;transform:rotate(-6deg)}
+.lb .stk.s2{right:-12px;bottom:30px;transform:rotate(12deg)}
+.lb .bd{font-size:13px;font-weight:700;opacity:.6;letter-spacing:0}
+.lb .nm{font-size:18px}
+@media(max-width:520px){.lb li{grid-template-columns:28px 96px minmax(0,1fr);padding:8px 10px 8px 6px;gap:10px}.lb .mini,.lb .mini img{width:96px;height:96px}.lb .lv{grid-column:3;text-align:left}.lb .lv small{display:inline;margin-left:6px}.lb .stk{width:32px;height:32px}.lb .stk.tp{width:40px;height:40px}.lb .nm{font-size:16px}}
+/* магазин: яскравіші картки рідкісних речей */
+.item .kd{position:absolute;top:20px;right:20px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--ink);color:#fff}
+.item .pic.bp img{width:70%}
+.item.r-rare{background:linear-gradient(160deg,#fff 40%,#d3efff);box-shadow:0 0 0 3px #5fb8ff}
+.item.r-rare .pic{background:radial-gradient(circle at 50% 35%,#fff,#9fdcff 80%)}
+.item.r-epic{background:linear-gradient(160deg,#f7f0ff 30%,#d9c2ff);box-shadow:0 0 0 3px #9b5cff,0 10px 30px rgba(124,58,237,.45)}
+.item.r-epic .pic{background:radial-gradient(circle at 50% 35%,#fff,#c6a3ff 80%)}
+.item.r-legend{background:linear-gradient(160deg,#fff8d6 20%,#ffd24a);box-shadow:0 0 0 3px #f2b51c,0 10px 34px rgba(242,181,28,.6);overflow:hidden}
+.item.r-legend .pic{background:radial-gradient(circle at 50% 35%,#fffbe8,#ffc928 80%)}
+.item.r-legend::before{content:"";position:absolute;inset:-40%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.75) 50%,transparent 58%);animation:shine 3.2s ease-in-out infinite;pointer-events:none;z-index:1}
+.item.r-legend>*{position:relative;z-index:2}.item.r-legend .rar,.item.r-legend .kd{position:absolute;z-index:3}
+@keyframes shine{0%{transform:translateX(-60%)}60%,100%{transform:translateX(60%)}}
+.modal .item.r-legend::before{display:none}
 </style>
 </head>
 <body class="gridbg">
@@ -180,7 +232,9 @@ body{min-height:100vh}
 
 <div class="modal" id="buyModal" role="dialog" aria-modal="true"><div class="box" id="buyBox"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="assets/robot.js"></script>
+<script src="assets/badges.js"></script>
 <script src="assets/in4.js"></script>
 <script>
 const TK = 'in4.student';
@@ -198,26 +252,34 @@ function gate(msg) {
   $('#app').innerHTML = `<section class="gate"><div class="card">
     <span class="logo" style="font-size:30px">in<b>4</b></span>
     <h1>Вхід у <b>in4</b></h1>
-    <p class="s">Введи свій особистий код з картки</p>
+    <p class="s">Учням — код з картки. Вчителю — логін і пароль.</p>
     <form id="lf">
-      <input class="codein" id="code" placeholder="IN4-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" aria-label="Код учня" maxlength="16">
+      <input class="codein" id="code" placeholder="IN4-XXXX-XXXX або логін" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Код учня або логін вчителя" maxlength="40">
+      <div class="pw" id="pwW" hidden><input class="codein" id="pw" type="password" placeholder="Пароль вчителя" autocomplete="current-password" aria-label="Пароль"></div>
       <div class="err" id="le" style="margin-top:8px">${esc(msg || '')}</div>
       <button class="pill p-lime" id="lb">Увійти</button>
     </form>
     <p class="hint">Немає коду або загубив? Підійди до вчителя.</p>
   </div></section>`;
-  const inp = $('#code');
-  inp.addEventListener('input', () => {
-    let v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (v.startsWith('IN4')) v = v.slice(3);
-    v = v.slice(0, 8);
-    inp.value = v ? 'IN4-' + v.slice(0, 4) + (v.length > 4 ? '-' + v.slice(4) : '') : '';
-  });
+  const inp = $('#code'), pwW = $('#pwW');
+  const norm = () => inp.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const isCode = () => /^IN4[A-Z0-9]{8}$/.test(norm());
+  const looksTeacher = () => { const v = inp.value.trim(); return v.length >= 3 && !/^in4/i.test(v); };
+  inp.addEventListener('input', () => { $('#le').textContent = ''; const t = looksTeacher(); inp.style.textTransform = t ? 'none' : ''; inp.style.letterSpacing = t ? '0' : ''; if (t) pwW.hidden = false; else if (!$('#pw').value) pwW.hidden = true; });
   inp.focus();
   $('#lf').onsubmit = async e => {
     e.preventDefault();
+    const pw = $('#pw').value;
+    if (!isCode() && !pw) {
+      if (/^in4/i.test(inp.value.trim()) && norm().length < 11 && pwW.hidden) return $('#le').textContent = 'Код має вигляд IN4-XXXX-XXXX (після IN4 — 8 символів).';
+      pwW.hidden = false; $('#pw').focus(); return $('#le').textContent = pwW.dataset.asked ? 'Введи пароль.' : '';
+    }
     const b = $('#lb'); b.disabled = true; b.innerHTML = '<span class="spin"></span>'; $('#le').textContent = '';
     try {
+      if (pw && !isCode()) {
+        const r = await rpc('admin_login', { p_username: inp.value.trim(), p_password: pw });
+        store.set('in4.admin', r.token); location.href = 'admin.html'; return;
+      }
       const r = await rpc('student_login', { p_code: inp.value });
       token = r.token; store.set(TK, token);
       await load();
@@ -226,6 +288,7 @@ function gate(msg) {
       $('#le').textContent = err.message; b.disabled = false; b.textContent = 'Увійти';
     }
   };
+  pwW.dataset.asked = '1';
 }
 
 async function load() {
@@ -259,10 +322,11 @@ function profile() {
   const span = Math.max(1, me.level_to - me.level_from), pct = Math.min(100, (me.xp - me.level_from) / span * 100);
   $('#view').innerHTML = `
   <section class="hero">
-    <div class="ava3d" id="ava"><button class="pill edit" onclick="go('bot')">🎨 Змінити</button></div>
+    <div class="ava3d" id="ava"><button class="pill edit" onclick="go('bot')">🎨 Змінити</button>
+      <div class="avact"><button class="pill p-lime" onclick="photo()">📸 Зробити фото</button><button class="pill" onclick="qr()" title="Відкрити кабінет на телефоні">📱 На телефон</button></div></div>
     <div class="card stat">
       <h2>${esc(me.nickname || 'Без нікнейму')}</h2>
-      <p class="muted" style="font-weight:700">${esc(me.real_name)} · ${esc(me.class_label)} клас</p>
+      <p class="muted" style="font-weight:700">${esc(me.real_name)} · ${esc(me.class_label)} клас${me.rank ? ` · <b class="rk ${me.rank <= 3 ? 'g' : ''}">#${me.rank} у рейтингу</b>` : ''}</p>
       <div class="lvl"><span class="n">${me.level}</span><span class="t">рівень</span></div>
       <div class="bar"><i id="xpb"></i></div>
       <p style="font-weight:800;font-size:14px;margin-top:6px">${fmt(me.xp - me.level_from)} / ${fmt(span)} XP до ${me.level + 1} рівня</p>
@@ -273,8 +337,11 @@ function profile() {
     </div>
   </section>
   <section class="grid2">
-    <div class="card"><h3>Бейджі</h3>
-      <div class="badges">${me.badges.length ? me.badges.map(badgeChip).join('') : '<p class="empty">Поки немає — усе попереду!</p>'}</div>
+    <div class="card"><h3>Бейджі <span class="sub">${me.badges.length}</span></h3>
+      ${me.badges.length || me.rank <= 10 ? `<p class="empty" style="margin:-6px 0 10px">Обери до 3 бейджів ⭐ — вони будуть на твоєму роботі в рейтингу та на фото.</p>
+      <div class="bgrid">${me.rank && me.rank <= 10 ? `<div class="bt top" title="Ти в ТОП-10 рейтингу"><span class="art">${In4Badges.top(me.rank, 72)}</span><b>ТОП-${me.rank}</b><small>автоматично</small></div>` : ''}
+      ${me.badges.map(b => `<button class="bt ${show().includes(b.id) ? 'on' : ''}" data-b="${esc(b.id)}" title="${esc(b.description || '')}"><span class="art">${In4Badges.svg(b, 72)}</span><b>${esc(b.name)}</b><small>${esc(b.description || '')}</small></button>`).join('')}</div>`
+      : '<p class="empty">Поки немає — усе попереду!</p>'}
     </div>
     <div class="card"><h3>Історія</h3>
       ${me.history.length ? `<ul class="hist">${me.history.map(h => `<li><span>${esc(h.reason)}<small>${when(h.created_at)}</small></span><span class="d">
@@ -285,6 +352,13 @@ function profile() {
   </section>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $('#xpb').style.width = pct + '%'));
   mountStage($('#ava'), me.avatar);
+  $$('.bt[data-b]').forEach(b => b.onclick = async () => {
+    const id = b.dataset.b; let sc = show().slice();
+    if (sc.includes(id)) sc = sc.filter(x => x !== id);
+    else { if (sc.length >= 3) return toast('Можна обрати максимум 3 — спершу зніми один ⭐'); sc.push(id); }
+    try { me = await rpc('student_set_showcase', { p_token: token, p_badges: sc }); me.showcase = me.showcase || sc; profile(); }
+    catch (e) { toast('⚠️ ' + e.message); }
+  });
 }
 
 async function board() {
@@ -294,10 +368,14 @@ async function board() {
     const TC = ['#eefbc7', '#fde1ee', '#ece4fd', '#dff4ff', '#ffe2dc', '#e0f7ef', '#fff1c7'];
     $('#view').innerHTML = list.length ? `<ul class="lb">${list.map((s, i) => {
       const cls = i === 0 ? 't1' : i === 1 ? 't2' : i === 2 ? 't3' : i < 10 ? 'tc' : '';
+      const st = stickers(s);
       return `<li class="${cls} ${s.me ? 'me' : ''}" ${cls === 'tc' ? `style="--tc:${TC[(i - 3) % TC.length]}"` : ''}>
       <span class="pl">${i + 1}</span>
-      <span class="mini"><img alt="" src="${In4Robot.snapshot(s.avatar, 128)}"></span>
-      <span><div class="nm">${esc(s.nickname)}${i < 10 ? `<span class="topn">ТОП-${i + 1}</span>` : ''}${s.me ? ' · це ти' : ''}</div><div class="bd" title="${esc(s.badges.map(b => b.name).join(', '))}">${s.badges.map(b => esc(b.emoji)).join('') || '<span class="muted" style="font-size:13px;font-weight:700;letter-spacing:0">без бейджів</span>'}</div></span>
+      <span class="mini"><img alt="" loading="lazy" src="${In4Robot.snapshot(s.avatar, 240)}">
+        ${i < 10 ? `<span class="stk tp" title="ТОП-${i + 1}">${In4Badges.top(i + 1, 48)}</span>` : ''}
+        ${st.map((b, j) => `<span class="stk s${j}" title="${esc(b.name)}">${In4Badges.svg(b, 40)}</span>`).join('')}</span>
+      <span><div class="nm">${esc(s.nickname)}${s.me ? ' <span class="topn">це ти</span>' : ''}</div>
+        <div class="bd">${(s.badges || []).length ? `${s.badges.length} ${s.badges.length === 1 ? 'бейдж' : s.badges.length < 5 ? 'бейджі' : 'бейджів'}` : 'без бейджів'}</div></span>
       <span class="lv"><b>${s.level}</b> рів.<small>${fmt(s.xp)} XP</small></span>
     </li>`; }).join('')}</ul>` : '<div class="card"><p class="empty">Рейтинг поки порожній.</p></div>';
   } catch (e) { $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
@@ -314,6 +392,116 @@ function go(t) { tab = t; render(); scrollTo({ top: 0, behavior: 'smooth' }); }
 const DEF = { hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'normal', costume: null };
 const curAv = () => Object.assign({}, DEF, me.avatar || {});
 const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Епічне', legend: 'Легендарне' };
+const show = () => (me.showcase || []).filter(id => me.badges.some(b => b.id === id));
+const svgUrl = svg => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+/* бейджі для показу на аватарі: вітрина, інакше останні 3 */
+function stickers(s) {
+  const bs = s.badges || [], sc = (s.showcase || []).map(id => bs.find(b => b.id === id)).filter(Boolean);
+  return (sc.length ? sc : bs.slice(-3).reverse()).slice(0, 3);
+}
+function itemPic(it, av, size, emo) {
+  if (it.kind === 'badge') return svgUrl(In4Badges.svg({ art: it.art, name: it.name, emoji: '🏅' }, size));
+  return In4Robot.snapshot(Object.assign({}, av, { costume: it.id }, emo ? { emotion: emo } : {}), size);
+}
+
+/* ---------- QR: вхід з телефона ---------- */
+let qrTimer = null;
+async function qr() {
+  const m = $('#buyModal'), box = $('#buyBox');
+  clearInterval(qrTimer);
+  box.innerHTML = `<h3>📱 Кабінет на телефоні</h3><div class="qrw"><div id="qrc"><span class="spin"></span></div>
+    <div><p style="font-weight:700">Наведи камеру телефона на код — кабінет відкриється одразу, без введення коду з картки.</p>
+    <p class="qrt" id="qrt"></p><p class="empty" style="font-size:13px">Код одноразовий. Нікому його не показуй.</p></div></div>
+    <div class="row" style="margin-top:14px"><button class="pill p-lime" id="qN">Новий код</button><button class="pill" id="qX">Закрити</button></div>`;
+  m.classList.add('on');
+  const close = () => { clearInterval(qrTimer); m.classList.remove('on'); };
+  $('#qX').onclick = close; $('#qN').onclick = qr;
+  try {
+    const r = await rpc('student_qr_link', { p_token: token });
+    const url = location.origin + location.pathname + '?t=' + r.code;
+    $('#qrc').innerHTML = '';
+    if (window.QRCode) new QRCode($('#qrc'), { text: url, width: 220, height: 220, colorDark: '#16161b', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+    else $('#qrc').innerHTML = '<p class="err">QR не завантажився</p>';
+    let left = r.expires_in || 180;
+    const tick = () => {
+      if (!$('#qrt')) return clearInterval(qrTimer);
+      if (left <= 0) { clearInterval(qrTimer); $('#qrc').classList.add('dead'); $('#qrt').textContent = 'Код прострочено — натисни «Новий код».'; return; }
+      $('#qrt').textContent = `Діє ще ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`; left--;
+    };
+    tick(); qrTimer = setInterval(tick, 1000);
+  } catch (e) { $('#qrc').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+}
+
+/* ---------- Фото-режим ---------- */
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+function rr(g, x, y, w, h, r) { g.beginPath(); g.roundRect ? g.roundRect(x, y, w, h, r) : g.rect(x, y, w, h); }
+async function shot(ang) {
+  try { await document.fonts.ready; } catch {}
+  const W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'), D = getComputedStyle(document.body).getPropertyValue('--disp').trim() || 'Arial Black';
+  // фон: синій з сіткою та сяйвом
+  g.fillStyle = '#3a5ff0'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(255,255,255,.09)'; g.lineWidth = 2;
+  for (let x = 0; x <= W; x += 54) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); }
+  for (let y = 0; y <= H; y += 54) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  const rad = g.createRadialGradient(W / 2, 640, 40, W / 2, 640, 520); rad.addColorStop(0, 'rgba(255,255,255,.55)'); rad.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rad; g.fillRect(0, 0, W, H);
+  // логотип угорі
+  g.font = `900 64px ${D}`; g.textBaseline = 'middle';
+  const w1 = g.measureText('in').width, w4 = g.measureText('4').width, bw = w1 + w4 + 56;
+  g.font = `900 64px ${D}`; const wm = g.measureText('матика').width, tot = bw + 14 + wm, lx = (W - tot) / 2;
+  g.fillStyle = '#16161b'; rr(g, lx, 52, bw, 96, 26); g.fill();
+  g.fillStyle = '#fff'; g.fillText('in', lx + 28, 102); g.fillStyle = '#d3f75b'; g.fillText('4', lx + 28 + w1, 102);
+  g.fillStyle = '#fff'; g.fillText('матика', lx + bw + 14, 102);
+  // робот
+  const bot = await loadImg(In4Robot.snapshot(curAv(), 900, ang));
+  g.drawImage(bot, (W - 860) / 2, 185, 860, 860);
+  // нижня картка
+  const cy = 1040; g.fillStyle = '#fff'; rr(g, 50, cy, W - 100, 250, 40); g.fill();
+  g.fillStyle = '#16161b'; g.textBaseline = 'alphabetic';
+  let nick = me.nickname || 'in4'; g.font = `900 58px ${D}`;
+  while (g.measureText(nick).width > 560 && nick.length > 3) nick = nick.slice(0, -2) + '…';
+  g.fillText(nick, 96, cy + 92);
+  g.font = '800 30px Manrope, sans-serif'; g.fillStyle = '#3a5ff0';
+  g.fillText(`${me.level} рівень${me.rank ? ' · #' + me.rank + ' у рейтингу' : ''}`, 96, cy + 140);
+  // Байтси
+  g.fillStyle = '#16161b'; rr(g, 90, cy + 168, 250, 56, 28); g.fill();
+  const cg = g.createLinearGradient(0, cy + 172, 0, cy + 220); cg.addColorStop(0, '#ffe27a'); cg.addColorStop(1, '#e9a514');
+  g.fillStyle = cg; g.beginPath(); g.arc(120, cy + 196, 22, 0, 7); g.fill();
+  g.strokeStyle = '#b37400'; g.lineWidth = 3; g.stroke();
+  g.fillStyle = '#7a4a00'; g.font = `900 26px ${D}`; g.textAlign = 'center'; g.fillText('Б', 120, cy + 206); g.textAlign = 'left';
+  g.fillStyle = '#fff'; g.font = `900 30px ${D}`; g.fillText(fmt(me.coins), 156, cy + 208);
+  // наліпки-бейджі
+  const st = [...(me.rank && me.rank <= 10 ? [{ top: me.rank }] : []), ...stickers(me)].slice(0, 4);
+  for (let i = 0; i < st.length; i++) {
+    const b = st[i], svg = b.top ? In4Badges.top(b.top, 300) : In4Badges.svg(b, 300);
+    const im = await loadImg(svgUrl(svg)).catch(() => null);
+    if (!im) continue;
+    const s = 132, x = W - 96 - s - i * (s - 18), y = cy + 58 + (i % 2) * 22;
+    g.save(); g.translate(x + s / 2, y + s / 2); g.rotate((i % 2 ? 1 : -1) * .12);
+    g.drawImage(im, -s / 2, -s / 2, s, s); g.restore();
+  }
+  return c;
+}
+async function photo() {
+  const m = $('#buyModal'), box = $('#buyBox'), angs = [.62, -.55, 0, 1.2];
+  let ai = 0, url = null;
+  box.innerHTML = `<h3>📸 Фото-режим</h3><div class="ph" id="ph"><span class="spin"></span></div>
+    <div class="row" style="margin-top:14px"><a class="pill p-lime" id="pD" download="in4-${esc(me.nickname || 'robot')}.png">⬇️ Зберегти</a>
+    ${navigator.share ? '<button class="pill p-blue" id="pS">Поділитися</button>' : ''}<button class="pill" id="pA">🔄 Ракурс</button><button class="pill" id="pX">Закрити</button></div>`;
+  m.classList.add('on');
+  const draw = async () => {
+    const c = await shot(angs[ai]); url = c.toDataURL('image/png');
+    $('#ph').innerHTML = `<img alt="Фото робота" src="${url}">`; $('#pD').href = url;
+  };
+  $('#pX').onclick = () => m.classList.remove('on');
+  $('#pA').onclick = () => { ai = (ai + 1) % angs.length; draw(); };
+  const sh = $('#pS'); if (sh) sh.onclick = async () => {
+    try { const blob = await (await fetch(url)).blob(), f = new File([blob], 'in4.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Мій робот в in4матиці' }); else toast('Тут поділитися не вийде — збережи фото'); } catch {}
+  };
+  try { await draw(); } catch (e) { $('#ph').innerHTML = `<p class="err">Не вдалося зробити фото: ${esc(e.message)}</p>`; }
+}
 
 /* ---------- вкладка «Робот» ---------- */
 function robotTab() {
@@ -377,12 +565,12 @@ async function shop() {
   $('#view').innerHTML = `<div class="shophead"><h2>Магазин</h2><span class="bal"><span class="coin"></span>${fmt(me.coins)} Байтсів</span></div>
   <div class="shop">${list.map(it => {
     const lockL = me.level < it.min_level, poor = me.coins < it.price;
-    const btn = it.owned ? (cur === it.id ? '<button class="pill p-soft buy" disabled>✓ Одягнено</button>' : `<button class="pill p-blue buy" data-wear="${it.id}">Одягнути</button>`)
+    const btn = it.owned ? (it.kind === 'badge' ? '<button class="pill p-soft buy" disabled>✓ У колекції</button>' : cur === it.id ? '<button class="pill p-soft buy" disabled>✓ Одягнено</button>' : `<button class="pill p-blue buy" data-wear="${it.id}">Одягнути</button>`)
       : lockL ? `<button class="pill buy" disabled>🔒 з ${it.min_level} рівня</button>`
       : poor ? `<button class="pill buy" disabled>Не вистачає ${fmt(it.price - me.coins)} <span class="coin"></span></button>`
       : `<button class="pill p-lime buy" data-buy="${it.id}">Купити · <span class="price"><span class="coin"></span>${fmt(it.price)}</span></button>`;
-    return `<div class="item r-${esc(it.rarity)}"><span class="rar">${RAR[it.rarity] || ''}</span>
-      <div class="pic"><img alt="" loading="lazy" src="${In4Robot.snapshot(Object.assign({}, av, { costume: it.id }), 300)}"></div>
+    return `<div class="item r-${esc(it.rarity)}"><span class="rar">${RAR[it.rarity] || ''}</span>${it.kind === 'badge' ? '<span class="kd">бейдж</span>' : ''}
+      <div class="pic ${it.kind === 'badge' ? 'bp' : ''}"><img alt="" loading="lazy" src="${itemPic(it, av, 300)}"></div>
       <h3>${esc(it.name)}</h3><p>${esc(it.description)}</p>
       ${it.owned ? '' : `<span class="price"><span class="coin"></span>${fmt(it.price)}${it.min_level > 1 ? `<span class="muted" style="font-size:12px;margin-left:6px">· з ${it.min_level} рів.</span>` : ''}</span>`}
       ${btn}</div>`; }).join('')}</div>`;
@@ -397,7 +585,7 @@ async function wear(id) {
 function confirmBuy(it) {
   const m = $('#buyModal'), box = $('#buyBox');
   box.innerHTML = `<h3>Купити «${esc(it.name)}»?</h3>
-    <div class="item r-${esc(it.rarity)}" style="box-shadow:none;padding:0"><div class="pic"><img alt="" src="${In4Robot.snapshot(Object.assign({}, curAv(), { costume: it.id }), 300)}"></div></div>
+    <div class="item r-${esc(it.rarity)}" style="box-shadow:none;padding:0"><div class="pic ${it.kind === 'badge' ? 'bp' : ''}"><img alt="" src="${itemPic(it, curAv(), 300)}"></div></div>
     <p style="font-weight:800;margin:14px 0">Ціна: <span class="price"><span class="coin"></span>${fmt(it.price)}</span> · після покупки залишиться ${fmt(me.coins - it.price)}</p>
     <div class="err" id="bE"></div>
     <div class="row"><button class="pill p-lime" id="bY">Купити</button><button class="pill" id="bN">Не зараз</button></div>`;
@@ -414,11 +602,11 @@ function confirmBuy(it) {
 function unbox(it) {
   const conf = ['✨', '⭐', '🎉', '💛', '✨', '🎊', '⭐', '💙'].map((e, i) => { const a = i / 8 * Math.PI * 2; return `<span class="conf" style="--x:${Math.round(Math.cos(a) * 130)}px;--y:${Math.round(Math.sin(a) * 110)}px;left:90px;top:80px">${e}</span>`; }).join('');
   $('#buyBox').innerHTML = `<div class="unbox" id="ub"><div class="crate"><div class="bx">in4</div><div class="lid"></div>
-    <img class="reveal" alt="" src="${In4Robot.snapshot(Object.assign({}, curAv(), { costume: it.id, emotion: 'wow' }), 300)}">${conf}</div>
+    <img class="reveal" alt="" src="${itemPic(it, curAv(), 300, 'wow')}">${conf}</div>
     <h3 style="margin:6px 0 0">${esc(it.name)} — твій!</h3>
-    <div class="row" style="justify-content:center"><button class="pill p-lime" id="uW">Одягнути зараз</button><button class="pill" id="uL">Пізніше</button></div></div>`;
+    <div class="row" style="justify-content:center">${it.kind === 'badge' ? '<button class="pill p-lime" id="uW">До бейджів</button>' : '<button class="pill p-lime" id="uW">Одягнути зараз</button>'}<button class="pill" id="uL">Пізніше</button></div></div>`;
   requestAnimationFrame(() => $('#ub').classList.add('open'));
-  $('#uW').onclick = () => { $('#buyModal').classList.remove('on'); wear(it.id); };
+  $('#uW').onclick = () => { $('#buyModal').classList.remove('on'); it.kind === 'badge' ? go('me') : wear(it.id); };
   $('#uL').onclick = () => { $('#buyModal').classList.remove('on'); shop(); };
 }
 
@@ -438,7 +626,15 @@ async function logout() {
   killStage(); token = null; store.set(TK, null); gate();
 }
 
-token ? load() : gate();
+(async () => {
+  const q = new URLSearchParams(location.search), t = q.get('t');
+  if (t) {
+    history.replaceState(null, '', location.pathname);
+    try { const r = await rpc('student_login_link', { p_code: t }); token = r.token; store.set(TK, token); await load(); toast('Ти увійшов з телефона 📱'); return; }
+    catch (e) { if (!token) return gate(e.message); toast('⚠️ ' + e.message); }
+  }
+  token ? load() : gate();
+})();
 </script>
 </body>
 </html>

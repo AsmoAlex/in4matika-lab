@@ -82,5 +82,6 @@ function pixelHero(av = {}, size = 96) {
 }
 
 function badgeChip(b) {
-  return `<span class="badge bc-${esc(b.color || 'lime')}" title="${esc(b.description || '')}"><span class="e">${esc(b.emoji)}</span>${esc(b.name)}</span>`;
+  const ic = window.In4Badges ? `<span class="e art">${In4Badges.svg(b, 26)}</span>` : `<span class="e">${esc(b.emoji)}</span>`;
+  return `<span class="badge bc-${esc(b.color || 'lime')}" title="${esc(b.description || '')}">${ic}${esc(b.name)}</span>`;
 }

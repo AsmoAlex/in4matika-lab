@@ -42,3 +42,4 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:translateY(-2px);box-sha
 @keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.08)}to{transform:none;opacity:1}}
 .credit{font-size:12px;opacity:.7;text-align:center;line-height:1.5}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.badge .e.art{display:inline-flex;width:26px;height:26px}.badge .e.art svg{display:block}
