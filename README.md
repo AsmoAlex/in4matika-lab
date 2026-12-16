@@ -4,3 +4,4 @@
 Не пов'язана з основним сайтом, поки не буде готова.
 
 - `assets/baitsy.svg` — валюта «Байтси»
+- `supabase/migrations/` — структура бази; при push GitHub Actions застосовує її до Supabase (`.github/workflows/db.yml`), журнал останнього запуску — у гілці `ci-logs`
