@@ -1,0 +1,39 @@
+# in4 lab — тестовий сценарій бази (виконується в транзакції й відкочується)
+name: test
+on:
+  push:
+    branches: [main]
+    paths: ['tests/**', '.github/workflows/test.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: db
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_YES: '1'
+      DO_NOT_TRACK: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.6.0
+      - name: Тести
+        run: |
+          echo "event: ${{ github.event_name }}  commit: ${GITHUB_SHA::7}  time: $(date -u +%FT%TZ)" > run.log
+          for f in tests/*.sql; do
+            echo "=== $f" >> run.log
+            supabase db query --remote="$PROJECT_REF" -f "$f" --yes >> run.log 2>&1 || true
+          done
+      - name: Журнал у гілку ci-logs
+        if: always()
+        run: |
+          mkdir -p /tmp/logs && cp run.log /tmp/logs/test.log
+          cd /tmp/logs && git init -q && git checkout -q -b ci-test
+          git -c user.name=ci -c user.email=ci@in4 add test.log
+          git -c user.name=ci -c user.email=ci@in4 commit -qm "test"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-test
