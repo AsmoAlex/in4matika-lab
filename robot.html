@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>in4 — конструктор персонажа</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/in4.css">
+<style>
+body{min-height:100vh}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(14px,4vw,32px)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(14px,4vw,32px) 50px}
+h1.h{color:#fff;font-size:clamp(28px,5vw,56px);margin:6px 0 18px}
+h1.h b{color:var(--lime)}
+.lay{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}
+@media(max-width:860px){.lay{grid-template-columns:minmax(0,1fr)}}
+.stage{position:relative;border-radius:30px;background:radial-gradient(circle at 50% 35%,#ffffff,#dfe5ff 70%);height:clamp(380px,56vw,600px);overflow:hidden}
+.stage .hint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);font-size:13px;font-weight:800;opacity:.55;white-space:nowrap}
+.stage .acts{position:absolute;top:14px;right:14px;display:flex;gap:8px}
+.panel{display:grid;gap:14px;align-content:start}
+.grp h3{font:900 15px var(--disp);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.grp h3 span{font:800 13px "Manrope";text-transform:none;opacity:.6}
+.sw{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.sw button{aspect-ratio:1;border-radius:14px;border:3px solid transparent;box-shadow:inset 0 -4px 0 rgba(0,0,0,.18);transition:transform .15s}
+.sw button:hover{transform:translateY(-2px)}
+.sw button[aria-pressed=true]{border-color:var(--ink);transform:scale(1.08)}
+.emo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.emo button{position:relative;aspect-ratio:1;border-radius:14px;background:#0b0f16;border:3px solid transparent;display:grid;place-items:center;overflow:hidden}
+.emo button canvas{width:80%;image-rendering:pixelated}
+.emo button[aria-pressed=true]{border-color:var(--lime)}
+.emo button.lock{opacity:.55;cursor:not-allowed}
+.emo button.lock::after{content:"🔒 " attr(data-l);position:absolute;inset:auto 0 0 0;font-size:10px;font-weight:800;color:#fff;background:rgba(0,0,0,.6);padding:2px 0}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:22px}
+.gallery button{background:#fff;border-radius:22px;padding:8px;display:grid;gap:4px;font-weight:800;font-size:13px}
+.gallery img{width:100%;aspect-ratio:1;border-radius:16px;background:radial-gradient(circle at 50% 35%,#fff,#e6ebff 70%)}
+.lvl{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px}
+.lvl input{flex:1;accent-color:var(--blue)}
+</style>
+</head>
+<body class="gridbg">
+<header class="top"><a class="logo" href="./">in<b>4</b></a><span class="pill p-lime">Чернетка · етап 3</span></header>
+<main class="wrap">
+  <h1 class="h">Мій <b>робот</b></h1>
+  <div class="lay">
+    <div class="stage" id="stage">
+      <div class="acts"><button class="pill" id="wave">👋 Привіт</button><button class="pill" id="spin">↻</button><button class="pill p-ink" id="rnd">🎲</button></div>
+      <span class="hint">тягни, щоб повернути ↔</span>
+    </div>
+    <div class="panel">
+      <div class="card grp"><h3>Худі <span id="nh"></span></h3><div class="sw" data-k="hoodie"></div></div>
+      <div class="card grp"><h3>Акцент <span id="na"></span></h3><div class="sw" data-k="accent"></div></div>
+      <div class="card grp"><h3>Взуття <span id="ns"></span></h3><div class="sw" data-k="shoes"></div></div>
+      <div class="card grp"><h3>Емоція <span id="ne"></span></h3><div class="emo" id="emo"></div>
+        <div class="lvl" style="margin-top:12px">Перевірка: рівень учня <input type="range" min="1" max="10" value="1" id="lv"><b id="lvv">1</b></div></div>
+    </div>
+  </div>
+  <p class="h" style="color:#fff;font-size:20px;margin-top:30px">Приклади</p>
+  <div class="gallery" id="gal"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="assets/robot.js"></script>
+<script>
+const C = In4Robot.COLORS, EM = In4Robot.EMOTIONS;
+let st = { hoodie: 'orange', accent: 'teal', shoes: 'yellow', emotion: 'happy' }, lvl = 1;
+const bot = In4Robot.mount(document.getElementById('stage'), st);
+const q = s => document.querySelector(s);
+
+function pixPreview(px) {
+  const c = document.createElement('canvas'); c.width = 16; c.height = 10;
+  const g = c.getContext('2d'), col = { '#': '#4fd6ff', p: '#ff5fa2', y: '#ffc928' };
+  px.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } }));
+  return c;
+}
+function draw() {
+  document.querySelectorAll('.sw').forEach(box => {
+    const k = box.dataset.k;
+    box.innerHTML = Object.entries(C).map(([id, [n, h]]) => `<button title="${n}" aria-label="${n}" aria-pressed="${st[k] === id}" data-id="${id}" style="background:${h}"></button>`).join('');
+    box.querySelectorAll('button').forEach(b => b.onclick = () => { st[k] = b.dataset.id; bot.set(st); draw(); });
+  });
+  q('#nh').textContent = C[st.hoodie][0]; q('#na').textContent = C[st.accent][0]; q('#ns').textContent = C[st.shoes][0];
+  const emo = q('#emo'); emo.innerHTML = '';
+  Object.entries(EM).forEach(([id, e]) => {
+    const b = document.createElement('button');
+    b.title = e.name + (e.lvl > lvl ? ` — відкриється на ${e.lvl} рівні` : '');
+    b.setAttribute('aria-pressed', st.emotion === id);
+    if (e.lvl > lvl) { b.className = 'lock'; b.dataset.l = e.lvl + ' рів.'; }
+    b.append(pixPreview(e.px));
+    b.onclick = () => { if (e.lvl > lvl) return; st.emotion = id; bot.set(st); draw(); };
+    emo.append(b);
+  });
+  q('#ne').textContent = EM[st.emotion].name;
+}
+q('#lv').oninput = e => { lvl = +e.target.value; q('#lvv').textContent = lvl; draw(); };
+q('#wave').onclick = () => bot.wave();
+q('#spin').onclick = () => bot.spin();
+const keys = Object.keys(C), pick = a => a[Math.floor(Math.random() * a.length)];
+q('#rnd').onclick = () => { st.hoodie = pick(keys); st.accent = pick(keys.filter(k => k !== st.hoodie)); st.shoes = pick(keys); bot.set(st); draw(); };
+draw();
+
+const PRE = [
+  ['Класика', { hoodie: 'orange', accent: 'teal', shoes: 'yellow', emotion: 'happy' }],
+  ['Лайм', { hoodie: 'lime', accent: 'black', shoes: 'white', emotion: 'wow' }],
+  ['Рожевий', { hoodie: 'pink', accent: 'white', shoes: 'pink', emotion: 'love' }],
+  ['Нічний', { hoodie: 'black', accent: 'red', shoes: 'red', emotion: 'angry' }],
+  ['Небо', { hoodie: 'sky', accent: 'yellow', shoes: 'blue', emotion: 'normal' }],
+  ['Фіолет', { hoodie: 'violet', accent: 'mint', shoes: 'black', emotion: 'sleepy' }]
+];
+q('#gal').innerHTML = PRE.map(([n, o], i) => `<button data-i="${i}"><img alt="${n}" src="${In4Robot.snapshot(o, 240)}">${n}</button>`).join('');
+q('#gal').querySelectorAll('button').forEach(b => b.onclick = () => { st = Object.assign({}, PRE[b.dataset.i][1]); bot.set(st); bot.wave(); draw(); scrollTo({ top: 0, behavior: 'smooth' }); });
+</script>
+</body>
+</html>
