@@ -92,13 +92,23 @@
   /* ТОП-N: стрічка з номером */
   function top(rank, size) {
     size = size || 64;
-    const g = 'g' + (++uid), c = rank === 1 ? PAL.gold : rank === 2 ? PAL.silver : rank === 3 ? PAL.bronze : PAL.blue;
-    return wrap(size, 'ТОП-' + rank, grad(g, c),
-      `<path d="M30 58 L22 94 L36 86 L44 96 L50 64Z" fill="${ink}"/><path d="M70 58 L78 94 L64 86 L56 96 L50 64Z" fill="${ink}"/>
-       <path d="M50 4 L61 16 L77 14 L78 30 L92 38 L84 52 L92 66 L77 72 L74 88 L60 84 L50 96 L40 84 L26 88 L23 72 L8 66 L16 52 L8 38 L22 30 L23 14 L39 16Z" fill="${ink}" transform="translate(0,-4) scale(1) "/>
-       <circle cx="50" cy="46" r="31" fill="url(#${g})"/>
-       <text x="50" y="40" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="11" fill="${ink}">ТОП</text>
-       <text x="50" y="64" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="${rank > 9 ? 22 : 26}" fill="${ink}">${rank}</text>`);
+    const g = 'g' + (++uid), h = 'h' + uid;
+    const c = rank === 1 ? ['#fff1a6', '#f2b51c', '#b37a00'] : rank === 2 ? ['#ffffff', '#c3cad6', '#7f8899'] : rank === 3 ? ['#ffd9b5', '#d9894a', '#8f4f1c'] : ['#cfe0ff', '#6f8cff', '#2343c8'];
+    const rib = rank === 1 ? ['#e8323c', '#ffffff'] : rank === 2 ? ['#3a5ff0', '#ffffff'] : rank === 3 ? ['#2f9e44', '#ffffff'] : ['#16161b', '#d3f75b'];
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${size}" height="${size}" role="img" aria-label="ТОП-${rank}"><title>ТОП-${rank}</title>
+      <defs><linearGradient id="${g}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset=".55" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[2]}"/></linearGradient>
+      <linearGradient id="${h}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c[1]}"/><stop offset="1" stop-color="${c[0]}"/></linearGradient></defs>
+      <path d="M18 2 H40 L58 44 H40 Z" fill="${ink}"/><path d="M22 2 H37 L53 40 H42 Z" fill="${rib[0]}"/><path d="M28 2 H32 L47 40 H44 Z" fill="${rib[1]}"/>
+      <path d="M82 2 H60 L42 44 H60 Z" fill="${ink}"/><path d="M78 2 H63 L47 40 H58 Z" fill="${rib[0]}"/><path d="M72 2 H68 L53 40 H56 Z" fill="${rib[1]}"/>
+      <rect x="38" y="38" width="24" height="10" rx="3" fill="${ink}"/><rect x="41" y="40" width="18" height="6" rx="2" fill="url(#${h})"/>
+      <circle cx="50" cy="68" r="31" fill="${ink}"/><circle cx="50" cy="68" r="27" fill="url(#${g})"/>
+      <circle cx="50" cy="68" r="21" fill="none" stroke="${c[2]}" stroke-width="2" opacity=".55"/>
+      <path d="M36 82 q-8 -10 -4 -24 M64 82 q8 -10 4 -24" fill="none" stroke="${c[2]}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+      <path d="M30 70 l-4 -3 M31 63 l-5 -1 M34 57 l-4 -3 M70 70 l4 -3 M69 63 l5 -1 M66 57 l4 -3" stroke="${c[2]}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+      <path d="M36 52 A22 22 0 0 1 60 48" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      <text x="50" y="${rank > 9 ? 77 : 79}" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="${rank > 9 ? 20 : 28}" fill="${ink}">${rank}</text>
+      <rect x="35" y="87" width="30" height="11" rx="5.5" fill="${ink}"/><text x="50" y="95.5" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="8" fill="${c[0]}">ТОП</text>
+    </svg>`;
   }
 
   window.In4Badges = { svg, top };
