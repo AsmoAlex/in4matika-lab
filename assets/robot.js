@@ -32,13 +32,13 @@
   };
   const BLINK = ['................', '................', '................', '................', '....##.....##...', '................', '................', '................', '................', '................'];
 
-  function faceCanvas(c, emo, blink, glow) {
+  function faceCanvas(c, emo, blink, glow, face) {
     const W = 160, H = 100, s = 10;
     c.width = W; c.height = H;
     const g = c.getContext('2d');
     g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
-    const px = blink ? BLINK : (E[emo] || E.normal).px;
-    const col = { '#': glow || GLOW, p: '#ff5fa2', y: '#ffc928' };
+    const px = face || (blink ? BLINK : (E[emo] || E.normal).px);
+    const col = { '#': glow || GLOW, p: '#ff5fa2', y: '#ffc928', w: '#ffffff', g: '#7dff9a' };
     g.shadowBlur = 14;
     px.forEach((row, y) => [...row].forEach((ch, x) => {
       if (col[ch]) { g.fillStyle = col[ch]; g.shadowColor = col[ch]; g.fillRect(x * s, y * s + 2, s - 1, s - 1); }
@@ -71,7 +71,7 @@
         [-1, 1].forEach(sx => { const t = k.box(1.1, .5, 4, 'accent', sx * 1.4, 6.9, -6.2, k.head); t.rotation.x = .35; t.rotation.y = sx * .25; });
         k.box(11.4, 2.2, .5, 'hoodie', 0, -.2, 4.55, k.head);
       } },
-    'costume-pumpkin': { name: 'Гарбуз', c: ['#ff8a1c', '#3c7d26', '#3c7d26'], glow: '#ffb020', phones: false,
+    'costume-pumpkin': { name: 'Гарбуз', c: ['#ff8a1c', '#3c7d26', '#3c7d26'], glow: '#ffb020', phones: false, fx: 'rare', fxc: '#ffb020',
       extra(k) {
         const rib = k.m('#e0680a');
         [-3.6, 0, 3.6].forEach(x => { k.box(1, .4, 9.2, rib, x, 9, 0, k.head); k.box(1, 9.2, .4, rib, x, 0, -4.6, k.head); });
@@ -79,14 +79,14 @@
         k.box(1.4, 2.4, 1.4, k.m('#4f8a2c'), 0, 9, 0, k.head);
         const leaf = k.box(3, .4, 1.8, k.m('#6cc04a'), 1.8, 10.2, 0, k.head); leaf.rotation.z = -.35;
       } },
-    'costume-mummy': { name: 'Мумія', c: ['#e9dfc6', '#cdbf9c', '#cdbf9c'], glow: '#9dff6a', phones: false,
+    'costume-mummy': { name: 'Мумія', c: ['#e9dfc6', '#cdbf9c', '#cdbf9c'], glow: '#9dff6a', phones: false, fx: 'rare', fxc: '#9dff6a',
       extra(k) {
         const band = k.m('#f7f1e1');
         [[1.2, .12], [3.6, -.1], [8.3, .08]].forEach(([y, r]) => { const b = k.box(11.3, .8, 9.3, band, 0, y, 0, k.head); b.rotation.z = r; });
         [[4.6, -.08], [6.2, .1], [7.6, -.05]].forEach(([y, r]) => { const b = k.box(8.3, .7, 6.3, band, 0, y, 0); b.rotation.z = r; });
         const t = k.box(.8, 3, .3, band, 3.6, -1.6, 4.65, k.head); t.rotation.z = .25;
       } },
-    'costume-astro': { name: 'Астронавт', c: ['#f2f2f2', '#ff7a1a', '#f2f2f2'], glow: '#7ff0ff', phones: false,
+    'costume-astro': { name: 'Астронавт', c: ['#f2f2f2', '#ff7a1a', '#f2f2f2'], glow: '#7ff0ff', phones: false, fx: 'rare', fxc: '#5fd8ff',
       extra(k) {
         k.box(6.4, 5.4, 2.4, k.m('#d9dde5'), 0, 4.6, -4.1);
         k.box(1.2, 3, 1.2, 'accent', -2, 5.8, -5.4);
@@ -98,18 +98,19 @@
         k.box(1.2, 1.2, .6, k.m('#d8262c'), -3, 4.9, 3.05);
         k.box(1.2, 1.2, .6, k.m('#3a5ff0'), -1.4, 4.9, 3.05);
       } },
-    'costume-angler': { name: 'Глибоководна риба', c: ['#ff7d8f', '#e2546a', '#e2546a'], glow: '#ffe36b', phones: false,
+    'costume-angler': { name: 'Глибоководна риба', c: ['#ff7d8f', '#e2546a', '#e2546a'], glow: '#ffe36b', phones: false, fx: 'epic', fxc: '#ffe36b',
       extra(k) {
         k.box(.5, 4, .5, 'accent', 0, 9, 1.6, k.head);
         k.box(.5, .5, 3.4, 'accent', 0, 12.8, 3.1, k.head);
         k.box(.4, 1.4, .4, 'accent', 0, 11.6, 4.6, k.head);
         const bulb = new k.T.Mesh(new k.T.SphereGeometry(.95, 16, 12), new k.T.MeshStandardMaterial({ color: '#fff3a6', emissive: '#ffd84a', emissiveIntensity: 1.2 }));
         bulb.position.set(0, 11.1, 4.6); k.head.add(bulb);
+        k.tick(t => { bulb.material.emissiveIntensity = .9 + Math.sin(t * 3) * .45; bulb.scale.setScalar(1 + Math.sin(t * 3) * .08); });
         [-1, 1].forEach(sx => { const f = k.box(.5, 3.2, 3, 'accent', sx * 5.9, 2.4, -1, k.head); f.rotation.y = sx * .5; });
         const tail = k.box(.6, 3, 2.6, 'accent', 0, 4.6, -4.2); tail.rotation.x = -.4;
         [-1.7, 0, 1.7].forEach(x => k.box(.7, .8, .4, k.m('#ffffff'), x, -.2, 4.55, k.head));
       } },
-    'costume-king': { name: 'Король класу', c: ['#7b4bd6', '#ffc928', '#ffc928'], glow: '#ffd84a', phones: false,
+    'costume-king': { name: 'Король класу', c: ['#7b4bd6', '#ffc928', '#ffc928'], glow: '#ffd84a', phones: false, fx: 'legend', fxc: '#ffd84a',
       extra(k) {
         const gold = k.m('#ffc928', '#7a5200'), gem = k.m('#ff3355', '#550011');
         k.box(8.6, 1.4, 7.6, gold, 0, 9, 0, k.head);
@@ -117,8 +118,127 @@
         k.box(1.2, 1.2, .3, gem, 0, 9.1, 3.9, k.head);
         const cape = k.box(9.6, 8.8, .6, k.m('#c8102e'), 0, 1.4, -3.4); cape.rotation.x = .08;
         k.box(9.8, .9, 6.6, k.m('#ffffff'), 0, 8.6, 0);
+      } },
+    'costume-elf': { name: 'Ельф', c: ['#2f9e44', '#e03131', '#e03131'], glow: '#9dff8a', phones: false,
+      extra(k) {
+        const skin = k.m('#ffd2a8');
+        [-1, 1].forEach(sx => { const e = k.box(3.8, 1.8, 1.4, skin, sx * 7, 4.2, .5, k.head); e.rotation.z = sx * .5; const tip = k.box(1.8, 1.1, 1.1, skin, sx * 8.7, 5.8, .5, k.head); tip.rotation.z = sx * .9; });
+        const hat = new k.T.Group(); hat.position.set(0, 9, 0); hat.rotation.z = -.18; k.head.add(hat);
+        k.box(11.4, 1.4, 9.4, k.m('#ffffff'), 0, -.3, 0, hat);
+        [[9.6, 7.8, '#2f9e44'], [7.6, 6, '#e03131'], [5.6, 4.4, '#2f9e44'], [3.8, 3, '#e03131'], [2.2, 1.8, '#2f9e44']].forEach(([w, d, c], i) => k.box(w, 1.6, d, k.m(c), i * .9, 1.1 + i * 1.6, 0, hat));
+        const bell = k.box(1.4, 1.4, 1.4, k.m('#ffc928', '#7a5200'), 5.4, 8.6, 0, hat);
+        k.tick(t => { bell.rotation.z = Math.sin(t * 6) * .4; });
+        [-2.4, 0, 2.4].forEach(x => k.box(1.6, 1.2, .5, 'accent', x, 8.4, 3.1));
+      } },
+    'costume-nicholas': { name: 'Святий Миколай', c: ['#d42a2a', '#ffffff', '#1c1e23'], glow: '#ffe9c2', phones: false, fx: 'rare', fxc: '#ffffff',
+      extra(k) {
+        const fur = k.m('#ffffff'), red = k.m('#d42a2a');
+        k.box(11.6, 1.6, 9.6, fur, 0, 8.4, 0, k.head);
+        const hat = new k.T.Group(); hat.position.set(0, 10, 0); k.head.add(hat);
+        k.box(9.6, 2.4, 8, red, 0, 0, 0, hat);
+        const tip = k.box(5.6, 2, 5, red, 2.4, 1.6, 0, hat); tip.rotation.z = -.5;
+        const pom = k.box(2.2, 2.2, 2.2, fur, 6, .4, 0, hat);
+        k.tick(t => { hat.rotation.z = Math.sin(t * 2) * .05; pom.position.y = .4 + Math.sin(t * 2.4) * .25; });
+        k.box(9, 3.6, 1.2, fur, 0, -3.4, 4.6, k.head);
+        k.box(5, 1.6, 1.2, fur, 0, -4.8, 4.9, k.head);
+        k.box(8.3, 1.1, 6.3, k.m('#1c1e23'), 0, 5.3, 0);
+        k.box(1.8, 1.4, .5, k.m('#ffc928', '#7a5200'), 0, 5.15, 3.2);
+      } },
+    'costume-67': { name: '67', c: ['#e8b04a', '#ff2fa8', '#ffe14d'], glow: '#ff7ad1', phones: false, fx: 'epic', fxc: '#ff2fa8', anim: '67',
+      extra(k) {
+        // леопардова текстура
+        const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+        const g = cv.getContext('2d'); g.fillStyle = '#e8b04a'; g.fillRect(0, 0, 128, 128);
+        let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+        for (let i = 0; i < 22; i++) {
+          const x = rnd() * 128, y = rnd() * 128, r = 6 + rnd() * 6;
+          g.fillStyle = '#3a2410'; g.beginPath(); g.ellipse(x, y, r, r * .8, rnd() * 3, 0, 7); g.fill();
+          g.fillStyle = '#c98a2c'; g.beginPath(); g.ellipse(x, y, r * .55, r * .42, 0, 0, 7); g.fill();
+        }
+        const tx = new k.T.CanvasTexture(cv); tx.wrapS = tx.wrapT = k.T.RepeatWrapping;
+        k.mats.hoodie.map = tx; k.mats.hoodie.color.set('#ffffff'); k.mats.hoodie.needsUpdate = true;
+        // великі «6» і «7» на голові
+        const D = { 6: ['.###.', '#....', '#....', '####.', '#...#', '#...#', '.###.'], 7: ['#####', '....#', '...#.', '..#..', '..#..', '.#...', '.#...'] };
+        const s = .82;
+        [['6', -2.6, '#ff2fa8', '#5a0033'], ['7', 2.6, '#2fe0ff', '#003a55']].forEach(([d, ox, c, em]) => {
+          const mat = k.m(c, em);
+          D[d].forEach((row, y) => [...row].forEach((ch, x) => { if (ch === '#') k.box(s, s, 1.2, mat, ox + (x - 2) * s, 9.2 + (6 - y) * s, 0, k.head); }));
+        });
+      } },
+    'costume-icezombie': { name: 'Зимовий зомбі', c: ['#9fdcff', '#e8f8ff', '#6fb6e0'], glow: '#c9f6ff', phones: false, fx: 'epic', fxc: '#bff2ff', anim: 'zombie',
+      face: ['................', '................', '..##......#.#...', '..##.......#....', '..........#.#...', '................', '..#.#.#.#.#.#...', '...#.#.#.#.#....', '................', '................'],
+      extra(k) {
+        ['hoodie', 'accent'].forEach(n => { const m = k.mats[n]; m.transparent = true; m.opacity = .88; m.emissive.set('#3aa6e0'); m.emissiveIntensity = .22; m.roughness = .15; m.metalness = .1; });
+        const ice = k.m('#e8fbff', '#4ab8ff');
+        [[-4.2, 2.2], [-2, 1.4], [0, 2.6], [1.8, 1.6], [4, 2.4]].forEach(([x, h]) => { const c = k.box(.9, h, .9, ice, x, -h, 4.1, k.head); c.position.y = -h / 2; });
+        [[-4, 1.8], [3.6, 1.2]].forEach(([x, h]) => { const c = k.box(.8, h, .8, ice, x, 0, 0); c.position.set(x, 4.2 - h / 2, 2.9); });
+        const crack = k.m('#ffffff');
+        k.box(.3, 3, .3, crack, -4.6, 2, 4.55, k.head).rotation.z = .4;
+        k.box(.3, 2.4, .3, crack, 3.8, 5.6, 4.55, k.head).rotation.z = -.5;
+      } },
+    'costume-wizard': { name: 'Воїн-Маг', c: ['#3b4a9f', '#ffc928', '#2a2f4a'], glow: '#9fe8ff', phones: false, fx: 'legend', fxc: '#8fe3ff', anim: 'wizard',
+      extra(k) {
+        const robe = k.mats.hoodie, star = k.m('#ffc928', '#7a5200'), beard = k.m('#f1f1f1'), staffM = k.m('#7a4a22');
+        k.box(9, 8.6, 7, robe, 0, .3, 0);
+        [[-3, 2.6], [2.4, 5.6], [-1.6, 6.8], [3, 1.6]].forEach(([x, y]) => k.box(.8, .8, .3, star, x, y, 3.55));
+        k.box(14, .7, 13, robe, 0, 8.7, 0, k.head);
+        const hat = new k.T.Group(); hat.position.set(0, 9.3, 0); hat.rotation.z = .12; hat.rotation.x = -.06; k.head.add(hat);
+        [[9, 1.7], [7, 1.7], [5.2, 1.6], [3.6, 1.5], [2.2, 1.4]].forEach(([w, h], i) => k.box(w, h, w, robe, i * .45, i * 1.55, 0, hat));
+        k.box(9.2, .8, 9.2, star, 0, .2, 0, hat);
+        k.box(8.4, 3.2, 1.2, beard, 0, -3, 4.65, k.head);
+        k.box(5.6, 3.4, 1.2, beard, 0, -6, 4.75, k.head);
+        k.box(2.6, 2.4, 1.2, beard, 0, -8.2, 4.85, k.head);
+        // посох у правій руці з магічним кристалом
+        const staff = new k.T.Group(); staff.position.set(1.3, -4.9, 1.6); k.arms[1].add(staff);
+        k.box(.9, 15, .9, staffM, 0, -3, 0, staff);
+        k.box(1.3, 1.3, 1.3, star, 0, 11.4, 0, staff);
+        const crys = new k.T.Mesh(new k.T.OctahedronGeometry(1.7, 0), new k.T.MeshStandardMaterial({ color: '#c9f6ff', emissive: '#3fd0ff', emissiveIntensity: 1.3, roughness: .1 }));
+        crys.position.set(0, 13.6, 0); staff.add(crys);
+        const orb = new k.T.Group(); orb.position.set(0, 13.6, 0); staff.add(orb);
+        const spk = [];
+        for (let i = 0; i < 10; i++) { const p = new k.T.Mesh(new k.T.BoxGeometry(.45, .45, .45), new k.T.MeshBasicMaterial({ color: i % 2 ? '#8fe3ff' : '#ffffff', transparent: true })); orb.add(p); spk.push(p); }
+        k.tick(t => {
+          crys.rotation.y = t * 1.6; crys.material.emissiveIntensity = 1.1 + Math.sin(t * 4) * .5;
+          spk.forEach((p, i) => { const a = t * 2.2 + i / spk.length * Math.PI * 2, r = 2.2 + Math.sin(t * 3 + i) * .5; p.position.set(Math.cos(a) * r, Math.sin(t * 2 + i) * 1.4, Math.sin(a) * r); p.rotation.set(t * 3, t * 2, 0); p.material.opacity = .55 + .45 * Math.sin(t * 5 + i); });
+        });
       } }
   };
+
+  /* Спецефекти рідкісності: rare — іскри, epic — + світне кільце, legend — + промінь і орбіта */
+  function addFx(T, root, kind, color, ticks) {
+    const g = new T.Group(); root.add(g);
+    const n = kind === 'legend' ? 26 : kind === 'epic' ? 18 : 11;
+    const parts = [];
+    for (let i = 0; i < n; i++) {
+      const sz = .35 + (i % 3) * .15;
+      const p = new T.Mesh(new T.BoxGeometry(sz, sz, sz), new T.MeshBasicMaterial({ color: i % 4 === 0 ? '#ffffff' : color, transparent: true, depthWrite: false }));
+      const a = i / n * Math.PI * 2 + i, r = 6.5 + (i % 4) * 1.3;
+      p.userData = { a, r, sp: .6 + (i % 5) * .15, off: (i * 0.37) % 1 };
+      g.add(p); parts.push(p);
+    }
+    let ring = null, beam = null, halo = null;
+    if (kind !== 'rare') {
+      ring = new T.Mesh(new T.RingGeometry(6.2, 7.6, 48), new T.MeshBasicMaterial({ color, transparent: true, opacity: .55, side: T.DoubleSide, depthWrite: false }));
+      ring.rotation.x = -Math.PI / 2; ring.position.y = .08; g.add(ring);
+    }
+    if (kind === 'legend') {
+      beam = new T.Mesh(new T.CylinderGeometry(6.4, 7.4, 26, 32, 1, true), new T.MeshBasicMaterial({ color, transparent: true, opacity: .12, side: T.DoubleSide, depthWrite: false }));
+      beam.position.y = 13; g.add(beam);
+      halo = new T.Group(); halo.position.y = 22.5; g.add(halo);
+      for (let i = 0; i < 8; i++) { const c = new T.Mesh(new T.BoxGeometry(.8, .8, .8), new T.MeshBasicMaterial({ color })); const a = i / 8 * Math.PI * 2; c.position.set(Math.cos(a) * 3.2, 0, Math.sin(a) * 3.2); halo.add(c); }
+    }
+    ticks.push(t => {
+      parts.forEach(p => {
+        const u = p.userData, k2 = (t * u.sp * .18 + u.off) % 1;
+        p.position.set(Math.cos(u.a + t * .3) * u.r, k2 * 22, Math.sin(u.a + t * .3) * u.r);
+        p.material.opacity = Math.sin(k2 * Math.PI) * .95;
+        p.rotation.set(t * 2 + u.a, t * 1.5, 0);
+      });
+      if (ring) { const s = 1 + Math.sin(t * 2.4) * .06; ring.scale.set(s, s, s); ring.material.opacity = .4 + Math.sin(t * 2.4) * .2; }
+      if (beam) beam.material.opacity = .09 + Math.sin(t * 1.7) * .05;
+      if (halo) { halo.rotation.y = t * 1.2; halo.position.y = 22.5 + Math.sin(t * 2) * .4; }
+    });
+  }
 
   function build(T, opts) {
     const o = norm(opts);
@@ -161,8 +281,8 @@
     box(11, 9, 9, 'hoodie', 0, 0, 0, head);
     box(9.4, 7.4, .6, 'base', 0, .8, 4.3, head);       // рамка обличчя
     const faceC = document.createElement('canvas');
-    const glow = cos && cos.glow;
-    const tex = new T.CanvasTexture(faceCanvas(faceC, o.emotion, false, glow));
+    const glow = cos && cos.glow, cface = cos && cos.face;
+    const tex = new T.CanvasTexture(faceCanvas(faceC, o.emotion, false, glow, cface));
     tex.minFilter = T.LinearFilter;
     const screen = new T.Mesh(new T.PlaneGeometry(7.6, 5.6),
       new T.MeshBasicMaterial({ map: tex }));
@@ -177,21 +297,44 @@
       });
       box(13.1, 1, 1.3, 'accent', 0, 10.2, 0, head);
     }
+    const ticks = [];
     if (cos) {
       const cache = {};
       const m = (c, em) => cache[c + (em || '')] || (cache[c + (em || '')] = new T.MeshStandardMaterial({ color: c, roughness: .55, flatShading: true, emissive: em || '#000000', emissiveIntensity: em ? .25 : 0 }));
-      cos.extra({ T, box, head, rig, mats, m });
+      cos.extra({ T, box, head, rig, mats, m, arms, tick: f => ticks.push(f) });
+      if (cos.fx) addFx(T, root, cos.fx, cos.fxc || '#ffffff', ticks);
     }
+    const anim = cos && cos.anim;
 
     return {
       root, rig, head, arms, mats, screen, tex, faceC, o,
       cos: o.costume || null,
+      tick(t) { ticks.forEach(f => f(t)); },
+      pose(t, waving) {
+        rig.position.y = Math.abs(Math.sin(t * 2.2)) * .35;
+        head.rotation.z = Math.sin(t * 1.1) * .04;
+        rig.rotation.z = 0; arms[0].rotation.z = 0; arms[1].rotation.z = 0;
+        if (anim === 'zombie') {
+          arms[0].rotation.x = -1.45 + Math.sin(t * 2) * .12; arms[1].rotation.x = -1.45 - Math.sin(t * 2) * .12;
+          rig.rotation.z = Math.sin(t * 1.4) * .07; head.rotation.z = .12 + Math.sin(t * 1.4) * .08; rig.position.y = Math.abs(Math.sin(t * 1.4)) * .2;
+        } else if (anim === '67') {
+          const a = Math.sin(t * 7);
+          arms[0].rotation.x = -1.25 + a * .45; arms[1].rotation.x = -1.25 - a * .45;
+          rig.rotation.z = a * .04;
+        } else if (anim === 'wizard') {
+          arms[0].rotation.x = Math.sin(t * 2.2) * .1; arms[1].rotation.x = -.15 + Math.sin(t * 1.3) * .05;
+        } else {
+          arms[0].rotation.x = Math.sin(t * 2.2) * .12; arms[1].rotation.x = -Math.sin(t * 2.2) * .12;
+        }
+        if (waving && anim !== 'wizard') arms[1].rotation.z = .6 + Math.sin(t * 14) * .35;
+        this.tick(t);
+      },
       set(n) {
         Object.assign(this.o, n || {});
         if (!cos) ['hoodie', 'accent', 'shoes'].forEach(k => mats[k].color.set(hex(this.o[k])));
         this.face(false);
       },
-      face(blink) { faceCanvas(faceC, this.o.emotion, blink, glow); tex.needsUpdate = true; }
+      face(blink) { faceCanvas(faceC, this.o.emotion, blink, glow, cface); tex.needsUpdate = true; }
     };
   }
 
@@ -247,12 +390,8 @@
       const t = n / 1000;
       ang += (target - ang) * .12;
       if (!reduce) {
-        bot.rig.position.y = Math.abs(Math.sin(t * 2.2)) * .35;
-        bot.head.rotation.z = Math.sin(t * 1.1) * .04;
-        bot.arms[0].rotation.x = Math.sin(t * 2.2) * .12;
-        bot.arms[1].rotation.x = -Math.sin(t * 2.2) * .12;
-        if (wave > n) bot.arms[1].rotation.z = .6 + Math.sin(t * 14) * .35; else bot.arms[1].rotation.z = 0;
-        if (n > nextBlink && ['normal', 'happy', 'wow'].includes(bot.o.emotion)) { blinkUntil = n + 130; nextBlink = n + 2600 + Math.random() * 2400; bot.face(true); }
+        bot.pose(t, wave > n);
+        if (n > nextBlink && !COSTUMES[bot.cos]?.face && ['normal', 'happy', 'wow'].includes(bot.o.emotion)) { blinkUntil = n + 130; nextBlink = n + 2600 + Math.random() * 2400; bot.face(true); }
         if (blinkUntil && n > blinkUntil) { blinkUntil = 0; bot.face(false); }
       }
       frame(cam, cv.width, cv.height, ang);
@@ -271,15 +410,15 @@
   /* Одна спільна сцена для картинок (рейтинг, магазин) — без зайвих WebGL-контекстів */
   let shared = null;
   const cache = new Map();
-  function snapshot(opts, size) {
+  function snapshot(opts, size, ang) {
     const T = window.THREE; if (!T) return '';
     size = size || 200;
-    const o = norm(opts), key = [o.hoodie, o.accent, o.shoes, o.emotion, o.costume || '', size].join('|');
+    const o = norm(opts), key = [o.hoodie, o.accent, o.shoes, o.emotion, o.costume || '', size, ang || ''].join('|');
     if (cache.has(key)) return cache.get(key);
     if (!shared) { shared = scene(T, size, size, true); shared.bot = build(T, o); shared.sc.add(shared.bot.root); }
     shared.renderer.setPixelRatio(1); shared.renderer.setSize(size, size, false);
     if ((o.costume || null) !== shared.bot.cos) { shared.sc.remove(shared.bot.root); shared.bot = build(T, o); shared.sc.add(shared.bot.root); }
-    shared.bot.set(o); frame(shared.cam, size, size, .62);
+    shared.bot.set(o); shared.bot.pose(1.15, false); frame(shared.cam, size, size, ang || .62);
     shared.renderer.render(shared.sc, shared.cam);
     const url = shared.renderer.domElement.toDataURL('image/png');
     cache.set(key, url);
