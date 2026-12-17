@@ -50,6 +50,33 @@ td.num,th.num{text-align:right;white-space:nowrap}
   .hide-m{display:none}
   td,th{padding:9px 6px;font-size:14px}
 }
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.lcard{background:#fff;border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:8px;min-height:170px;border:3px solid transparent}
+.lcard.cur{border-color:var(--blue)}
+.lcard.off{background:#f0f1f7}.lcard.off b{opacity:.55}
+.lcard b{font:900 16px/1.15 var(--disp);text-transform:uppercase}
+.lcard .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.kd{align-self:flex-start;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--lime)}
+.kd.practice{background:var(--pink);color:#fff}
+.tgl{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;cursor:pointer;margin-right:auto}
+.tgl input{position:absolute;opacity:0;width:0;height:0}
+.tgl i{width:46px;height:26px;border-radius:99px;background:#cfd5ea;position:relative;transition:.2s;flex:none}
+.tgl i::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.tgl input:checked+i{background:#2bb24c}.tgl input:checked+i::after{left:23px}
+.tgl input:focus-visible+i{outline:3px solid var(--ink);outline-offset:2px}
+.ti{border:2px solid #e3e7f7;border-radius:10px;padding:6px 9px;font-weight:700;width:100%;background:#fff}
+.ti.sm{width:72px;text-align:right}
+tr.dim td{opacity:.55}
+.mx{overflow-x:auto}
+.mx th.c,.mx td.c{text-align:center;padding:8px 4px;width:40px}
+.ck{width:30px;height:30px;border-radius:9px;background:var(--lime);font-weight:900;font-size:15px}
+.ck.warn{background:#ffd9a8}
+.ck:hover{outline:2px solid var(--ink)}
+.no{color:#c9cfe6;font-weight:900}
+.dl{display:grid;gap:8px;margin-top:12px}
+.dl div{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #edf0fb;padding-bottom:6px;font-size:14px}
+.dl span{color:#6b7280;font-weight:700}
+.dl b.neg{color:#c0392b}
 .selbar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140px);z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.4,.5,1);max-width:calc(100vw - 20px)}
 .selbar.on{transform:translate(-50%,0)}
 .selbar b{font-weight:800;margin-right:4px}
@@ -180,7 +207,7 @@ function shell() {
   $('#app').innerHTML = `<header class="top">
     <span class="logo">in<b>4</b></span><span class="tt">Адмінка</span>
     <nav role="tablist">
-      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="it">Магазин</button><button data-t="lg">Журнал</button>
+      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="tk">Завдання</button><button data-t="it">Магазин</button><button data-t="lg">Журнал</button>
     </nav>
     <a class="pill" href="./" target="_blank" rel="noopener">Кабінет учня ↗</a>
     <button class="pill p-ink" id="lo">Вийти</button>
@@ -191,7 +218,7 @@ function shell() {
 }
 function view() {
   $$('.top nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
-  ({ st: students, bd: badges, it: itemsTab, lg: ledger })[tab]();
+  ({ st: students, bd: badges, tk: tasksTab, it: itemsTab, lg: ledger })[tab]();
   selUI();
 }
 
@@ -461,6 +488,91 @@ function giftItem(ids) {
     try { const n = await act('admin_give_item', { p_students: ids, p_item: pick }); closeM(); toast(n ? `Подаровано: ${n} уч.` : 'У них уже є ця річ'); sel.clear(); await refresh(); view(); }
     catch (err) { $('#gE').textContent = err.message; }
   };
+}
+
+
+/* ---------- уроки й завдання ---------- */
+let tkLesson = null, tkCls = '';
+const dur = ms => { const s = Math.round((ms || 0) / 1000); return s < 60 ? s + ' с' : Math.floor(s / 60) + ' хв ' + (s % 60) + ' с'; };
+function suspicious(st) { st = st || {}; return (st.len && st.typed < st.len * 0.85) || (st.tries > 0); }
+async function tasksTab() {
+  $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  let Ls, log;
+  try { [Ls, log] = await Promise.all([rpc('admin_lessons', { p_token: token }), rpc('admin_task_log', { p_token: token, p_lesson: null })]); }
+  catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  if (!tkLesson || !Ls.find(l => l.id === tkLesson)) tkLesson = (Ls.find(l => l.tasks.length) || Ls[0] || {}).id;
+  const L = Ls.find(l => l.id === tkLesson) || { tasks: [] };
+  const classes = [...new Set(data.students.map(s => s.class_label))].sort();
+  const studs = data.students.filter(s => !tkCls || s.class_label === tkCls);
+  const done = {}; log.forEach(x => (done[x.student_id + '|' + x.task_id] = x));
+  const visLog = log.filter(x => x.lesson === tkLesson && (!tkCls || x.class === tkCls));
+  $('#v').innerHTML = `
+  <p style="font:900 20px var(--disp);text-transform:uppercase;margin-bottom:12px">Уроки й практичні</p>
+  <div class="lgrid">${Ls.map(l => `<div class="lcard ${l.open ? '' : 'off'} ${l.id === tkLesson ? 'cur' : ''}" data-l="${esc(l.id)}">
+      <span class="kd ${l.kind}">${l.kind === 'practice' ? 'Практична' : 'Урок'}</span>
+      <b>${esc(l.title)}</b>
+      <span class="muted" style="font-size:13px;font-weight:800">${l.tasks.length ? `${l.tasks.length} завдань · виконань: ${l.tasks.reduce((s, t) => s + t.done, 0)}` : 'без завдань'}</span>
+      <div class="row" style="margin-top:auto"><label class="tgl" title="Відкрити/закрити для учнів"><input type="checkbox" data-open="${esc(l.id)}" ${l.open ? 'checked' : ''}><i></i><span>${l.open ? 'Відкрито' : 'Закрито'}</span></label>
+      <a class="pill" style="height:34px;font-size:13px" href="../${esc(l.url)}" target="_blank" rel="noopener">↗</a>${l.tasks.length ? `<button class="pill p-blue" style="height:34px;font-size:13px" data-pick="${esc(l.id)}">Завдання</button>` : ''}</div>
+    </div>`).join('')}</div>
+  ${L.tasks.length ? `
+  <p style="font:900 18px var(--disp);text-transform:uppercase;margin:26px 0 10px">${esc(L.title)}: завдання</p>
+  <div class="tbl"><table><thead><tr><th>№</th><th>Назва</th><th class="num">XP</th><th class="num">Байтси</th><th>Увімкнено</th><th class="num">Виконали</th><th></th></tr></thead><tbody>
+  ${L.tasks.map((t, i) => `<tr class="trw ${t.active ? '' : 'dim'}" data-t="${esc(t.id)}"><td class="muted">${i + 1}</td>
+    <td><input class="ti" name="n" value="${esc(t.title)}" maxlength="60"></td>
+    <td class="num"><input class="ti sm" name="x" type="number" min="0" max="500" value="${t.xp}"></td>
+    <td class="num"><input class="ti sm" name="c" type="number" min="0" max="500" value="${t.coins}"></td>
+    <td><label class="tgl"><input type="checkbox" name="a" ${t.active ? 'checked' : ''}><i></i></label></td>
+    <td class="num">${t.done}</td><td><button class="pill p-lime sv" style="height:34px;font-size:13px">Зберегти</button></td></tr>`).join('')}
+  </tbody></table></div>
+
+  <div class="tool" style="margin-top:26px"><p style="font:900 18px var(--disp);text-transform:uppercase;flex:1">Хто що виконав</p>
+    <select id="tkCls"><option value="">Усі класи</option>${classes.map(c => `<option ${c === tkCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+  <p class="muted" style="font-weight:700;font-size:13px;margin:-4px 0 10px">Натисніть ✓, щоб побачити деталі. ⚠ — мало набрано вручну або були спроби вставки.</p>
+  <div class="tbl mx"><table><thead><tr><th>Учень</th>${L.tasks.map((t, i) => `<th class="c" title="${esc(t.title)}">${i + 1}</th>`).join('')}<th class="num">Разом</th></tr></thead><tbody>
+  ${studs.map(s => { let n = 0; const cells = L.tasks.map(t => { const d = done[s.id + '|' + t.id]; if (d) n++;
+      return `<td class="c">${d ? `<button class="ck ${suspicious(d.stats) ? 'warn' : ''}" data-d="${esc(s.id)}|${esc(t.id)}" title="${esc(when(d.done_at))}">${suspicious(d.stats) ? '⚠' : '✓'}</button>` : '<span class="no">·</span>'}</td>`; }).join('');
+    return `<tr><td class="nm">${esc(s.real_name)}<small>${esc(s.class_label)}${s.nickname ? ' · @' + esc(s.nickname) : ''}</small></td>${cells}<td class="num"><b>${n}</b>/${L.tasks.length}</td></tr>`; }).join('') || `<tr><td colspan="${L.tasks.length + 2}" class="muted">Немає учнів.</td></tr>`}
+  </tbody></table></div>
+
+  <p style="font:900 18px var(--disp);text-transform:uppercase;margin:26px 0 10px">Хронологія</p>
+  ${visLog.length ? `<div class="tbl"><table class="lg"><thead><tr><th>Коли</th><th>Учень</th><th>Завдання</th><th class="hide-m">Набрано</th><th class="hide-m">Час набору</th><th class="hide-m num">Запусків</th><th class="num">Нагорода</th></tr></thead><tbody>
+  ${visLog.map(x => { const st = x.stats || {}; return `<tr class="st" data-d="${esc(x.student_id)}|${esc(x.task_id)}"><td class="muted" style="white-space:nowrap">${when(x.done_at)}</td>
+    <td>${esc(x.student)}<br><span class="muted" style="font-size:12px">${esc(x.class)}</span></td><td>${suspicious(st) ? '⚠ ' : ''}${esc(x.task)}</td>
+    <td class="hide-m">${st.typed ?? '—'} / ${st.len ?? '—'} симв.</td><td class="hide-m">${dur(st.ms)}</td><td class="hide-m num">${st.runs ?? '—'}</td>
+    <td class="num pos">+${x.xp} XP · +${x.coins} Б</td></tr>`; }).join('')}</tbody></table></div>` : '<div class="card"><p class="muted" style="font-weight:700">Ще ніхто не виконав завдань цього уроку.</p></div>'}
+  ` : ''}`;
+
+  $$('[data-open]').forEach(c => c.onchange = async () => {
+    const id = c.dataset.open, open = c.checked;
+    try { await act('admin_set_lesson', { p_lesson: id, p_open: open }, open ? 'Урок відкрито для учнів' : 'Урок закрито — учні бачать «закрито вчителем»'); } catch { c.checked = !open; }
+    tasksTab();
+  });
+  $$('[data-pick]').forEach(b => b.onclick = () => { tkLesson = b.dataset.pick; tasksTab(); });
+  $$('.trw').forEach(r => $('.sv', r).onclick = async () => {
+    try { await act('admin_save_task', { p_task: r.dataset.t, p_title: $('[name=n]', r).value, p_xp: +$('[name=x]', r).value, p_coins: +$('[name=c]', r).value, p_active: $('[name=a]', r).checked }, 'Завдання збережено'); tasksTab(); } catch {}
+  });
+  const sc = $('#tkCls'); if (sc) sc.onchange = () => { tkCls = sc.value; tasksTab(); };
+  $$('[data-d]').forEach(b => b.onclick = () => {
+    const d = done[b.dataset.d]; if (!d) return; const st = d.stats || {};
+    const pct = st.len ? Math.round(100 * Math.min(st.typed, st.len) / st.len) : 0;
+    openM(`<h3>${esc(d.task)}</h3><div class="who">${esc(d.student)} · ${esc(d.class)}</div>
+      <div class="dl">
+        <div><span>Виконано</span><b>${esc(new Date(d.done_at).toLocaleString('uk-UA'))}</b></div>
+        <div><span>Набрано вручну</span><b>${st.typed ?? '—'} з ${st.len ?? '—'} символів (${pct}%)</b></div>
+        <div><span>Час набору</span><b>${dur(st.ms)}</b></div>
+        <div><span>Запусків програми</span><b>${st.runs ?? '—'}</b></div>
+        <div><span>Спроб вставити код</span><b class="${st.tries ? 'neg' : ''}">${st.tries ?? 0}</b></div>
+        <div><span>Нагорода</span><b>+${d.xp} XP · +${d.coins} Байтсів</b></div>
+      </div>
+      ${suspicious(st) ? '<p class="tag" style="display:block;padding:8px 12px;border-radius:12px;margin-top:10px">⚠ Варто перевірити: частину коду набрано не вручну або були спроби вставки.</p>' : ''}
+      <div class="row" style="margin-top:16px"><button class="pill p-pink" id="rv">Скасувати зарахування</button><button class="pill" onclick="closeM()">Закрити</button></div>
+      <p class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Скасування забере нараховані XP і Байтси, а учень зможе виконати завдання знову.</p>`);
+    $('#rv').onclick = async () => {
+      if (!confirm(`Скасувати зарахування «${d.task}» для ${d.student}? Буде списано ${d.xp} XP і ${d.coins} Байтсів.`)) return;
+      try { await act('admin_task_revoke', { p_student: d.student_id, p_task: d.task_id }, 'Зарахування скасовано'); closeM(); await refresh(); tasksTab(); } catch {}
+    };
+  });
 }
 
 /* ---------- журнал ---------- */
