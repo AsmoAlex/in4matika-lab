@@ -290,7 +290,7 @@ let token = store.get(TK), me = null, tab = 'me';
 function topBar() {
   $('#topR').innerHTML = me
     ? `<span class="bal" title="Байтси"><span class="coin"></span>${fmt(me.coins)}</span><button class="pill" id="out" title="Вийти">Вийти</button>`
-    : `<a class="pill" href="${IN4.lessons}">Уроки</a>`;
+    : `<a class="pill" href="${IN4.lessons}#uroky">Уроки</a>`;
   const o = $('#out'); if (o) o.onclick = logout;
 }
 
