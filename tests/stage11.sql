@@ -11,6 +11,7 @@ begin
   perform public.admin_set_gender(adm, array[sid], 'f');
   perform public.student_ping(t, 'editor', 'code', 30, 'phone:iOS');
   perform public.student_events(t, '[{"type":"shop_open"},{"type":"item_seen","ref":"costume-king"},{"type":"item_want","ref":"costume-king"},{"type":"hack","ref":"x"}]', 'phone:iOS');
+  perform public.admin_set_lesson(adm, 'pr17', true);  -- у тесті; відкочується
   perform public.student_task_save(t, 'pr17-1', 'print(1)', '{"typed":8,"ms":9000}');
   perform public.student_task_done(t, 'pr17-1', '{"len":8,"typed":8,"ms":9000,"runs":2}');
   x := public.admin_analytics(adm, current_date - 1, current_date + 1);
