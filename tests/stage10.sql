@@ -20,9 +20,10 @@ begin
   me := (select e from jsonb_array_elements(x->'students') e where e->>'id' = sid::text);
   r := r || 'учень: total=' || (me->>'sec_total') || ' practice=' || (me->>'sec_practice') || ' outside=' || (me->>'sec_outside') || ' days=' || (me->>'days_active') || E'\n';
   r := r || 'тестовий у звіті: ' || exists (select 1 from jsonb_array_elements(x->'students') e where e->>'id' = tid::text) || E'\n';
-  r := r || 'slots=' || (x->'slots')::text || ' daily=' || jsonb_array_length(x->'daily') || ' kinds=' || (x->'kinds')::text || E'\n';
+  r := r || 'slots=' || (x->'slots')::text || ' daily=' || jsonb_array_length(x->'daily') || E'\n';
   r := r || 'overview test flag: ' || (select e->>'test_account' from jsonb_array_elements(public.admin_overview(adm)->'students') e where e->>'id' = tid::text) || E'\n';
   begin perform public.admin_analytics(t, null, null); r := r || E'ПОМИЛКА: учень бачить аналітику\n';
   exception when others then r := r || 'учень → аналітика: ' || sqlerrm || E'\n'; end;
   raise exception 'ЕТАП 10 (скасовано):%', r;
 end $$;
+-- Thu Dec 17 15:47:15 EET 2026
