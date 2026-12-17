@@ -133,6 +133,7 @@ body{min-height:100vh}
 /* магазин */
 .shophead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px;color:#fff}
 .shophead h2{font:900 clamp(24px,4vw,40px)/1 var(--disp);text-transform:uppercase}
+.item .buy:disabled{pointer-events:none}
 .shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .item{background:#fff;border-radius:26px;padding:12px 12px 16px;display:grid;gap:8px;align-content:start;position:relative;transition:transform .2s}
 .item:hover{transform:translateY(-4px)}
@@ -359,6 +360,19 @@ async function load() {
   if (!me.nickname) openNick();
 }
 
+/* події кабінету для навчальної аналітики (магазин, вкладки) */
+const evQ = [];
+function ev(type, ref) { if (!token) return; evQ.push({ type, ref: ref || '' }); if (evQ.length >= 40) evFlush(); }
+function evFlush(keep) {
+  if (!evQ.length || !token) return;
+  const batch = evQ.splice(0, 50);
+  try { fetch(`${IN4.url}/rest/v1/rpc/student_events`, { method: 'POST', keepalive: !!keep, headers: { apikey: IN4.key, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_token: token, p_events: batch, p_dev: window.in4dev || '' }) }).catch(() => {}); } catch {}
+}
+setInterval(evFlush, 8000);
+addEventListener('pagehide', () => evFlush(true));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') evFlush(true); });
+let seenObs = null;
 function render() {
   $('#app').innerHTML = `<div class="wrap">
     <div class="tabs" role="tablist">
@@ -372,6 +386,7 @@ function render() {
   </div>`;
   $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
   killStage();
+  ev('tab', tab); if (tab === 'shop') ev('shop_open');
   ({ me: profile, bot: robotTab, shop, lb: board })[tab]();
 }
 
@@ -657,17 +672,29 @@ async function shop() {
       : lockL ? `<button class="pill buy" disabled>🔒 з ${it.min_level} рівня</button>`
       : poor ? `<button class="pill buy" disabled>Не вистачає ${fmt(it.price - me.coins)} <span class="coin"></span></button>`
       : `<button class="pill p-lime buy" data-buy="${it.id}">Купити · <span class="price"><span class="coin"></span>${fmt(it.price)}</span></button>`;
-    return `<div class="item r-${esc(it.rarity)}"><span class="rar">${RAR[it.rarity] || ''}</span>${it.kind === 'badge' ? '<span class="kd">бейдж</span>' : it.kind === 'bg' ? '<span class="kd">фон</span>' : ''}
+    return `<div class="item r-${esc(it.rarity)}" data-item="${esc(it.id)}" data-st="${it.owned ? 'own' : lockL || poor ? 'want' : 'tap'}"><span class="rar">${RAR[it.rarity] || ''}</span>${it.kind === 'badge' ? '<span class="kd">бейдж</span>' : it.kind === 'bg' ? '<span class="kd">фон</span>' : ''}
       <div class="pic ${it.kind === 'badge' ? 'bp' : it.kind === 'bg' ? 'bgp' : ''}">${picHTML(it, av, 300, 'loading="lazy"')}</div>
       <h3>${esc(it.name)}</h3><p>${esc(it.description)}</p>
       ${it.owned ? '' : `<span class="price"><span class="coin"></span>${fmt(it.price)}${it.min_level > 1 ? `<span class="muted" style="font-size:12px;margin-left:6px">· з ${it.min_level} рів.</span>` : ''}</span>`}
       ${btn}</div>`; }).join('') || '<div class="card"><p class="empty">Тут поки порожньо.</p></div>'}</div>`;
-  $$('[data-cat]').forEach(b => b.onclick = () => { shopCat = b.dataset.cat; shop(); });
+  $$('[data-cat]').forEach(b => b.onclick = () => { shopCat = b.dataset.cat; ev('shop_cat', shopCat); shop(); });
+  // що учні розглядають: картка на екрані ≥1,5 с; дотик до картки чи до недоступної кнопки — інтерес
+  if (seenObs) seenObs.disconnect();
+  const seen = new Set(), timers = new Map();
+  seenObs = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => {
+    const id = e.target.dataset.item;
+    if (e.isIntersecting) { if (!seen.has(id) && !timers.has(id)) timers.set(id, setTimeout(() => { seen.add(id); timers.delete(id); ev('item_seen', id); }, 1500)); }
+    else { clearTimeout(timers.get(id)); timers.delete(id); }
+  }), { threshold: .6 }) : null;
+  $$('.item[data-item]').forEach(el => {
+    if (seenObs) seenObs.observe(el);
+    el.addEventListener('click', e => { if (e.target.closest('[data-buy],[data-wear]')) return; const st = el.dataset.st; if (st !== 'own') ev(st === 'want' ? 'item_want' : 'item_tap', el.dataset.item); });
+  });
   $$('[data-buy]').forEach(b => b.onclick = () => confirmBuy(list.find(x => x.id === b.dataset.buy)));
   $$('[data-wear]').forEach(b => b.onclick = () => wear(b.dataset.wear));
 }
 async function wear(id) {
-  const a = curAv();
+  const a = curAv(); ev('wear', id);
   try {
     if (In4Bg.has(id)) { me = await rpc('student_set_bg', { p_token: token, p_bg: id }); toast('Фон встановлено!'); }
     else { me = await rpc('student_set_avatar', { p_token: token, p_hoodie: a.hoodie, p_accent: a.accent, p_shoes: a.shoes, p_emotion: a.emotion, p_costume: id }); toast('Одягнено!'); }
@@ -683,7 +710,8 @@ function confirmBuy(it) {
     <div class="err" id="bE"></div>
     <div class="row"><button class="pill p-lime" id="bY">Купити</button><button class="pill" id="bN">Не зараз</button></div>`;
   m.classList.add('on');
-  $('#bN').onclick = () => m.classList.remove('on');
+  ev('buy_open', it.id);
+  $('#bN').onclick = () => { ev('buy_cancel', it.id); m.classList.remove('on'); };
   $('#bY').onclick = async () => {
     $('#bY').disabled = true;
     try {

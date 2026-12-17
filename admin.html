@@ -93,6 +93,13 @@ tr.dim td{opacity:.55}
 .hb div{height:14px;background:#eef1ff;border-radius:99px;overflow:hidden}.hb div i{display:block;height:100%;border-radius:99px}.hb b{text-align:right}
 .slot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
 .tool input[type=date]{min-width:0;flex:none;padding:8px 12px}
+.segs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:12px}
+.seg{background:#fff;border-radius:20px;padding:14px 16px;border-top:8px solid var(--c);display:flex;flex-direction:column;gap:2px}
+.seg b{font:900 14px var(--disp);text-transform:uppercase}.seg .big{font:900 34px/1.1 var(--disp)}.seg small{font-size:12px;font-weight:700;color:#6b7280}
+.seg details{margin-top:6px;font-size:13px;font-weight:700}.seg summary{cursor:pointer;color:var(--blue)}
+[data-stu]{color:inherit;text-decoration:none;border-bottom:1px dashed #9aa3c8}[data-stu]:hover{color:var(--blue)}
+.mini-b{height:4px;background:#eef1ff;border-radius:9px;margin-top:3px}.mini-b i{display:block;height:100%;background:var(--blue);border-radius:9px}
+.gr{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:14px;border-bottom:1px solid #edf0fb;padding-bottom:6px}
 .selbar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140px);z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.4,.5,1);max-width:calc(100vw - 20px)}
 .selbar.on{transform:translate(-50%,0)}
 .selbar b{font-weight:800;margin-right:4px}
@@ -414,6 +421,7 @@ async function studentCard(id) {
       <label class="field">Нікнейм (порожнє — учень обере новий)<input id="ck" value="${esc(s.nickname || '')}" maxlength="16"></label>
       <label class="sw"><input type="checkbox" id="cbk" ${s.blocked ? 'checked' : ''}> Заблокувати вхід</label>
       <label class="sw"><input type="checkbox" id="chd" ${s.hidden ? 'checked' : ''}> 🙈 Приховати з рейтингу <small class="muted">(учень працює як звичайно, але його не видно іншим)</small></label>
+      <label class="field">Стать <small class="muted">(лише для аналітики)</small><select id="cgd"><option value="">—</option><option value="f" ${s.gender === 'f' ? 'selected' : ''}>дівчина</option><option value="m" ${s.gender === 'm' ? 'selected' : ''}>хлопець</option></select></label>
       <label class="sw"><input type="checkbox" id="ctst" ${s.test_account ? 'checked' : ''}> 🧪 Тестовий акаунт <small class="muted">(не враховується в аналітиці експерименту)</small></label>
       <div class="err" id="ce"></div>
       <div class="row"><button class="pill p-blue">Зберегти</button></div>
@@ -435,6 +443,7 @@ async function studentCard(id) {
     try {
       await act('admin_update_student', { p_student: id, p_real_name: $('#cn').value, p_class: $('#cc').value, p_nickname: $('#ck').value, p_blocked: $('#cbk').checked }, 'Збережено');
       if ($('#chd').checked !== !!s.hidden) await act('admin_set_hidden', { p_student: id, p_hidden: $('#chd').checked });
+      if ($('#cgd').value !== (s.gender || '')) await rpc('admin_set_gender', { p_token: token, p_students: [id], p_gender: $('#cgd').value || null });
       if ($('#ctst').checked !== !!s.test_account) await act('admin_set_test', { p_student: id, p_test: $('#ctst').checked });
       await refresh(); view(); studentCard(id);
     } catch (err) { $('#ce').textContent = err.message; }
@@ -623,10 +632,162 @@ const hm = s => { const m = Math.round((s || 0) / 60); return m < 60 ? m + ' х�
 const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
 const DOW = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 const todayK = () => new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
+/* ---------- дослідницькі розрізи ---------- */
+const med = a => { const b = a.filter(x => x != null && isFinite(x)).sort((x, y) => x - y); if (!b.length) return null; const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const avg = a => { const b = a.filter(x => x != null && isFinite(x)); return b.length ? b.reduce((s, x) => s + x, 0) / b.length : null; };
+const quant = (a, p) => { const b = a.filter(x => x != null).sort((x, y) => x - y); return b.length ? b[Math.min(b.length - 1, Math.floor(p * (b.length - 1) + .5))] : null; };
+const r1 = x => x == null ? '—' : Math.round(x * 10) / 10;
+const GEN = { m: 'Хлопці', f: 'Дівчата', '': 'Стать не вказано' };
+function enrich(D) {
+  const order = {}; D.task_list.forEach((t, i) => order[t.id] = i);
+  D.students.forEach(s => {
+    s.tasks.forEach(t => {
+      t.cpm = t.ms > 0 && t.len ? t.len / (t.ms / 60000) : null;                    // символів за хвилину набору
+      t.solve_min = t.started_at ? (Date.parse(t.done_at) - Date.parse(t.started_at)) / 60000 : null;  // від початку до здачі
+      t.typing_min = t.ms ? t.ms / 60000 : null;
+    });
+    s.tasks_done = s.tasks.length;
+    s.hw_done = s.tasks.filter(t => t.task.startsWith('hw')).length;
+    s.tasks_done_outside = s.tasks.filter(t => !t.in_lesson).length;
+    s.cpm = avg(s.tasks.map(t => t.cpm));
+    s.typing_min_avg = avg(s.tasks.map(t => t.typing_min));
+    s.runs_avg = avg(s.tasks.map(t => t.runs));
+    // динаміка: швидкість набору в другій половині завдань проти першої
+    const c = s.tasks.map(t => t.cpm).filter(x => x != null);
+    s.cpm_trend = c.length >= 4 ? (avg(c.slice(c.length >> 1)) / avg(c.slice(0, c.length >> 1)) - 1) * 100 : null;
+    const dv = [['phone', s.sec_phone], ['tablet', s.sec_tablet], ['desktop', s.sec_desktop]].sort((a, b) => b[1] - a[1]);
+    s.device_main = dv[0][1] ? dv[0][0] : '';
+    s.stim_n = s.stimuli.length; s.stim_ret = s.stimuli.filter(x => x.returned).length;
+  });
+  return D;
+}
+function segment(S) {
+  const act = S.filter(s => s.logged_in && s.sec_total > 0);
+  const t75 = quant(act.map(s => s.tasks_done), .75), t25 = quant(act.map(s => s.tasks_done), .25), mt = med(act.map(s => s.sec_total)) || 0;
+  const weekAgo = Date.now() - 7 * 864e5;
+  S.forEach(s => {
+    s.segment = !s.logged_in || s.sec_total < 600 || !s.last_active || Date.parse(s.last_active) < weekAgo ? 'sleep'
+      : t75 != null && s.tasks_done >= t75 && s.tasks_done > 0 && s.sec_total >= mt ? 'fast'
+      : t25 != null && s.tasks_done <= t25 ? 'slow' : 'mid';
+  });
+}
+const SEG = { fast: ['🚀 Газують', 'найбільше завдань і часу на платформі', 'var(--lime)'], mid: ['🙂 Стабільні', 'середні показники', '#dfe4fb'], slow: ['🐢 Відстають', 'заходять, але виконують найменше завдань', '#ffd9a8'], sleep: ['💤 Мінімальна активність', 'не входили, < 10 хв активності або понад 7 днів не заходили', '#ffc9d9'] };
+function groupStats(G, D) {
+  const n = G.length, sum = k => G.reduce((a, s) => a + (s[k] || 0), 0);
+  return {
+    n, min: n ? sum('sec_total') / n / 60 : 0, out: n ? sum('sec_outside') / n / 60 : 0, study: n ? sum('sec_study_outside') / n / 60 : 0,
+    tasks: n ? sum('tasks_done') / n : 0, hw: n && D.hw_total ? 100 * sum('hw_done') / (n * D.hw_total) : 0,
+    cpm: avg(G.map(s => s.cpm)), runs: avg(G.map(s => s.runs_avg)), shop: n ? sum('shop_opens') / n : 0, taps: n ? sum('item_taps') / n : 0, buys: n ? sum('purchases') / n : 0,
+    stim: sum('stim_n') ? Math.round(100 * sum('stim_ret') / sum('stim_n')) + '% (' + sum('stim_ret') + '/' + sum('stim_n') + ')' : '—',
+    phone: sum('sec_total') ? Math.round(100 * sum('sec_phone') / sum('sec_total')) : 0, desk: sum('sec_total') ? Math.round(100 * sum('sec_desktop') / sum('sec_total')) : 0,
+    f: G.filter(s => s.gender === 'f').length, m: G.filter(s => s.gender === 'm').length,
+    share: k => sum('sec_total') ? Math.round(100 * sum(k) / sum('sec_total')) : 0
+  };
+}
+function compareTable(groups, D, head) {
+  const st = groups.map(([k, G]) => [k, groupStats(G, D)]);
+  const row = (t, f) => `<tr><td>${t}</td>${st.map(([, g]) => `<td class="num">${f(g)}</td>`).join('')}</tr>`;
+  return `<div class="tbl mx"><table><thead><tr><th></th>${st.map(([k, g]) => `<th class="num">${head(k)} <small>(${g.n})</small></th>`).join('')}</tr></thead><tbody>
+    ${row('Сер. активний час, хв', g => r1(g.min))}${row('з них поза уроками, хв', g => r1(g.out))}${row('навчання поза уроком, хв', g => r1(g.study))}
+    ${row('Час: уроки / практичні / редактор / кабінет, %', g => `${g.share('sec_lesson_pages')} / ${g.share('sec_practice')} / ${g.share('sec_editor')} / ${g.share('sec_cabinet')}`)}
+    ${row('Завдань на учня', g => r1(g.tasks))}${row('Виконання ДЗ, %', g => Math.round(g.hw))}
+    ${row('Швидкість набору, симв/хв', g => r1(g.cpm))}${row('Запусків до успіху (сер.)', g => r1(g.runs))}
+    ${row('Відкривав магазин, разів', g => r1(g.shop))}${row('Цікавився товарами, разів', g => r1(g.taps))}${row('Покупок на учня', g => r1(g.buys))}
+    ${row('Повернувся ≤ 48 год після нагороди вчителя', g => g.stim)}
+    ${row('Час з телефона / комп’ютера, %', g => `${g.phone} / ${g.desk}`)}${row('Дівчат / хлопців', g => `${g.f} / ${g.m}`)}
+  </tbody></table></div>`;
+}
+function researchHTML(D, S) {
+  segment(S);
+  const segs = ['fast', 'mid', 'slow', 'sleep'].map(k => [k, S.filter(s => s.segment === k)]);
+  // швидкість по завданнях (усі учні вибірки)
+  const tl = D.task_list.filter(t => S.some(s => s.tasks.some(x => x.task === t.id)));
+  const per = tl.map(t => { const xs = S.flatMap(s => s.tasks.filter(x => x.task === t.id));
+    return { t, n: xs.length, typing: med(xs.map(x => x.typing_min)), solve: med(xs.map(x => x.solve_min)), cpm: med(xs.map(x => x.cpm)), runs: avg(xs.map(x => x.runs)), outside: xs.filter(x => !x.in_lesson).length }; });
+  // пристрої
+  const devs = {}; D.devices.filter(d => !anCls || d.class === anCls).forEach(d => { const k = d.device || 'невідомо'; devs[k] = (devs[k] || 0) + d.sec; });
+  const devT = Object.values(devs).reduce((a, b) => a + b, 0) || 1;
+  const byMain = { phone: 0, tablet: 0, desktop: 0, '': 0 }; S.forEach(s => byMain[s.device_main]++);
+  // магазин
+  const shop = [...D.shop].sort((a, b) => (b.want_students + b.seen / 10) - (a.want_students + a.seen / 10));
+  const noGender = S.filter(s => !s.gender).length;
+  return `
+  <p class="sect">Сегменти учнів</p>
+  <div class="segs">${segs.map(([k, G]) => `<div class="seg" style="--c:${SEG[k][2]}"><b>${SEG[k][0]}</b><span class="big">${G.length}</span><small>${SEG[k][1]}</small>
+    <details><summary>Хто це</summary>${G.map(s => `<a href="#" data-stu="${esc(s.id)}">${esc(s.name)}</a>`).join(', ') || '—'}</details></div>`).join('')}</div>
+  ${compareTable(segs, D, k => SEG[k][0])}
+  <p class="muted" style="font-size:12px;font-weight:700;margin-top:6px">«Повернувся ≤ 48 год після нагороди» — частка нагород, бейджів і подарунків від вчителя, після яких учень зайшов на платформу протягом двох діб. Порівнюйте цей рядок між сегментами, щоб бачити, що діє на малоактивних.</p>
+
+  <p class="sect">Гендерний розріз</p>
+  ${noGender ? `<div class="card" style="background:#fff6d6;margin-bottom:10px;font-weight:700">Стать не вказана для ${noGender} учн. <button class="pill p-blue" id="gFill" style="height:34px;margin-left:8px">Заповнити стать</button></div>` : '<div style="margin-bottom:8px"><button class="pill p-soft" id="gFill" style="height:34px">Змінити стать учнів</button></div>'}
+  ${compareTable([['f', S.filter(s => s.gender === 'f')], ['m', S.filter(s => s.gender === 'm')]].concat(noGender ? [['', S.filter(s => !s.gender)]] : []), D, k => GEN[k])}
+
+  <p class="sect">Швидкість виконання завдань</p>
+  ${per.length ? `<div class="tbl mx"><table><thead><tr><th>Завдання</th><th class="num">Виконали</th><th class="num">Набір, хв (медіана)</th><th class="num">Від початку до здачі, хв</th><th class="num">Симв/хв</th><th class="num">Запусків</th><th class="num">Поза уроком</th></tr></thead><tbody>
+    ${per.map(p => `<tr><td>${esc(p.t.title)}</td><td class="num">${p.n}</td><td class="num">${r1(p.typing)}</td><td class="num">${r1(p.solve)}</td><td class="num">${r1(p.cpm)}</td><td class="num">${r1(p.runs)}</td><td class="num">${p.outside}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="muted" style="font-size:12px;font-weight:700;margin-top:6px">«Набір» — чистий час набору коду; «від початку до здачі» — від першого символу до правильної відповіді (з обдумуванням і перервами). Динаміка кожного учня — натисніть на ім’я в таблиці «По учнях».</p>` : '<div class="card"><p class="muted" style="font-weight:700">Ще ніхто не виконав завдань.</p></div>'}
+
+  <p class="sect">Пристрої</p>
+  <div class="an2"><div class="card"><p class="muted" style="font-weight:800;font-size:13px;margin-bottom:6px">Частка активного часу</p>
+    ${Object.entries(devs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="hb"><span>${esc(devName(k))}</span><div><i style="width:${100 * v / devT}%;background:var(--blue)"></i></div><b>${Math.round(100 * v / devT)}%</b></div>`).join('') || '<p class="muted" style="font-weight:700">Ще немає даних.</p>'}</div>
+    <div class="card"><p class="muted" style="font-weight:800;font-size:13px;margin-bottom:6px">Основний пристрій учня</p>
+    ${[['phone', '📱 Телефон'], ['tablet', '📲 Планшет'], ['desktop', '💻 Комп’ютер'], ['', '— ще не заходив']].map(([k, t]) => `<div class="hb"><span>${t}</span><div><i style="width:${S.length ? 100 * byMain[k] / S.length : 0}%;background:var(--pink)"></i></div><b>${byMain[k]}</b></div>`).join('')}</div></div>
+
+  <p class="sect">Магазин: що цікавить</p>
+  <div class="tbl mx"><table><thead><tr><th>Товар</th><th class="num">Ціна</th><th class="num">Бачили</th><th class="num">Цікавились</th><th class="num">Хотіли, але не вистачило</th><th class="num">Відкривали «Купити»</th><th class="num">Купили</th><th class="num">Носять</th></tr></thead><tbody>
+  ${shop.map(i => `<tr><td>${esc(i.name)} <small class="muted">${i.kind === 'bg' ? 'фон' : i.kind === 'badge' ? 'бейдж' : 'костюм'}${i.min_level > 1 ? ' · з ' + i.min_level + ' рів.' : ''}</small></td><td class="num">${i.price}</td><td class="num">${i.seen}</td><td class="num"><b>${i.want_students}</b></td><td class="num">${i.wants}</td><td class="num">${i.buy_opens}</td><td class="num">${i.bought}</td><td class="num">${i.worn}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="muted" style="font-size:12px;font-weight:700;margin-top:6px">«Бачили» — скільки учнів роздивлялися картку ≥1,5 с; «Цікавились» — скільки учнів натискали на товар; «Хотіли, але не вистачило» — натискання на товар, коли бракує Байтсів чи рівня. Магазин рахується за весь час, тестові акаунти не враховано.</p>`;
+}
+const devName = k => ({ 'phone:iOS': '📱 iPhone', 'phone:Android': '📱 Android-телефон', 'tablet:iPadOS': '📲 iPad', 'tablet:Android': '📲 Android-планшет', 'desktop:Windows': '💻 Windows', 'desktop:macOS': '💻 Mac', 'desktop:ChromeOS': '💻 Chromebook', 'desktop:Linux': '💻 Linux' }[k] || k || 'невідомо');
+function studentDyn(s, D) {
+  const name = id => (D.task_list.find(t => t.id === id) || { title: id }).title;
+  const mx = Math.max(1, ...s.tasks.map(t => t.cpm || 0));
+  openM(`<h3>${esc(s.name)}</h3><div class="who">${esc(s.class)}${s.nickname ? ' · @' + esc(s.nickname) : ''} · ${SEG[s.segment] ? SEG[s.segment][0] : ''}</div>
+    <div class="dl">
+      <div><span>Активний час</span><b>${hm(s.sec_total)} (поза уроком ${hm(s.sec_outside)})</b></div>
+      <div><span>Навчання поза уроком</span><b>${hm(s.sec_study_outside)}</b></div>
+      <div><span>Днів активності</span><b>${s.days_active} (поза уроками ${s.days_active_outside})</b></div>
+      <div><span>Пристрій</span><b>📱 ${hm(s.sec_phone)} · 📲 ${hm(s.sec_tablet)} · 💻 ${hm(s.sec_desktop)}</b></div>
+      <div><span>Магазин</span><b>відкривав ${s.shop_opens} · цікавився ${s.item_taps} · купив ${s.purchases}</b></div>
+      <div><span>Реакція на нагороди вчителя</span><b>${s.stim_n ? `повертався ${s.stim_ret} з ${s.stim_n}` : 'ще не нагороджувався'}</b></div>
+      <div><span>Динаміка швидкості набору</span><b>${s.cpm_trend == null ? 'мало даних (потрібно ≥ 4 завдань)' : (s.cpm_trend >= 0 ? '📈 +' : '📉 ') + Math.round(s.cpm_trend) + '%'}</b></div>
+    </div>
+    <p class="sect">Завдання по порядку</p>
+    ${s.tasks.length ? `<div class="tbl mx" style="max-height:300px;overflow:auto"><table><thead><tr><th>Завдання</th><th class="num">Набір</th><th class="num">До здачі</th><th class="num">Симв/хв</th><th class="num">Запусків</th><th></th></tr></thead><tbody>
+      ${s.tasks.map(t => `<tr><td>${esc(name(t.task))}<br><small class="muted">${esc(new Date(t.done_at).toLocaleString('uk-UA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }))}${t.in_lesson ? ' · на уроці' : ' · поза уроком'}</small></td>
+        <td class="num">${r1(t.typing_min)} хв</td><td class="num">${r1(t.solve_min)} хв</td><td class="num">${r1(t.cpm)}<div class="mini-b"><i style="width:${100 * (t.cpm || 0) / mx}%"></i></div></td><td class="num">${t.runs ?? '—'}</td><td>${t.tries ? '⚠' : ''}</td></tr>`).join('')}
+    </tbody></table></div>` : '<p class="muted" style="font-weight:700">Ще не виконав жодного завдання.</p>'}
+    <div class="row" style="margin-top:14px"><button class="pill p-ink" onclick="closeM()">Закрити</button></div>`);
+}
+function guessGender(name) {
+  const first = (String(name).trim().split(/\s+/)[1] || '').toLowerCase();
+  if (!first) return '';
+  if (['микола', 'ілля', 'сава', 'лука', 'кузьма', 'фома', 'нікіта', 'никита', 'данила', 'савва', 'ілья', 'міша', 'саша', 'женя'].includes(first)) return first === 'саша' || first === 'женя' ? '' : 'm';
+  if (['любов', 'нінель', 'ассоль', 'есфір'].includes(first)) return 'f';
+  return /[ая]$/.test(first) ? 'f' : 'm';
+}
+function genderEditor() {
+  const S = data.students.filter(s => !s.test_account);
+  openM(`<h3>Стать учнів</h3><p class="muted" style="font-weight:700;font-size:13px;margin-bottom:10px">Потрібно лише для гендерного розрізу в аналітиці; учні цього не бачать. Порожні поля ми спробували вгадати за ім’ям (позначено ✨) — перевірте й збережіть.</p>
+    <div style="max-height:52vh;overflow:auto;display:grid;gap:6px">${S.map(s => { const g = s.gender || guessGender(s.real_name);
+      return `<label class="gr"><span>${esc(s.real_name)} <small class="muted">${esc(s.class_label)}</small>${!s.gender && g ? ' ✨' : ''}</span>
+        <select class="ti" data-g="${esc(s.id)}" style="width:auto"><option value="">—</option><option value="f" ${g === 'f' ? 'selected' : ''}>дівчина</option><option value="m" ${g === 'm' ? 'selected' : ''}>хлопець</option></select></label>`; }).join('')}</div>
+    <div class="row" style="margin-top:14px"><button class="pill p-blue" id="gSave">Зберегти</button><button class="pill" onclick="closeM()">Скасувати</button></div>`);
+  $('#gSave').onclick = async () => {
+    const by = { f: [], m: [], '': [] }; $$('[data-g]').forEach(el => by[el.value].push(el.dataset.g));
+    try {
+      for (const g of ['f', 'm', '']) if (by[g].length) await rpc('admin_set_gender', { p_token: token, p_students: by[g], p_gender: g || null });
+      toast('Стать збережено'); closeM(); await refresh(); analytics(true);
+    } catch (e) { toast('⚠️ ' + e.message); }
+  };
+}
+
 async function analytics(reload = true) {
   if (reload || !anData) {
     $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
-    try { anData = await rpc('admin_analytics', { p_token: token, p_from: anFrom || null, p_to: anTo || null }); }
+    try { anData = enrich(await rpc('admin_analytics', { p_token: token, p_from: anFrom || null, p_to: anTo || null })); }
     catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
   }
   const D = anData, classes = [...new Set(D.students.map(s => s.class))].sort();
@@ -656,7 +817,7 @@ async function analytics(reload = true) {
     <select id="aC"><option value="">Усі класи</option>${classes.map(c => `<option ${c === anCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
   </div>
   <div class="presets"><button data-p="7">Останні 7 днів</button><button data-p="30">30 днів</button><button data-p="all">Увесь експеримент</button>
-    <span style="flex:1"></span><button id="xS">⬇ CSV: учні</button><button id="xD">⬇ CSV: дні</button><button id="xJ">⬇ JSON: усе для аналізу</button></div>
+    <span style="flex:1"></span><button id="xS">⬇ CSV: учні</button><button id="xD">⬇ CSV: дні</button><button id="xT">⬇ CSV: завдання</button><button id="xH">⬇ CSV: магазин</button><button id="xJ">⬇ JSON: усе для аналізу</button></div>
   ${D.slots.length ? '' : '<div class="card" style="background:#fff6d6;margin-bottom:14px;font-weight:700">⚠ Розклад уроків не задано — увесь час зараз вважається «поза уроком». Додайте розклад внизу сторінки, і звіт перерахується (за весь період).</div>'}
   <div class="tiles">
     <div class="tile"><b>${logged.length}<small style="font-size:15px;opacity:.5">/${S.length}</small></b><span>увійшли в систему (${pct(logged.length, S.length)}%)</span></div>
@@ -683,9 +844,10 @@ async function analytics(reload = true) {
     </div>
   </div>
 
-  <p class="sect">По учнях <small class="muted">(натисніть заголовок, щоб відсортувати)</small></p>
+  ${researchHTML(D, S)}
+  <p class="sect">По учнях <small class="muted">(заголовок — сортування, ім’я — динаміка учня)</small></p>
   <div class="tbl mx"><table><thead><tr><th>Учень</th>${col('days_active', 'Днів')}${col('sec_total', 'Усього')}${col('sec_outside', 'Поза уроком')}${col('sec_lesson_pages', 'Уроки', 'num hide-m')}${col('sec_practice', 'Практичні', 'num hide-m')}${col('sec_editor', 'Редактор', 'num hide-m')}${col('sec_cabinet', 'Кабінет', 'num hide-m')}${col('tasks_done', 'Завдань')}${col('hw_done', 'ДЗ')}${col('purchases', 'Покупок', 'num hide-m')}</tr></thead><tbody>
-  ${list.map(s => `<tr class="${s.logged_in ? '' : 'dim'}"><td class="nm">${esc(s.name)}<small>${esc(s.class)}${s.nickname ? ' · @' + esc(s.nickname) : ' · ще не входив'}</small></td>
+  ${list.map(s => `<tr class="${s.logged_in ? '' : 'dim'}"><td class="nm"><a href="#" data-stu="${esc(s.id)}">${esc(s.name)}</a><small>${esc(s.class)}${s.nickname ? ' · @' + esc(s.nickname) : ' · ще не входив'}</small></td>
     <td class="num">${s.days_active}</td><td class="num"><b>${mins(s.sec_total)}</b> хв</td><td class="num">${mins(s.sec_outside)} хв</td>
     <td class="num hide-m">${mins(s.sec_lesson_pages)}</td><td class="num hide-m">${mins(s.sec_practice)}</td><td class="num hide-m">${mins(s.sec_editor)}</td><td class="num hide-m">${mins(s.sec_cabinet)}</td>
     <td class="num">${s.tasks_done}/${D.tasks_total}</td><td class="num">${s.hw_done}/${D.hw_total}</td><td class="num hide-m">${s.purchases}</td></tr>`).join('')}
@@ -703,6 +865,8 @@ async function analytics(reload = true) {
   $$('[data-p]').forEach(b => b.onclick = () => { const p = b.dataset.p;
     anFrom = p === 'all' ? '2026-12-15' : new Date(Date.now() - (+p - 1) * 864e5).toISOString().slice(0, 10); anTo = ''; store.set('in4.an.from', anFrom); analytics(true); });
   $$('[data-as]').forEach(th => th.onclick = () => { anSort = th.dataset.as; analytics(false); });
+  $$('[data-stu]').forEach(a => a.onclick = e => { e.preventDefault(); studentDyn(D.students.find(s => s.id === a.dataset.stu), D); });
+  const gf = $('#gFill'); if (gf) gf.onclick = genderEditor;
   $('#sAdd').onclick = () => { $('#slots').insertAdjacentHTML('beforeend', slotRow({ class: anCls || classes[0] || '', dow: 1, start: '08:30', end: '09:15' })); bindSlots(); };
   $('#sSave').onclick = async () => {
     const sl = $$('.slot').map(r => ({ class: $('[name=c]', r).value.trim(), dow: +$('[name=d]', r).value, start: $('[name=s]', r).value, end: $('[name=e]', r).value })).filter(x => x.class && x.start && x.end);
@@ -713,9 +877,12 @@ async function analytics(reload = true) {
   const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
   const csv = rows => '\ufeff' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
   const tag = `${anFrom || 'start'}_${anTo || todayK()}${anCls ? '_' + anCls : ''}`;
-  $('#xS').onclick = () => dl(`in4-uchni-${tag}.csv`, csv([['Учень', 'Клас', 'Нікнейм', 'Увійшов', 'Днів активності', 'Днів поза уроками', 'Усього хв', 'На уроці хв', 'Поза уроком хв', 'Навчання поза уроком хв', 'Сторінки уроків хв', 'Практичні хв', 'Редактор хв', 'Кабінет хв', 'Інше хв', 'Завдань виконано', 'Завдань поза уроком', 'ДЗ виконано', 'XP за період', 'Покупок', 'Витрачено Б', 'XP всього', 'Байтси зараз'],
-    ...list.map(s => [s.name, s.class, s.nickname || '', s.logged_in ? 'так' : 'ні', s.days_active, s.days_active_outside, mins(s.sec_total), mins(s.sec_in_lesson), mins(s.sec_outside), mins(s.sec_study_outside), mins(s.sec_lesson_pages), mins(s.sec_practice), mins(s.sec_editor), mins(s.sec_cabinet), mins(s.sec_other), s.tasks_done, s.tasks_done_outside, s.hw_done, s.xp_earned, s.purchases, s.coins_spent, s.xp, s.coins])]), 'text/csv');
+  $('#xS').onclick = () => dl(`in4-uchni-${tag}.csv`, csv([['Учень', 'Клас', 'Нікнейм', 'Увійшов', 'Днів активності', 'Днів поза уроками', 'Усього хв', 'На уроці хв', 'Поза уроком хв', 'Навчання поза уроком хв', 'Сторінки уроків хв', 'Практичні хв', 'Редактор хв', 'Кабінет хв', 'Інше хв', 'Завдань виконано', 'Завдань поза уроком', 'ДЗ виконано', 'XP за період', 'Покупок', 'Витрачено Б', 'XP всього', 'Байтси зараз', 'Стать', 'Сегмент', 'Основний пристрій', 'Телефон хв', 'Планшет хв', 'Компʼютер хв', 'Набір на завдання хв (сер.)', 'Симв/хв (сер.)', 'Динаміка швидкості %', 'Запусків на завдання (сер.)', 'Відкривав магазин', 'Цікавився товарами', 'Нагород від вчителя', 'Повернувся після нагороди'],
+    ...list.map(s => [s.name, s.class, s.nickname || '', s.logged_in ? 'так' : 'ні', s.days_active, s.days_active_outside, mins(s.sec_total), mins(s.sec_in_lesson), mins(s.sec_outside), mins(s.sec_study_outside), mins(s.sec_lesson_pages), mins(s.sec_practice), mins(s.sec_editor), mins(s.sec_cabinet), mins(s.sec_other), s.tasks_done, s.tasks_done_outside, s.hw_done, s.xp_earned, s.purchases, s.coins_spent, s.xp, s.coins, s.gender === 'f' ? 'Ж' : s.gender === 'm' ? 'Ч' : '', (SEG[s.segment] || [''])[0].replace(/^\S+\s/, ''), s.device_main, mins(s.sec_phone), mins(s.sec_tablet), mins(s.sec_desktop), r1(s.typing_min_avg), r1(s.cpm), s.cpm_trend == null ? '' : Math.round(s.cpm_trend), r1(s.runs_avg), s.shop_opens, s.item_taps, s.stim_n, s.stim_ret])]), 'text/csv');
   $('#xD').onclick = () => dl(`in4-dni-${tag}.csv`, csv([['Дата', 'На уроці хв', 'Поза уроком хв', 'Активних учнів', 'Активних поза уроком'], ...days.map(d => [d, mins(daily[d].il), mins(daily[d].ou), daily[d].st.size, daily[d].so.size])]), 'text/csv');
+  $('#xT') && ($('#xT').onclick = () => dl(`in4-zavdannya-${tag}.csv`, csv([['Учень', 'Клас', 'Стать', 'Завдання', 'Почав', 'Здав', 'На уроці', 'Набір хв', 'Від початку до здачі хв', 'Символів', 'Набрано вручну', 'Симв/хв', 'Запусків', 'Спроб вставки'],
+    ...S.flatMap(s => s.tasks.map(t => [s.name, s.class, s.gender || '', t.task, t.started_at || '', t.done_at, t.in_lesson ? 'так' : 'ні', r1(t.typing_min), r1(t.solve_min), t.len, t.typed, r1(t.cpm), t.runs, t.tries]))]), 'text/csv'));
+  $('#xH') && ($('#xH').onclick = () => dl(`in4-magazyn-${tag}.csv`, csv([['Товар', 'Тип', 'Ціна', 'Рівень', 'Бачили учнів', 'Натискань', 'Хотіли (бракувало)', 'Відкривали Купити', 'Учнів цікавились', 'Купили', 'Носять'], ...D.shop.map(i => [i.name, i.kind, i.price, i.min_level, i.seen, i.taps, i.wants, i.buy_opens, i.want_students, i.bought, i.worn])]), 'text/csv'));
   $('#xJ').onclick = () => dl(`in4-analytics-${tag}.json`, JSON.stringify({ ...D, class_filter: anCls || null, students: S, note: 'sec_* — секунди активного часу; тестові акаунти виключено' }, null, 1), 'application/json');
 }
 function slotRow(x) {

@@ -6,7 +6,6 @@ begin
   adm := public._new_token();
   insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
   set local role anon;
-  r := r || 'norm: ' || public._norm_class('7a') || '=' || public._norm_class('7А') || ' ' || public._norm_class(' 7-B ') || E'\n';
   sid := ((public.admin_create_student(adm, 'Дослід Учень', '7a'))->>'id')::uuid;
   t := (public.student_login((public.admin_reset_code(adm, sid))->>'code'))->>'token';
   perform public.admin_set_gender(adm, array[sid], 'f');
@@ -23,3 +22,4 @@ begin
   r := r || 'пристрої: ' || (x->'devices')::text || ' слотів=' || jsonb_array_length(x->'slots') || E'\n';
   raise exception 'ЕТАП 11 (скасовано):%', r;
 end $$;
+-- Thu Dec 17 16:02:20 EET 2026
