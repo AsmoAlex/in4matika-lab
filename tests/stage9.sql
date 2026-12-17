@@ -27,7 +27,8 @@ begin
   x := (select e from jsonb_array_elements(public.admin_lessons(adm)) e where e->>'id' = 'pr17');
   r := r || 'адмінка: open=' || (x->>'open') || ' tasks=' || jsonb_array_length(x->'tasks') || ' t2=' || ((x->'tasks')->1)::text || E'\n';
   perform public.admin_task_revoke(adm, sid, 'pr17-1');
-  r := r || 'скасовано: coins=' || (select coins from public.students where id = sid) || ' done=' || (select count(*) from public.task_done where student_id = sid) || E'\n';
+  x := public.student_tasks(t, 'pr17');
+  r := r || 'скасовано: coins=' || (x->'me'->>'coins') || ' done=' || (select count(*) from jsonb_array_elements(x->'tasks') e where (e->>'done')::boolean) || E'\n';
   begin perform public.admin_set_lesson(t, 'pr17', false); r := r || E'ПОМИЛКА: учень закрив урок\n';
   exception when others then r := r || 'учень → адмінка: ' || sqlerrm || E'\n'; end;
   raise exception 'ЕТАП 9 (скасовано):%', r;
