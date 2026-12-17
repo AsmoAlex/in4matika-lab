@@ -25,3 +25,4 @@ begin
   r := r || 'pr18 завдань: ' || (select count(*) from jsonb_array_elements(public.admin_lessons(adm)) e, jsonb_array_elements(e->'tasks') tk where e->>'id' = 'pr18') || E'\n';
   raise exception 'ЕТАП 12 (скасовано):%', r;
 end $$;
+-- Thu Dec 17 19:50:07 EET 2026
