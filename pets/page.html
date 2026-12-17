@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Улюбленці-меми — 3D-референси</title>
+<meta name="claude:search" content="Сторінка-референс із п’ятьма мемними улюбленцями для аватарки шкільної платформи in4матика: справжні 3D-моделі в ізометрії, які можна покрутити. Яскраво-синій фон, білі картки з описом рис упізнаваності та ракурсами спереду, збоку, ззаду. Схоже на лист концепт-арту персонажів або character sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;900&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#3a5ff0;--lime:#d3f75b;--pink:#f2559b;--vio:#b89cf7;--ink:#16161b;--soft:#eef1ff;--disp:"Unbounded","Arial Black",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blue);color:var(--ink);font:500 16px/1.55 "Manrope",system-ui,sans-serif;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:1200px;margin:0 auto;padding:0 clamp(14px,3vw,32px)}
+h1,h2,h3,p{margin:0}
+.top{display:flex;align-items:center;gap:12px;padding:18px 0}
+.logo{font:900 20px/1 var(--disp);color:#fff;background:var(--ink);border-radius:.55em;padding:.32em .5em .36em;letter-spacing:-.05em}.logo b{color:var(--lime)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;font-weight:800;font-size:13px;background:#fff;white-space:nowrap}
+.p-lime{background:var(--lime)}.p-pink{background:var(--pink);color:#fff}.p-ink{background:var(--ink);color:#fff}.p-vio{background:var(--vio)}
+.hero{color:#fff;padding:10px 0 30px}
+.hero h1{font:900 clamp(34px,6.5vw,86px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero .lead{max-width:760px;margin-top:16px;font-size:clamp(16px,1.8vw,19px);font-weight:600;opacity:.95}
+.stage{position:relative;margin-top:26px;background:#fff;border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
+.stage canvas{display:block;width:100%;height:clamp(300px,42vw,520px);cursor:grab;touch-action:pan-y}
+.stage .cap{position:absolute;left:18px;top:16px;display:flex;gap:8px;flex-wrap:wrap}
+.hint{position:absolute;right:16px;bottom:14px;font-weight:800;font-size:12px;background:var(--soft);border-radius:999px;padding:6px 12px}
+.sec-h{font:900 clamp(24px,3.6vw,44px)/1 var(--disp);text-transform:uppercase;color:#fff;margin:56px 0 18px}
+.cards{display:grid;gap:26px}
+.card{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:#fff;border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
+@media(max-width:860px){.card{grid-template-columns:1fr}}
+.view{position:relative;background:var(--soft);min-height:340px}
+.view canvas{display:block;width:100%;height:100%;min-height:340px;cursor:grab;touch-action:pan-y}
+.view .no{position:absolute;left:16px;top:14px;font:900 13px var(--disp);background:var(--ink);color:#fff;border-radius:999px;padding:6px 12px}
+.info{padding:clamp(18px,3vw,32px)}
+.info h3{font:900 clamp(24px,3vw,36px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.02em}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+.info .meme{font-weight:600;color:#4a5170}
+.info h4{margin:18px 0 6px;font:900 12px var(--disp);text-transform:uppercase;letter-spacing:.04em;color:var(--blue)}
+.info ul{margin:0;padding-left:18px;font-weight:600}
+.info li{margin:3px 0}
+.turn{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:16px}
+.turn figure{margin:0;background:var(--soft);border-radius:16px;overflow:hidden;text-align:center}
+.turn img{width:100%;aspect-ratio:1;display:block}
+.turn figcaption{font:800 11px "Manrope";padding:4px 0 6px;color:#4a5170}
+.ava{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:0;background:#fff;border-radius:32px;box-shadow:0 10px 0 var(--ink);overflow:hidden}
+@media(max-width:860px){.ava{grid-template-columns:1fr}}
+.ava .view canvas{min-height:380px}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pick button{font:800 14px "Manrope";border:2.5px solid var(--ink);background:#fff;border-radius:999px;padding:9px 15px;cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--lime);box-shadow:0 4px 0 var(--ink);transform:translateY(-2px)}
+.notes{background:var(--ink);color:#fff;border-radius:32px;padding:clamp(20px,3vw,34px);margin:56px 0 30px}
+.notes h3{font:900 22px var(--disp);text-transform:uppercase;color:var(--lime);margin-bottom:10px}
+.notes ul{margin:0;padding-left:18px}.notes li{margin:6px 0}
+footer{color:#fff;opacity:.8;font-size:13px;font-weight:700;padding:10px 0 40px}
+.err{padding:30px;font-weight:800}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><span class="logo">in<b>4</b></span><span class="pill p-lime">Магазин · новий розділ</span><span class="pill">Улюбленці</span></div>
+  <section class="hero">
+    <h1>Улюбленці-<em>меми</em><br>3D-референси</h1>
+    <p class="lead">П’ять перших улюбленців для аватарки in4. Це не картинки, а справжні 3D-моделі — їх можна покрутити мишкою чи пальцем. Ізометричний ракурс такий самий, як у робота на аватарці: м’які гладкі форми, жирний контур і яскраві кольори in4, але кожен мем упізнається з першого погляду.</p>
+    <div class="stage"><canvas id="lineup" aria-label="Уся лінійка улюбленців поруч із роботом"></canvas>
+      <div class="cap"><span class="pill p-ink">Лінійка · масштаб відносно робота</span></div><span class="hint">↔ тягни, щоб покрутити</span></div>
+  </section>
+
+  <h2 class="sec-h">Персонажі</h2>
+  <div class="cards" id="cards"></div>
+
+  <h2 class="sec-h">Як це виглядатиме на аватарці</h2>
+  <div class="ava">
+    <div class="view"><canvas id="avatar" aria-label="Робот з улюбленцем"></canvas><span class="hint">↔ тягни, щоб покрутити</span></div>
+    <div class="info"><h3>Робот + улюбленець</h3>
+      <p class="meme" style="margin-top:10px">Улюбленець сидить праворуч від робота, приблизно на рівні його пояса. Він дихає й ворушиться сам по собі, а з костюмами і фонами поєднується як окремий шар.</p>
+      <div class="pick" id="pick"></div>
+    </div>
+  </div>
+
+  <div class="notes"><h3>Що далі</h3><ul>
+    <li>Моделі зроблені кодом (three.js r128, як і робот), тому в магазин вони підключаються без окремих 3D-файлів: досить додати улюбленця в сцену аватарки та картку в магазин.</li>
+    <li>Кожен має свою «живу» анімацію: Колгейт виблискує зубами, Котость кліпає, у Черемші ворушаться вуха, Бь хитається.</li>
+    <li>Кожну деталь можна підкрутити окремо: розмір посмішки, кольори плям, пухнастість, вираз обличчя.</li>
+    <li>Логотипів і брендових написів немає: тюбик у Колгейт-пса червоно-білий, але без марки.</li>
+  </ul></div>
+  <footer>in4матика · референси улюбленців · грудень 2026</footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>/*PETS*/</script>
+<script>/*ROBOT*/</script>
+<script>
+(() => {
+if (!window.THREE) { document.getElementById('cards').innerHTML = '<div class="card err">Не вдалося завантажити 3D-бібліотеку.</div>'; return; }
+const T = THREE;
+const INFO = {
+  colgate: { tags: ['Рідкісний', 'Пес'], meme: 'Бульдог із рекламною людською усмішкою, яка в кілька разів ширша за його морду. Найсмішніше, що поза цим він звичайнісінький спокійний пес.',
+    keys: ['величезна людська усмішка ширша за голову: червоні губи й два ряди білосніжних зубів', 'спокійні, трохи сумні бульдожі очі контрастують із посмішкою', 'білий пес із рудими вушками-трояндочками і зморшками на лобі', 'червоний нашийник і червоно-білий тюбик пасти (без логотипа)', 'зуби час від часу виблискують «дзинь»'] },
+  burmalda: { tags: ['Епічний', 'Кролик'], meme: 'Величезний круглий пухнастий заєць із маленьким людським обличчям. Обличчя самовдоволене і трохи крінжове, тому й смішно.',
+    keys: ['тіло — майже ідеальна біла пухнаста куля, лапки ледь видно', 'маленьке людське обличчя посередині: коротка зачіска, пухкі щоки, друге підборіддя', 'хитра усмішка однією стороною рота й трохи прикриті очі', 'довгі кролячі вуха з рожевим всередині', 'повільно «дихає», вуха гойдаються'] },
+  kotost: { tags: ['Рідкісний', 'Кіт'], meme: 'Кругла, як м’ячик, трибарвна кішка з витріщеними очима. Голови й тіла не розрізнити — це одна куля.',
+    keys: ['форма — суцільна куля без шиї', 'трибарвний окрас: біла морда й груди, чорна «маска» навколо очей і чорне тім’я, руді боки', 'величезні круглі чорні очі з білим обідком — переляканий погляд', 'маленький рожевий ніс, руде підборіддя, крихітний ротик «w»', 'зрідка кліпає'] },
+  cheremsha: { tags: ['Легендарний', 'Химера'], meme: 'Дивне ШІ-створіння: пухнастий ангорський кролик із суворою мордою лева.',
+    keys: ['сіро-бура довга шерсть, як в ангорського кролика', 'левова морда: широкий ніс, світлі подушечки вусів, біле підборіддя', 'бурштинові очі з важкими повіками й насупленими бровами — дуже серйозний погляд', 'довгі кролячі вуха над гривою', 'шерсть навколо морди утворює гриву'] },
+  b: { tags: ['Епічний', 'Хрінь'], meme: 'Рожеве змієподібне щось із дурнуватим обличчям і підписом «бь» на тілі.',
+    keys: ['рожеве гладке тіло-шланг: кільце на землі та шия догори', 'кругла голова з носярою', 'великі очі навикат, що дивляться в різні боки', 'маленький ротик «о», ніздрі, рум’янець', 'напис «бь» на шиї, як у мемі; постійно хитається'] }
+};
+const IDS = Object.keys(In4Pets.LIST);
+
+function stage(cv, opt) {
+  const r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: !!opt.alpha, preserveDrawingBuffer: !!opt.keep });
+  r.setPixelRatio(Math.min(2, devicePixelRatio || 1)); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
+  if (!opt.alpha) r.setClearColor(opt.bg || 0xeef1ff);
+  const sc = new T.Scene();
+  sc.add(new T.HemisphereLight(0xffffff, 0x8892b0, .85));
+  const sun = new T.DirectionalLight(0xffffff, .75); sun.position.set(12, 30, 18); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+  Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 }); sc.add(sun);
+  const fill = new T.DirectionalLight(0xb9c6ff, .35); fill.position.set(-20, 10, 10); sc.add(fill);
+  const gr = new T.Mesh(new T.CircleGeometry(opt.ground || 12, 48), new T.ShadowMaterial({ opacity: .18 })); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; sc.add(gr);
+  const cam = new T.OrthographicCamera(-1, 1, 1, -1, -200, 300);
+  const st = { r, sc, cam, ang: opt.ang ?? .62, target: opt.ang ?? .62, half: opt.half || 8, cy: opt.cy || 5, ticks: [] };
+  st.frame = () => { const w = cv.clientWidth || 300, h = cv.clientHeight || 300; r.setSize(w, h, false);
+    const a = w / h, H = st.half; if (a >= 1) Object.assign(cam, { left: -H * a, right: H * a, top: H, bottom: -H }); else Object.assign(cam, { left: -H, right: H, top: H / a, bottom: -H / a });
+    const R = 50, el = .55; cam.position.set(Math.sin(st.ang) * Math.cos(el) * R, st.cy + Math.sin(el) * R, Math.cos(st.ang) * Math.cos(el) * R); cam.lookAt(0, st.cy, 0); cam.updateProjectionMatrix(); };
+  if (!opt.still) {
+    let drag = null;
+    cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: st.target }; cv.setPointerCapture(e.pointerId); cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', e => { if (drag) st.target = drag.a + (e.clientX - drag.x) * .012; });
+    const up = () => { drag = null; cv.style.cursor = 'grab'; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    let vis = false; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(cv);
+    const loop = n => { requestAnimationFrame(loop); if (!vis || document.hidden) return; const t = n / 1000;
+      st.ang += (st.target - st.ang) * .12; st.ticks.forEach(f => f(t)); st.frame(); r.render(sc, cam); };
+    requestAnimationFrame(loop);
+  }
+  return st;
+}
+
+const fit = (st, root) => { const b = new T.Box3().setFromObject(root), sz = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3());
+  const d = Math.max(sz.x, sz.z); st.half = Math.max(sz.y * .5 + d * .27, d * .55) * 1.08; st.cy = c.y + d * .1; };
+// ракурси: один спільний рендерер
+const shotCv = document.createElement('canvas'); shotCv.width = shotCv.height = 360; shotCv.style.cssText = 'width:360px;height:360px;position:absolute;left:-9999px'; document.body.appendChild(shotCv);
+const shot = stage(shotCv, { still: true, keep: true, half: 7.4, cy: 4.9 });
+function turnaround(id) {
+  const p = In4Pets.build(id); p.tick(1.1); shot.sc.add(p.root); fit(shot, p.root);
+  const out = [['Спереду', 0], ['Збоку', Math.PI / 2], ['Ззаду', Math.PI], ['Ізометрія', -.62]].map(([n, a]) => { shot.ang = a; shot.frame(); shot.r.render(shot.sc, shot.cam); return [n, shot.r.domElement.toDataURL('image/png')]; });
+  shot.sc.remove(p.root); return out;
+}
+
+// картки
+const cards = document.getElementById('cards');
+IDS.forEach((id, i) => {
+  const inf = INFO[id], c = document.createElement('article'); c.className = 'card';
+  c.innerHTML = `<div class="view"><canvas aria-label="${In4Pets.LIST[id].name} у 3D"></canvas><span class="no">0${i + 1}</span><span class="hint">↔ покрути</span></div>
+    <div class="info"><h3>${In4Pets.LIST[id].name}</h3><div class="tags">${inf.tags.map((t, k) => `<span class="pill ${k ? 'p-vio' : 'p-pink'}">${t}</span>`).join('')}</div>
+    <p class="meme">${inf.meme}</p><h4>Що робить його впізнаваним</h4><ul>${inf.keys.map(k => `<li>${k}</li>`).join('')}</ul>
+    <h4>Ракурси</h4><div class="turn">${turnaround(id).map(([n, u]) => `<figure><img src="${u}" alt="${In4Pets.LIST[id].name}: ${n.toLowerCase()}"><figcaption>${n}</figcaption></figure>`).join('')}</div></div>`;
+  cards.appendChild(c);
+  const st = stage(c.querySelector('canvas'), { half: 7.6, cy: 4.9 });
+  const p = In4Pets.build(id); p.tick(1); st.sc.add(p.root); fit(st, p.root); st.ticks.push(p.tick);
+});
+
+// лінійка
+const L = stage(document.getElementById('lineup'), { half: 15, cy: 8.5, ground: 60, ang: .62 });
+const bot = In4Robot.build(T, { hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'happy' }); L.sc.add(bot.root); L.ticks.push(t => bot.pose(t, false));
+const RA = .62, rv = (r, f) => [Math.cos(RA) * r + Math.sin(RA) * f, -Math.sin(RA) * r + Math.cos(RA) * f];
+{ const q = rv(-3.5, -3); bot.root.position.set(q[0], 0, q[1]); bot.root.rotation.y = RA * .5; }
+const spots = [rv(-24.5, 2), rv(-14.5, 3), rv(7, 2), rv(16, 3), rv(24.5, 2)];
+IDS.forEach((id, k) => { const p = In4Pets.build(id); p.root.position.set(spots[k][0], 0, spots[k][1]); p.root.rotation.y = RA * .6; p.root.scale.setScalar(.9); L.sc.add(p.root); L.ticks.push(p.tick); });
+L.ticks.push(() => {});
+
+// аватарка
+const A = stage(document.getElementById('avatar'), { half: 13, cy: 8.5, ground: 22 });
+const abot = In4Robot.build(T, { hoodie: 'orange', accent: 'lime', shoes: 'white', emotion: 'love' }); abot.root.position.x = -3.5; A.sc.add(abot.root);
+let cur = null;
+const pick = document.getElementById('pick');
+function setPet(id) {
+  if (cur) A.sc.remove(cur.root);
+  cur = In4Pets.build(id); cur.root.position.set(8.5, 0, 2.5); cur.root.scale.setScalar(.88); cur.root.rotation.y = -.35; A.sc.add(cur.root);
+  pick.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
+}
+A.ticks.push(t => { abot.pose(t, false); cur && cur.tick(t); });
+pick.innerHTML = IDS.map(id => `<button type="button" data-id="${id}" aria-pressed="false">${In4Pets.LIST[id].name}</button>`).join('');
+pick.addEventListener('click', e => { const b = e.target.closest('button'); if (b) setPet(b.dataset.id); });
+setPet('colgate');
+})();
+</script>
+</body>
+</html>
