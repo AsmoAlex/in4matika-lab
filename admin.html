@@ -79,6 +79,20 @@ tr.dim td{opacity:.55}
 .dl b.neg{color:#c0392b}
 .sh{cursor:pointer;user-select:none}.sh:hover{color:var(--ink)}.sh.on{color:var(--ink)}.sh.on::after{content:' ↓'}
 .pl{white-space:nowrap;font-size:15px}.pl b{margin-left:2px}
+.an2{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:900px){.an2{grid-template-columns:1fr}}
+.bars{display:flex;align-items:flex-end;gap:4px;height:190px;padding-top:6px;overflow-x:auto}
+.bars .bc{flex:1;min-width:22px;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px}
+.bars .bv{width:100%;max-width:34px;display:flex;flex-direction:column;border-radius:7px 7px 3px 3px;overflow:hidden;min-height:2px;background:#e7eaf7}
+.bars .bv i{display:block;min-height:0}
+.bars i.il,.lgd i.il{background:var(--blue)}.bars i.ou,.lgd i.ou{background:var(--pink)}
+.bars span{font-size:11px;font-weight:800;color:#6b7280;white-space:nowrap}.bars small{font-size:10px;font-weight:800;color:#9aa3c8}
+.bars.hrs{height:120px;gap:2px}.bars.hrs .bc{min-width:10px}
+.lgd{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;font-weight:800;color:#6b7280}.lgd i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:5px;vertical-align:-2px}
+.hb{display:grid;grid-template-columns:170px 1fr 80px;gap:10px;align-items:center;margin:8px 0;font-size:13px;font-weight:800}
+.hb div{height:14px;background:#eef1ff;border-radius:99px;overflow:hidden}.hb div i{display:block;height:100%;border-radius:99px}.hb b{text-align:right}
+.slot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.tool input[type=date]{min-width:0;flex:none;padding:8px 12px}
 .selbar{position:fixed;left:50%;bottom:16px;transform:translate(-50%,140px);z-index:60;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--ink);color:#fff;padding:8px 8px 8px 18px;border-radius:999px;box-shadow:0 12px 30px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.3,1.4,.5,1);max-width:calc(100vw - 20px)}
 .selbar.on{transform:translate(-50%,0)}
 .selbar b{font-weight:800;margin-right:4px}
@@ -209,7 +223,7 @@ function shell() {
   $('#app').innerHTML = `<header class="top">
     <span class="logo">in<b>4</b></span><span class="tt">Адмінка</span>
     <nav role="tablist">
-      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="tk">Завдання</button><button data-t="it">Магазин</button><button data-t="lg">Журнал</button>
+      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="tk">Завдання</button><button data-t="an">Аналітика</button><button data-t="it">Магазин</button><button data-t="lg">Журнал</button>
     </nav>
     <a class="pill" href="./" target="_blank" rel="noopener">Кабінет учня ↗</a>
     <button class="pill p-ink" id="lo">Вийти</button>
@@ -220,7 +234,7 @@ function shell() {
 }
 function view() {
   $$('.top nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
-  ({ st: students, bd: badges, tk: tasksTab, it: itemsTab, lg: ledger })[tab]();
+  ({ st: students, bd: badges, tk: tasksTab, an: analytics, it: itemsTab, lg: ledger })[tab]();
   selUI();
 }
 
@@ -271,7 +285,7 @@ function students() {
     <tbody>${list.map(s => `<tr class="st ${sel.has(s.id) ? 'sel' : ''} ${s.blocked ? 'blk' : ''}" data-id="${s.id}">
       <td><input type="checkbox" class="cb" data-c="${s.id}" ${sel.has(s.id) ? 'checked' : ''} aria-label="Вибрати"></td>
       ${srt === 'xp' ? `<td class="num pl">${P[s.id] ? `${medal(P[s.id])}<b>${P[s.id]}</b>` : '<span class="muted" title="Не бере участі в рейтингу">—</span>'}</td>` : ''}
-      <td class="nm"><img class="av" alt="" src="${window.In4Robot ? In4Robot.snapshot(s.avatar || {}, 80) : ''}">${esc(s.real_name)} ${s.blocked ? '<span class="tag">заблоковано</span>' : ''}${s.hidden ? '<span class="tag hid">🙈 приховано</span>' : ''}<small>${s.nickname ? '@' + esc(s.nickname) : 'нікнейм не обрано'} · код …${esc(s.code_tail)}</small></td>
+      <td class="nm"><img class="av" alt="" src="${window.In4Robot ? In4Robot.snapshot(s.avatar || {}, 80) : ''}">${esc(s.real_name)} ${s.blocked ? '<span class="tag">заблоковано</span>' : ''}${s.hidden ? '<span class="tag hid">🙈 приховано</span>' : ''}${s.test_account ? '<span class="tag hid">🧪 тест</span>' : ''}<small>${s.nickname ? '@' + esc(s.nickname) : 'нікнейм не обрано'} · код …${esc(s.code_tail)}</small></td>
       <td class="hide-m">${esc(s.class_label)}</td>
       <td class="num">${s.level}</td><td class="num hide-m">${fmt(s.xp)}</td>
       <td class="num">${fmt(s.coins)} <span class="coin"></span></td>
@@ -400,6 +414,7 @@ async function studentCard(id) {
       <label class="field">Нікнейм (порожнє — учень обере новий)<input id="ck" value="${esc(s.nickname || '')}" maxlength="16"></label>
       <label class="sw"><input type="checkbox" id="cbk" ${s.blocked ? 'checked' : ''}> Заблокувати вхід</label>
       <label class="sw"><input type="checkbox" id="chd" ${s.hidden ? 'checked' : ''}> 🙈 Приховати з рейтингу <small class="muted">(учень працює як звичайно, але його не видно іншим)</small></label>
+      <label class="sw"><input type="checkbox" id="ctst" ${s.test_account ? 'checked' : ''}> 🧪 Тестовий акаунт <small class="muted">(не враховується в аналітиці експерименту)</small></label>
       <div class="err" id="ce"></div>
       <div class="row"><button class="pill p-blue">Зберегти</button></div>
     </form>
@@ -420,6 +435,7 @@ async function studentCard(id) {
     try {
       await act('admin_update_student', { p_student: id, p_real_name: $('#cn').value, p_class: $('#cc').value, p_nickname: $('#ck').value, p_blocked: $('#cbk').checked }, 'Збережено');
       if ($('#chd').checked !== !!s.hidden) await act('admin_set_hidden', { p_student: id, p_hidden: $('#chd').checked });
+      if ($('#ctst').checked !== !!s.test_account) await act('admin_set_test', { p_student: id, p_test: $('#ctst').checked });
       await refresh(); view(); studentCard(id);
     } catch (err) { $('#ce').textContent = err.message; }
   };
@@ -598,6 +614,117 @@ async function tasksTab() {
     };
   });
 }
+
+
+/* ---------- аналітика експерименту ---------- */
+let anFrom = store.get('in4.an.from') || '2026-12-15', anTo = '', anCls = '', anData = null, anSort = 'sec_total';
+const mins = s => Math.round((s || 0) / 60);
+const hm = s => { const m = Math.round((s || 0) / 60); return m < 60 ? m + ' хв' : Math.floor(m / 60) + ' год ' + (m % 60) + ' хв'; };
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+const DOW = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+const todayK = () => new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
+async function analytics(reload = true) {
+  if (reload || !anData) {
+    $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+    try { anData = await rpc('admin_analytics', { p_token: token, p_from: anFrom || null, p_to: anTo || null }); }
+    catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  }
+  const D = anData, classes = [...new Set(D.students.map(s => s.class))].sort();
+  const S = D.students.filter(s => !anCls || s.class === anCls);
+  const ids = new Set(S.map(s => s.id));
+  const logged = S.filter(s => s.logged_in), active = S.filter(s => s.sec_total > 0), outside = S.filter(s => s.sec_outside > 0);
+  const sum = k => S.reduce((a, s) => a + (s[k] || 0), 0);
+  const avgA = k => active.length ? sum(k) / active.length : 0;
+  const daily = {}; D.daily.filter(d => !anCls || d.class === anCls).forEach(d => {
+    const x = daily[d.day] || (daily[d.day] = { il: 0, ou: 0, st: new Set(), so: new Set() });
+    x.il += d.sec_in_lesson; x.ou += d.sec_outside; d.students.forEach(i => ids.has(i) && x.st.add(i)); d.students_outside.forEach(i => ids.has(i) && x.so.add(i)); });
+  const hours = Array.from({ length: 24 }, () => ({ il: 0, ou: 0 }));
+  D.hours.filter(h => !anCls || h.class === anCls).forEach(h => { hours[h.hour][h.in_lesson ? 'il' : 'ou'] += h.sec; });
+  const kinds = [['Сторінки уроків', sum('sec_lesson_pages'), 'var(--lime)'], ['Практичні завдання', sum('sec_practice'), 'var(--pink)'], ['Редактор Python', sum('sec_editor'), 'var(--blue)'], ['Кабінет (робот, магазин, рейтинг)', sum('sec_cabinet'), 'var(--vio)'], ['Головна та інше', sum('sec_other'), '#c9cfe6']];
+  const kMax = Math.max(1, ...kinds.map(k => k[1]));
+  const days = Object.keys(daily).sort(), dMax = Math.max(1, ...days.map(d => daily[d].il + daily[d].ou));
+  const hMax = Math.max(1, ...hours.map(h => h.il + h.ou));
+  const tasksPossible = S.length * D.tasks_total, hwPossible = S.length * D.hw_total;
+  const list = [...S].sort((a, b) => (b[anSort] || 0) - (a[anSort] || 0) || a.name.localeCompare(b.name, 'uk'));
+  const col = (k, t, cls = 'num') => `<th class="${cls} sh ${anSort === k ? 'on' : ''}" data-as="${k}">${t}</th>`;
+
+  $('#v').innerHTML = `
+  <div class="tool">
+    <p style="font:900 20px var(--disp);text-transform:uppercase;flex:1">Аналітика експерименту</p>
+    <label class="muted" style="font-weight:800;font-size:13px">з <input type="date" id="aF" value="${esc(anFrom)}"></label>
+    <label class="muted" style="font-weight:800;font-size:13px">по <input type="date" id="aT" value="${esc(anTo || todayK())}"></label>
+    <select id="aC"><option value="">Усі класи</option>${classes.map(c => `<option ${c === anCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+  </div>
+  <div class="presets"><button data-p="7">Останні 7 днів</button><button data-p="30">30 днів</button><button data-p="all">Увесь експеримент</button>
+    <span style="flex:1"></span><button id="xS">⬇ CSV: учні</button><button id="xD">⬇ CSV: дні</button><button id="xJ">⬇ JSON: усе для аналізу</button></div>
+  ${D.slots.length ? '' : '<div class="card" style="background:#fff6d6;margin-bottom:14px;font-weight:700">⚠ Розклад уроків не задано — увесь час зараз вважається «поза уроком». Додайте розклад внизу сторінки, і звіт перерахується (за весь період).</div>'}
+  <div class="tiles">
+    <div class="tile"><b>${logged.length}<small style="font-size:15px;opacity:.5">/${S.length}</small></b><span>увійшли в систему (${pct(logged.length, S.length)}%)</span></div>
+    <div class="tile"><b>${active.length}</b><span>були активні за період</span></div>
+    <div class="tile"><b>${hm(avgA('sec_total'))}</b><span>сер. активний час на учня</span></div>
+    <div class="tile"><b>${hm(avgA('sec_outside'))}</b><span>з них поза уроками (${pct(sum('sec_outside'), sum('sec_total'))}%)</span></div>
+    <div class="tile"><b>${hm(avgA('sec_study_outside'))}</b><span>навчання поза уроком: уроки + завдання + редактор</span></div>
+    <div class="tile"><b>${outside.length}</b><span>учнів заходили поза уроками (${pct(outside.length, S.length)}%)</span></div>
+    <div class="tile"><b>${sum('tasks_done')}</b><span>виконано завдань (${pct(sum('tasks_done'), tasksPossible)}% від можливих)</span></div>
+    <div class="tile"><b>${pct(sum('hw_done'), hwPossible)}%</b><span>виконання ДЗ (${sum('hw_done')} з ${hwPossible})</span></div>
+    <div class="tile"><b>${sum('tasks_done_outside')}</b><span>завдань виконано поза уроками</span></div>
+    <div class="tile"><b>${sum('purchases')}</b><span>покупок у магазині (${fmt(sum('coins_spent'))} Б)</span></div>
+  </div>
+
+  <div class="an2">
+    <div class="card"><p class="sect" style="margin-top:0">Активний час по днях</p>
+      ${days.length ? `<div class="bars">${days.map(d => { const x = daily[d], h = 100 * (x.il + x.ou) / dMax;
+        return `<div class="bc" title="${d}: урок ${hm(x.il)}, поза уроком ${hm(x.ou)}, учнів ${x.st.size}"><div class="bv" style="height:${h}%"><i class="ou" style="flex:${x.ou}"></i><i class="il" style="flex:${x.il}"></i></div><span>${d.slice(8)}.${d.slice(5, 7)}</span><small>${x.st.size}👤</small></div>`; }).join('')}</div>` : '<p class="muted" style="font-weight:700">Ще немає даних — вони з’являться, щойно учні почнуть заходити.</p>'}
+      <div class="lgd"><span><i class="il"></i>на уроці</span><span><i class="ou"></i>поза уроком</span><span>👤 — активних учнів</span></div></div>
+    <div class="card"><p class="sect" style="margin-top:0">Де проводять час</p>
+      ${kinds.map(([t, v, c]) => `<div class="hb"><span>${t}</span><div><i style="width:${100 * v / kMax}%;background:${c}"></i></div><b>${hm(v)}</b></div>`).join('')}
+      <p class="sect">О котрій годині</p>
+      <div class="bars hrs">${hours.map((h, i) => `<div class="bc" title="${i}:00 — урок ${hm(h.il)}, поза уроком ${hm(h.ou)}"><div class="bv" style="height:${100 * (h.il + h.ou) / hMax}%"><i class="ou" style="flex:${h.ou}"></i><i class="il" style="flex:${h.il}"></i></div><span>${i % 3 ? '' : i}</span></div>`).join('')}</div>
+    </div>
+  </div>
+
+  <p class="sect">По учнях <small class="muted">(натисніть заголовок, щоб відсортувати)</small></p>
+  <div class="tbl mx"><table><thead><tr><th>Учень</th>${col('days_active', 'Днів')}${col('sec_total', 'Усього')}${col('sec_outside', 'Поза уроком')}${col('sec_lesson_pages', 'Уроки', 'num hide-m')}${col('sec_practice', 'Практичні', 'num hide-m')}${col('sec_editor', 'Редактор', 'num hide-m')}${col('sec_cabinet', 'Кабінет', 'num hide-m')}${col('tasks_done', 'Завдань')}${col('hw_done', 'ДЗ')}${col('purchases', 'Покупок', 'num hide-m')}</tr></thead><tbody>
+  ${list.map(s => `<tr class="${s.logged_in ? '' : 'dim'}"><td class="nm">${esc(s.name)}<small>${esc(s.class)}${s.nickname ? ' · @' + esc(s.nickname) : ' · ще не входив'}</small></td>
+    <td class="num">${s.days_active}</td><td class="num"><b>${mins(s.sec_total)}</b> хв</td><td class="num">${mins(s.sec_outside)} хв</td>
+    <td class="num hide-m">${mins(s.sec_lesson_pages)}</td><td class="num hide-m">${mins(s.sec_practice)}</td><td class="num hide-m">${mins(s.sec_editor)}</td><td class="num hide-m">${mins(s.sec_cabinet)}</td>
+    <td class="num">${s.tasks_done}/${D.tasks_total}</td><td class="num">${s.hw_done}/${D.hw_total}</td><td class="num hide-m">${s.purchases}</td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Час — лише активний: вкладка на екрані й учень щось робить (простій понад 1,5–2 хв не рахується; кілька вкладок одночасно не множать час). Тестові акаунти в звіт не входять.</p>
+
+  <p class="sect">Розклад уроків інформатики</p>
+  <div class="card"><p class="muted" style="font-weight:700;font-size:13px;margin-bottom:10px">Усе, що учень робив у ці проміжки, рахується як «на уроці», решта — «поза уроком». Назва класу — як у списку учнів (${classes.map(esc).join(', ') || '—'}).</p>
+    <div id="slots">${(D.slots.length ? D.slots : [{ class: classes[0] || '', dow: 1, start: '08:30', end: '09:15' }]).map(slotRow).join('')}</div>
+    <div class="row" style="margin-top:10px"><button class="pill p-soft" id="sAdd">+ Ще урок</button><button class="pill p-blue" id="sSave">Зберегти розклад</button></div></div>`;
+
+  const go = () => { anFrom = $('#aF').value; anTo = $('#aT').value === todayK() ? '' : $('#aT').value; store.set('in4.an.from', anFrom); analytics(true); };
+  $('#aF').onchange = go; $('#aT').onchange = go;
+  $('#aC').onchange = e => { anCls = e.target.value; analytics(false); };
+  $$('[data-p]').forEach(b => b.onclick = () => { const p = b.dataset.p;
+    anFrom = p === 'all' ? '2026-12-15' : new Date(Date.now() - (+p - 1) * 864e5).toISOString().slice(0, 10); anTo = ''; store.set('in4.an.from', anFrom); analytics(true); });
+  $$('[data-as]').forEach(th => th.onclick = () => { anSort = th.dataset.as; analytics(false); });
+  $('#sAdd').onclick = () => { $('#slots').insertAdjacentHTML('beforeend', slotRow({ class: anCls || classes[0] || '', dow: 1, start: '08:30', end: '09:15' })); bindSlots(); };
+  $('#sSave').onclick = async () => {
+    const sl = $$('.slot').map(r => ({ class: $('[name=c]', r).value.trim(), dow: +$('[name=d]', r).value, start: $('[name=s]', r).value, end: $('[name=e]', r).value })).filter(x => x.class && x.start && x.end);
+    if (sl.some(x => x.end <= x.start)) return toast('Кінець уроку має бути пізніше за початок');
+    try { await act('admin_save_slots', { p_slots: sl }, 'Розклад збережено — звіт перераховано'); analytics(true); } catch {}
+  };
+  bindSlots();
+  const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
+  const csv = rows => '\ufeff' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
+  const tag = `${anFrom || 'start'}_${anTo || todayK()}${anCls ? '_' + anCls : ''}`;
+  $('#xS').onclick = () => dl(`in4-uchni-${tag}.csv`, csv([['Учень', 'Клас', 'Нікнейм', 'Увійшов', 'Днів активності', 'Днів поза уроками', 'Усього хв', 'На уроці хв', 'Поза уроком хв', 'Навчання поза уроком хв', 'Сторінки уроків хв', 'Практичні хв', 'Редактор хв', 'Кабінет хв', 'Інше хв', 'Завдань виконано', 'Завдань поза уроком', 'ДЗ виконано', 'XP за період', 'Покупок', 'Витрачено Б', 'XP всього', 'Байтси зараз'],
+    ...list.map(s => [s.name, s.class, s.nickname || '', s.logged_in ? 'так' : 'ні', s.days_active, s.days_active_outside, mins(s.sec_total), mins(s.sec_in_lesson), mins(s.sec_outside), mins(s.sec_study_outside), mins(s.sec_lesson_pages), mins(s.sec_practice), mins(s.sec_editor), mins(s.sec_cabinet), mins(s.sec_other), s.tasks_done, s.tasks_done_outside, s.hw_done, s.xp_earned, s.purchases, s.coins_spent, s.xp, s.coins])]), 'text/csv');
+  $('#xD').onclick = () => dl(`in4-dni-${tag}.csv`, csv([['Дата', 'На уроці хв', 'Поза уроком хв', 'Активних учнів', 'Активних поза уроком'], ...days.map(d => [d, mins(daily[d].il), mins(daily[d].ou), daily[d].st.size, daily[d].so.size])]), 'text/csv');
+  $('#xJ').onclick = () => dl(`in4-analytics-${tag}.json`, JSON.stringify({ ...D, class_filter: anCls || null, students: S, note: 'sec_* — секунди активного часу; тестові акаунти виключено' }, null, 1), 'application/json');
+}
+function slotRow(x) {
+  return `<div class="slot"><input class="ti" name="c" value="${esc(x.class)}" placeholder="7А" style="width:90px">
+    <select class="ti" name="d" style="width:auto">${DOW.slice(1).map((d, i) => `<option value="${i + 1}" ${x.dow === i + 1 ? 'selected' : ''}>${d}</option>`).join('')}</select>
+    <input class="ti" type="time" name="s" value="${esc(x.start)}" style="width:auto"> – <input class="ti" type="time" name="e" value="${esc(x.end)}" style="width:auto">
+    <button class="pill p-soft rm" type="button" title="Видалити" style="height:34px">×</button></div>`;
+}
+function bindSlots() { $$('.slot .rm').forEach(b => b.onclick = () => b.closest('.slot').remove()); }
 
 /* ---------- журнал ---------- */
 async function ledger() {

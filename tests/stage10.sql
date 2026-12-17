@@ -27,3 +27,4 @@ begin
   raise exception 'ЕТАП 10 (скасовано):%', r;
 end $$;
 -- Thu Dec 17 15:47:15 EET 2026
+-- Thu Dec 17 15:48:43 EET 2026
