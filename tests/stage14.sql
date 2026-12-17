@@ -18,3 +18,4 @@ begin
   r := r || 'робот 1★: +' || (x->>'xp') || 'xp +' || (x->>'coins') || 'Б' || E'\n';
   raise exception 'ЕТАП 14 (скасовано):%', r;
 end $$;
+-- Thu Dec 17 21:43:49 EET 2026
