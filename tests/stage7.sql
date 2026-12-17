@@ -25,3 +25,4 @@ begin
   exception when others then r := r || 'учень → журнал: ' || sqlerrm || E'\n'; end;
   raise exception 'ЕТАП 7 (скасовано):%', r;
 end $$;
+-- Thu Dec 17 11:17:48 EET 2026
