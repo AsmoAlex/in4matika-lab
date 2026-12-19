@@ -295,6 +295,14 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 .bcard .chip{justify-self:start}
 .ibadge{display:grid;place-items:center;background:var(--soft);border-radius:12px;aspect-ratio:1;padding:12px}
 .ibadge svg{width:min(120px,70%);height:auto}
+.chip.sale{background:#ffe0ee;color:#c2185b}
+.icard .row .pill{font-size:13px;padding:.42em .8em}
+.icard.pick{cursor:pointer;position:relative;border-width:2px}
+.icard.pick input{position:absolute;right:12px;top:12px;width:20px;height:20px;accent-color:var(--pink);z-index:2}
+.icard.pick.on{border-color:var(--pink);background:#fff3f8}
+.dlist{display:grid;gap:4px;max-height:220px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px 10px}
+.drow{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700}
+.drow s{opacity:.5}
 </style>
 </head>
 <body>
@@ -843,28 +851,85 @@ function badgeForm(b = {}) {
 
 /* ---------- магазин ---------- */
 const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Епічне', legend: 'Легендарне' };
+let itSel = null; // обрані товари для знижки (режим вибору)
+const saleOn = it => it.discount_pct > 0 && (!it.discount_until || new Date(it.discount_until) > new Date());
+const salePrice = (p, pct) => Math.max(0, Math.round(p * (100 - pct) / 100));
+const itemPic = (it, n) => { const bd = it.badge_id && data.badges.find(b => b.id === it.badge_id);
+  return bd ? `<span class="ibadge">${In4Badges.svg(bd, n)}</span>` : `<img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id, emotion: 'happy' }, 220) : ''}">`; };
+const saleChip = it => saleOn(it) ? `<span class="chip sale">🏷 −${it.discount_pct}% · ${salePrice(it.price, it.discount_pct)} Б${it.discount_until ? ' · до ' + new Date(it.discount_until).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' }) : ''}</span>` : '';
 function itemsTab() {
   const I = data.items || [];
+  actions(itSel ? `<button class="pill" id="isX">Скасувати вибір</button>`
+    : `${I.some(saleOn) ? '<button class="pill" id="isOff">Прибрати всі знижки</button>' : ''}<button class="pill p-pink" id="isM">🏷 Знижка на кілька</button>`);
   $('#v').innerHTML = `<div class="tool"><span class="muted" style="font-weight:700;font-size:13px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
   ${[['Костюми та фони', I.filter(it => it.kind !== 'badge')], ['Бейджі', I.filter(it => it.kind === 'badge')]].filter(g => g[1].length).map(([gt, G]) => `<p class="sect" style="margin:18px 0 8px">${gt} · ${G.filter(i => i.active).length} у продажу</p>
   <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${G.map(it => {
     const bd = it.badge_id && data.badges.find(b => b.id === it.badge_id);
     const n = bd ? data.students.filter(s => s.badges.includes(bd.id)).length : data.students.filter(s => (s.items || []).includes(it.id)).length;
+    if (itSel) return `<label class="icard pick ${itSel.has(it.id) ? 'on' : ''} ${it.active ? '' : 'off'}"><input type="checkbox" data-pk="${esc(it.id)}" ${itSel.has(it.id) ? 'checked' : ''}>${itemPic(it, 120)}
+      <b>${esc(it.name)}</b><span class="muted" style="font-size:12px;font-weight:800">${it.price} Б${it.active ? '' : ' · не в продажу'}</span>${saleChip(it)}</label>`;
     return `<form class="icard ${it.active ? '' : 'off'}" data-i="${esc(it.id)}">
-      ${bd ? `<span class="ibadge">${In4Badges.svg(bd, 120)}</span>` : `<img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id, emotion: 'happy' }, 220) : ''}">`}
-      <b>${esc(it.name)}</b><span class="muted" style="font-size:12px;font-weight:800">${RAR[it.rarity] || it.rarity} · мають: ${n}</span>
+      ${itemPic(it, 120)}
+      <b>${esc(it.name)}</b><span class="muted" style="font-size:12px;font-weight:800">${RAR[it.rarity] || it.rarity} · мають: ${n}</span>${saleChip(it)}
       <label class="field">Назва<input name="n" value="${esc(it.name)}" maxlength="40"></label>
       <label class="field">Опис<input name="d" value="${esc(it.description)}" maxlength="120"></label>
       <div class="two"><label class="field">Ціна, Байтси<input name="p" type="number" min="0" value="${it.price}"></label><label class="field">З рівня<input name="l" type="number" min="1" value="${it.min_level}"></label></div>
       <label class="sw" style="font-size:14px"><input type="checkbox" name="a" ${it.active ? 'checked' : ''} style="accent-color:var(--blue)"> У продажу</label>
-      <div class="row"><button class="pill p-blue">Зберегти</button><button type="button" class="pill" data-g="${esc(it.id)}">🎁 Подарувати</button></div>
-    </form>`; }).join('')}</div>`).join('')}`;
+      <div class="row"><button class="pill p-blue">Зберегти</button><button type="button" class="pill ${saleOn(it) ? 'p-pink' : ''}" data-ds="${esc(it.id)}">🏷 Знижка</button><button type="button" class="pill" data-g="${esc(it.id)}">🎁</button></div>
+    </form>`; }).join('')}</div>`).join('')}
+  ${itSel ? `<div class="shopbar"><b>Обрано: ${itSel.size}</b><button class="pill" id="isAll">Обрати всі в продажу</button><button class="pill p-pink" id="isGo" ${itSel.size ? '' : 'disabled'}>Задати знижку →</button></div>` : ''}`;
+  if (itSel) {
+    $('#isX').onclick = () => { itSel = null; itemsTab(); };
+    $$('[data-pk]').forEach(c => c.onchange = () => { c.checked ? itSel.add(c.dataset.pk) : itSel.delete(c.dataset.pk); itemsTab(); });
+    $('#isAll').onclick = () => { I.filter(i => i.active).forEach(i => itSel.add(i.id)); itemsTab(); };
+    $('#isGo').onclick = () => discountForm([...itSel]);
+    return;
+  }
+  $('#isM').onclick = () => { itSel = new Set(); itemsTab(); toast('Позначте товари для знижки'); };
+  if ($('#isOff')) $('#isOff').onclick = async () => { const ids = I.filter(saleOn).map(i => i.id); if (!confirm(`Прибрати знижки з ${ids.length} товар.?`)) return;
+    await act('admin_items_discount', { p_items: ids, p_pct: 0, p_until: null }, 'Знижки прибрано'); await refresh(); view(); };
+  $$('[data-ds]').forEach(b => b.onclick = () => discountForm([b.dataset.ds]));
   $$('.icard').forEach(f => f.onsubmit = async e => {
     e.preventDefault();
     await act('admin_save_item', { p_id: f.dataset.i, p_name: f.n.value, p_description: f.d.value, p_price: +f.p.value, p_min_level: +f.l.value, p_active: f.a.checked }, 'Збережено');
     await refresh(); view();
   });
   $$('[data-g]').forEach(b => b.onclick = () => { go('st'); toast('Позначте учнів і натисніть «🎁 Річ»'); });
+}
+function discountForm(ids) {
+  const L = ids.map(id => data.items.find(i => i.id === id)).filter(Boolean), cur = L.find(saleOn);
+  let pct = cur ? cur.discount_pct : 20, days = cur && cur.discount_until ? 'date' : '';
+  const dflt = new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10);
+  openM(`<h3>${L.length === 1 ? 'Знижка: ' + esc(L[0].name) : 'Знижка на ' + L.length + ' товар.'}</h3>
+    <div class="form">
+      <div><div class="sect" style="margin-bottom:6px">Розмір знижки</div>
+        <div class="segc" id="dP">${[10, 15, 20, 25, 30, 40, 50].map(v => `<button type="button" data-v="${v}" aria-pressed="${v === pct}">−${v}%</button>`).join('')}</div>
+        <label class="field" style="margin-top:8px;max-width:200px">Своя, %<input id="dC" type="number" min="1" max="90" value="${pct}"></label></div>
+      <div><div class="sect" style="margin-bottom:6px">Скільки діє</div>
+        <div class="segc" id="dD"><button type="button" data-v="" aria-pressed="${!days}">Поки не приберу</button><button type="button" data-v="1">1 день</button><button type="button" data-v="3">3 дні</button><button type="button" data-v="7">Тиждень</button><button type="button" data-v="date" aria-pressed="${days === 'date'}">До дати</button></div>
+        <label class="field" id="dTw" style="margin-top:8px;max-width:220px;${days === 'date' ? '' : 'display:none'}">Останній день акції<input id="dT" type="date" value="${cur && cur.discount_until ? cur.discount_until.slice(0, 10) : dflt}"></label></div>
+      <div><div class="sect" style="margin-bottom:6px">Нові ціни</div><div class="dlist" id="dL"></div></div>
+    </div>
+    <p class="hint" style="margin-top:10px">Учні побачать стару ціну закресленою, наліпку зі знижкою і окрему вкладку «🔥 Знижки» в магазині. Після кінця акції ціна повернеться сама.</p>
+    <div class="err" id="dE"></div>
+    <div class="row" style="margin-top:12px"><button class="pill p-pink" id="dY">Застосувати знижку</button>${L.some(saleOn) ? '<button class="pill" id="dN">Прибрати знижку</button>' : ''}<button class="pill" onclick="closeM()">Скасувати</button></div>`);
+  const paint = () => { $('#dL').innerHTML = L.slice(0, 30).map(it => `<div class="drow"><span>${esc(it.name)}</span><span><s>${it.price}</s> → <b>${salePrice(it.price, pct)} Б</b></span></div>`).join('') + (L.length > 30 ? `<div class="drow muted">…і ще ${L.length - 30}</div>` : ''); };
+  $$('#dP button').forEach(x => x.onclick = () => { pct = +x.dataset.v; $('#dC').value = pct; $$('#dP button').forEach(y => y.setAttribute('aria-pressed', y === x)); paint(); });
+  $('#dC').oninput = () => { pct = Math.min(90, Math.max(0, Math.round(+$('#dC').value || 0))); $$('#dP button').forEach(y => y.setAttribute('aria-pressed', +y.dataset.v === pct)); paint(); };
+  $$('#dD button').forEach(x => x.onclick = () => { days = x.dataset.v; $$('#dD button').forEach(y => y.setAttribute('aria-pressed', y === x)); $('#dTw').style.display = days === 'date' ? '' : 'none'; });
+  paint();
+  const until = () => {
+    if (!days) return null;
+    if (days === 'date') return $('#dT').value ? new Date($('#dT').value + 'T23:59:59').toISOString() : null;
+    const d = new Date(); d.setDate(d.getDate() + +days - 1); d.setHours(23, 59, 59, 0); return d.toISOString(); // «1 день» — до кінця сьогодні
+  };
+  $('#dY').onclick = async () => {
+    if (pct < 1) return $('#dE').textContent = 'Вкажіть знижку від 1 до 90%.';
+    try { const n = await act('admin_items_discount', { p_items: ids, p_pct: pct, p_until: until() });
+      closeM(); toast(`Знижка −${pct}% на ${n} товар. 🏷`); itSel = null; await refresh(); view(); }
+    catch (e) { $('#dE').textContent = e.message; }
+  };
+  if ($('#dN')) $('#dN').onclick = async () => { await act('admin_items_discount', { p_items: ids, p_pct: 0, p_until: null }, 'Знижку прибрано'); closeM(); itSel = null; await refresh(); view(); };
 }
 function giftItem(ids) {
   if (!ids.length) return;

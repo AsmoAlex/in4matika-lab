@@ -145,6 +145,14 @@ body{min-height:100vh}
 .item.r-legend .pic{background:radial-gradient(circle at 50% 35%,#fff8d6,#ffd96b 75%)}
 .item h3{font:900 17px/1.1 var(--disp);text-transform:uppercase}
 .item p{font-size:13px;font-weight:700;opacity:.7;min-height:2.6em}
+.item .sale{position:absolute!important;z-index:4!important;right:16px;top:52px;background:var(--pink);color:#fff;font:900 15px/1 var(--disp);padding:8px 10px;border-radius:12px;transform:rotate(8deg);box-shadow:0 3px 0 var(--ink);animation:salebob 2.4s ease-in-out infinite}
+@keyframes salebob{50%{transform:rotate(-4deg) scale(1.08)}}
+.item.onsale{outline:3px solid var(--pink);outline-offset:-3px}
+.price s.old{opacity:.5;font-weight:800;margin-right:2px;text-decoration-thickness:2px}
+.price .till{font-size:11px;font-weight:800;color:var(--pink);margin-left:6px}
+.salep{background:var(--pink);color:#fff;border-radius:8px;padding:2px 7px;font-size:13px}
+@media(max-width:520px){.sale{top:40px;right:10px;font-size:12px;padding:6px 7px}}
+@media (prefers-reduced-motion:reduce){.sale{animation:none}}
 .rar{position:absolute;top:20px;left:20px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:#fff}
 .r-common .rar{color:#6b7280}.r-rare .rar{color:#1e88e5}.r-epic .rar{color:#7c3aed}.r-legend .rar{background:var(--ink);color:#ffc928}
 .item .buy{width:100%}
@@ -690,10 +698,13 @@ async function shop() {
   $('#view').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
   let list;
   try { list = await rpc('shop_list', { p_token: token }); } catch (e) { return $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
-  const av = curAv(), CATS = [['all', 'Всі товари'], ['costume', 'Костюми'], ['badge', 'Бейджі'], ['bg', 'Фони']];
-  const view = list.filter(it => shopCat === 'all' || it.kind === shopCat);
+  const av = curAv(), CATS = [['all', 'Всі товари'], ...(list.some(i => i.sale_pct) ? [['sale', '🔥 Знижки']] : []), ['costume', 'Костюми'], ['badge', 'Бейджі'], ['bg', 'Фони']];
+  if (shopCat === 'sale' && !list.some(i => i.sale_pct)) shopCat = 'all';
+  const inCat = (it, k) => k === 'all' || (k === 'sale' ? !!it.sale_pct : it.kind === k);
+  const view = list.filter(it => inCat(it, shopCat));
+  const saleTill = it => it.sale_until ? 'до ' + new Date(it.sale_until).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' }) : '';
   $('#view').innerHTML = `<div class="shophead"><h2>Магазин</h2><div class="shopr">
-    <div class="cats" role="tablist">${CATS.map(([k, n]) => `<button role="tab" data-cat="${k}" aria-selected="${shopCat === k}">${n}<small>${k === 'all' ? list.length : list.filter(i => i.kind === k).length}</small></button>`).join('')}</div>
+    <div class="cats" role="tablist">${CATS.map(([k, n]) => `<button role="tab" data-cat="${k}" aria-selected="${shopCat === k}">${n}<small>${list.filter(i => inCat(i, k)).length}</small></button>`).join('')}</div>
     <span class="bal"><span class="coin"></span>${fmt(me.coins)} Байтсів</span></div></div>
   <div class="shop">${view.map(it => {
     const lockL = me.level < it.min_level, poor = me.coins < it.price, on = it.kind === 'bg' ? av.bg === it.id : av.costume === it.id;
@@ -703,10 +714,11 @@ async function shop() {
       : lockL ? `<button class="pill buy" disabled>🔒 з ${it.min_level} рівня</button>`
       : poor ? `<button class="pill buy" disabled>Не вистачає ${fmt(it.price - me.coins)} <span class="coin"></span></button>`
       : `<button class="pill p-lime buy" data-buy="${it.id}">Купити · <span class="price"><span class="coin"></span>${fmt(it.price)}</span></button>`;
-    return `<div class="item r-${esc(it.rarity)}" data-item="${esc(it.id)}" data-st="${it.owned ? 'own' : lockL || poor ? 'want' : 'tap'}"><span class="rar">${RAR[it.rarity] || ''}</span>${it.kind === 'badge' ? '<span class="kd">бейдж</span>' : it.kind === 'bg' ? '<span class="kd">фон</span>' : ''}
+    const sale = it.sale_pct && !it.owned;
+    return `<div class="item r-${esc(it.rarity)}${sale ? ' onsale' : ''}" data-item="${esc(it.id)}" data-st="${it.owned ? 'own' : lockL || poor ? 'want' : 'tap'}"><span class="rar">${RAR[it.rarity] || ''}</span>${it.kind === 'badge' ? '<span class="kd">бейдж</span>' : it.kind === 'bg' ? '<span class="kd">фон</span>' : ''}${sale ? `<span class="sale">−${it.sale_pct}%</span>` : ''}
       <div class="pic ${it.kind === 'badge' ? 'bp' : it.kind === 'bg' ? 'bgp' : ''}">${picHTML(it, av, 300, 'loading="lazy"')}</div>
       <h3>${esc(it.name)}</h3><p>${esc(it.description)}</p>
-      ${it.owned ? '' : `<span class="price"><span class="coin"></span>${fmt(it.price)}${it.min_level > 1 ? `<span class="muted" style="font-size:12px;margin-left:6px">· з ${it.min_level} рів.</span>` : ''}</span>`}
+      ${it.owned ? '' : `<span class="price">${sale ? `<s class="old">${fmt(it.old_price)}</s>` : ''}<span class="coin"></span>${fmt(it.price)}${sale && it.sale_until ? `<span class="till">${saleTill(it)}</span>` : ''}${it.min_level > 1 ? `<span class="muted" style="font-size:12px;margin-left:6px">· з ${it.min_level} рів.</span>` : ''}</span>`}
       ${btn}</div>`; }).join('') || '<div class="card"><p class="empty">Тут поки порожньо.</p></div>'}</div>`;
   $$('[data-cat]').forEach(b => b.onclick = () => { shopCat = b.dataset.cat; ev('shop_cat', shopCat); shop(); });
   // що учні розглядають: картка на екрані ≥1,5 с; дотик до картки чи до недоступної кнопки — інтерес
@@ -737,7 +749,7 @@ function confirmBuy(it) {
   const m = $('#buyModal'), box = $('#buyBox');
   box.innerHTML = `<h3>Купити «${esc(it.name)}»?</h3>
     <div class="item r-${esc(it.rarity)}" style="box-shadow:none;padding:0"><div class="pic ${it.kind === 'badge' ? 'bp' : it.kind === 'bg' ? 'bgp' : ''}">${picHTML(it, curAv(), 300)}</div></div>
-    <p style="font-weight:800;margin:14px 0">Ціна: <span class="price"><span class="coin"></span>${fmt(it.price)}</span> · після покупки залишиться ${fmt(me.coins - it.price)}</p>
+    <p style="font-weight:800;margin:14px 0">Ціна: <span class="price">${it.old_price ? `<s class="old">${fmt(it.old_price)}</s>` : ''}<span class="coin"></span>${fmt(it.price)}</span>${it.sale_pct ? ` <span class="salep">−${it.sale_pct}%</span>` : ''} · після покупки залишиться ${fmt(me.coins - it.price)}</p>
     <div class="err" id="bE"></div>
     <div class="row"><button class="pill p-lime" id="bY">Купити</button><button class="pill" id="bN">Не зараз</button></div>`;
   m.classList.add('on');
