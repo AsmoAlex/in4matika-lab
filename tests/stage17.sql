@@ -1,4 +1,4 @@
--- Знижки в магазині. Відкочується.
+-- Знижки в магазині. Відкочується. (перезапуск після міграції)
 do $$
 declare aid uuid; r text := E'\n'; adm text; t text; sid uuid; x jsonb; c0 int;
 begin
