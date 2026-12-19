@@ -149,6 +149,143 @@ tr.dim td{opacity:.55}
   .modal{background:none;position:static}
   .modal .box{box-shadow:none;max-height:none;overflow:visible;width:100%}
 }
+
+/* ================= адмінка v2: каркас, компактний стиль, мобільна версія ================= */
+:root{--bd:#e4e7ef;--bg:#f5f6fa;--mut:#6b7280}
+body{background:var(--bg);font-size:15px}
+.adm{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
+.side{position:sticky;top:0;height:100vh;overflow:auto;background:#16161b;color:#c9cbd6;display:flex;flex-direction:column;padding:14px 10px 16px;gap:1px;z-index:120}
+.side .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 10px;color:#fff;font-weight:800;font-size:14px}
+.side .brand .logo{font-size:15px;background:#2b2b35}
+.side .grp{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#6f7385;padding:14px 10px 5px}
+.side .nv{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px 10px;border-radius:9px;color:#d5d7e0;font-weight:700;font-size:14px;text-decoration:none}
+.side .nv:hover{background:#24242c;color:#fff}
+.side .nv[aria-current=page]{background:var(--blue);color:#fff}
+.side .nv .i{width:20px;text-align:center;font-size:15px;flex:none}
+.side .nv .cnt{margin-left:auto;background:var(--pink);color:#fff;font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.side .sp{flex:1;min-height:16px}
+.scrim{display:none}
+.hbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px clamp(14px,2.4vw,28px);background:rgba(245,246,250,.92);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--bd)}
+.hbar h1{font:800 17px/1.2 Manrope,system-ui,sans-serif;margin:0;flex:1}
+.hbar .crumb{font-size:12px;font-weight:700;color:var(--mut);display:block}
+.burger{display:none;width:38px;height:38px;border-radius:10px;font-size:18px;border:1px solid var(--bd);background:#fff;flex:none}
+.wrap{max-width:1240px;margin:0;padding:18px clamp(14px,2.4vw,28px) 110px}
+.ttl{font:800 18px/1.25 Manrope,system-ui,sans-serif;margin:0}
+.sect{font:800 12px/1.3 Manrope,system-ui,sans-serif;letter-spacing:.06em;color:var(--mut)}
+.card{border-radius:14px;border:1px solid var(--bd);padding:16px}
+.tile,.tbl,.lcard,.bcard,.icard,.seg{border-radius:14px;border:1px solid var(--bd)}
+.tile{padding:12px 14px}.tile b{font:800 22px/1.15 Manrope,system-ui,sans-serif}.tile span{font-size:12px}
+.tile b small{font-size:13px!important}
+.tiles{gap:10px}
+.lcard b,.bcard b,.icard b{font:800 15px/1.25 Manrope,system-ui,sans-serif;text-transform:none}
+.seg b{font:800 13px/1.2 Manrope,system-ui,sans-serif}.seg .big{font:800 26px/1.1 Manrope,system-ui,sans-serif}
+.lcard,.bcard,.icard{padding:14px}
+.lcard{min-height:150px}
+th{font-size:11px;padding:10px}
+td{font-size:14px}
+.tbl{overflow-x:auto}
+.pill{font-size:14px;padding:.5em .95em;border:1px solid var(--bd)}
+.pill.p-lime,.pill.p-pink,.pill.p-vio,.pill.p-red,.pill.p-blue,.pill.p-ink,.pill.p-soft{border-color:transparent}
+button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;filter:brightness(.95)}
+.tool input,.tool select{border-radius:10px;padding:8px 12px;border:1px solid #d9def0}
+.presets button{border-radius:8px;border-width:1px;padding:6px 10px}
+.field{font-size:13px;gap:5px}
+.field input,.field select,.field textarea{border-radius:10px;border-width:1px;padding:9px 12px;font-size:15px}
+.field small{font-weight:600;color:var(--mut)}
+.modal .box{border-radius:16px;padding:22px}
+.modal h3{font:800 19px/1.2 Manrope,system-ui,sans-serif;text-transform:none;margin-bottom:14px}
+.gate h1{font:800 22px/1.2 Manrope,system-ui,sans-serif;text-transform:none}
+.gate .card{box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.bopt,.bcard{border-radius:14px}
+.bopt .art svg,.bcard .art svg{display:block}
+.bcard .art{width:72px;height:72px}
+.bcard .row .pill{font-size:13px;padding:.4em .75em}
+.bopt .art{width:52px;height:52px}
+.mini-art{display:inline-flex;vertical-align:middle}.mini-art svg{display:block}
+.empty-st{text-align:center;padding:36px 16px}
+.empty-st b{display:block;font-size:16px;margin-bottom:6px}
+@media(max-width:900px){
+  .adm{grid-template-columns:minmax(0,1fr)}
+  .side{position:fixed;left:0;top:0;bottom:0;width:min(280px,84vw);transform:translateX(-105%);transition:transform .25s ease}
+  .adm.nav-on .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.3)}
+  .scrim{display:block;position:fixed;inset:0;background:rgba(14,14,20,.45);z-index:110;opacity:0;pointer-events:none;transition:opacity .2s}
+  .adm.nav-on .scrim{opacity:1;pointer-events:auto}
+  .burger{display:grid;place-items:center}
+}
+@media(max-width:760px){
+  body{font-size:14px}
+  .wrap{padding:14px 12px 110px}
+  .hbar{padding:8px 12px}
+  .hbar h1{font-size:16px}
+  .ttl{font-size:16px}
+  .modal{padding:0;align-items:end}
+  .modal .box{width:100%!important;max-height:92vh;border-radius:16px 16px 0 0;padding:18px 16px 26px}
+  .modal h3{font-size:17px}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .tile{padding:10px 12px}.tile b{font-size:18px}
+  .tool{gap:8px}.tool input{flex-basis:100%;min-width:0}.tool select{flex:1 1 140px}
+  .tool .pill{flex:1 1 auto}
+  .two{grid-template-columns:1fr}
+  .lgrid,.bgrid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:8px}
+  .lcard{min-height:0}
+  .selbar{left:8px;right:8px;max-width:none;transform:translateY(160px);border-radius:16px;padding:8px;justify-content:flex-start}
+  .selbar.on{transform:none}
+  .selbar b{width:100%;padding-left:6px}
+  .selbar .pill{flex:1 1 auto;font-size:13px}
+  .hb{grid-template-columns:110px 1fr 64px}
+  td,th{padding:8px 6px}
+}
+/* конструктор бейджів */
+.bk{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px}
+.bk-prev{position:sticky;top:0;align-self:start;background:var(--bg);border:1px solid var(--bd);border-radius:14px;padding:16px;display:grid;gap:12px;justify-items:center}
+.bk-prev .big svg{width:170px;height:170px;display:block}
+.bk-prev .mini{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+.bk-prev .cap{font-size:11px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.bk-ctl{display:grid;gap:14px}
+.bk-ctl .grp-t{font-size:12px;font-weight:800;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.segc{display:inline-flex;background:#eceef5;border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.segc button{padding:7px 12px;border-radius:8px;font-weight:700;font-size:13px}
+.segc button[aria-pressed=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.shp{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px}
+.shp button{border:2px solid transparent;border-radius:12px;padding:6px 2px;background:var(--bg);display:grid;justify-items:center;font-size:10.5px;letter-spacing:-.01em;font-weight:700;gap:2px}
+.shp button svg{width:38px;height:38px;display:block}
+.shp button[aria-pressed=true]{border-color:var(--blue);background:#eef1ff}
+.sw8{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+.sw8 button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #cfd4e4}
+.sw8 button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
+.sw8 label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--mut)}
+.sw8 input[type=color]{width:32px;height:32px;border:1px solid #cfd4e4;border-radius:8px;padding:2px;background:#fff}
+.emo{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.emo button{font-size:19px;width:34px;height:34px;border-radius:8px;background:var(--bg)}
+.emo button:hover{background:#e3e7f5}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px}.chk label{display:inline-flex;gap:6px;align-items:center;font-weight:700;font-size:13px}
+.chk input{width:18px;height:18px;accent-color:var(--blue)}
+.rng{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:center;font-size:12px;font-weight:700;color:var(--mut)}
+.rng input{width:100%;accent-color:var(--blue)}
+.drop{border:2px dashed #cfd4e4;border-radius:12px;padding:14px;text-align:center;font-weight:700;font-size:13px;color:var(--mut);cursor:pointer;display:block}
+.drop:hover,.drop.on{border-color:var(--blue);color:var(--blue);background:#f4f6ff}
+.drop input{display:none}
+@media(max-width:760px){.bk{grid-template-columns:1fr}.bk-prev{position:static}.bk-prev .big svg{width:130px;height:130px}}
+/* сповіщення */
+.nw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.ncard{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.ncard .hd{height:92px;display:grid;place-items:center;font-size:42px;position:relative;flex:none}
+.ncard .hd img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ncard .bd{padding:12px 14px 14px;display:grid;gap:7px;flex:1;align-content:start}
+.ncard .bd b{font-size:15px;line-height:1.25}
+.ncard .bd p{font-size:13px;color:var(--mut);font-weight:600}
+.ncard .meta{font-size:12px;font-weight:700;color:var(--mut)}
+.ncard .row{margin-top:4px}
+.ncard .row .pill{font-size:13px;padding:.42em .8em}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;border-radius:99px;padding:2px 8px;background:#eceef5;color:var(--mut)}
+.chip.live{background:#dcf5e3;color:#1f7a3a}.chip.off{background:#ffe2dc;color:#c0392b}.chip.pin{background:#fdf0c9;color:#8a6400}
+.prog{height:6px;background:#eceef5;border-radius:9px;overflow:hidden;display:flex}.prog i{display:block;height:100%;background:var(--blue)}.prog i+i{background:var(--lime)}
+.nw-ed{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px}
+.nw-pv{position:sticky;top:0;align-self:start;display:grid;gap:8px}
+.nw-pv .in4n-pop{box-shadow:4px 4px 0 #16161b;animation:none;max-height:none;width:100%}
+.nw-pv .in4n-pop .in4n-hd .em{animation:none}
+.hint{font-size:12px;font-weight:600;color:var(--mut);line-height:1.45}
+.hint code{background:#eceef5;border-radius:5px;padding:0 4px;font-size:12px}
+@media(max-width:860px){.nw-ed{grid-template-columns:1fr}.nw-pv{position:static;order:-1}}
 </style>
 </head>
 <body>
@@ -166,9 +303,10 @@ tr.dim td{opacity:.55}
 <script src="assets/robot.js"></script>
 <script src="assets/badges.js"></script>
 <script src="assets/in4.js"></script>
+<script src="assets/news.js"></script>
 <script>
 const TK = 'in4.admin';
-let token = store.get(TK), data = { students: [], badges: [] }, tab = 'st', sel = new Set(), q = '', cls = '';
+let token = store.get(TK), data = { students: [], badges: [] }, tab = (location.hash.slice(1) || store.get('in4.admin.tab') || 'st'), sel = new Set(), q = '', cls = '';
 
 /* ---------- модальне вікно ---------- */
 function openM(html, wide) {
@@ -225,25 +363,51 @@ async function act(fn, args, okMsg) {
   }
 }
 
-/* ---------- каркас ---------- */
+/* ---------- каркас: модулі адмінки ----------
+   Щоб додати новий розділ: registerModule({ id, group, icon, label, render }).
+   render() малює вміст у #v; заголовок і меню з'являться самі. */
+const MODULES = [];
+const GROUPS = ['Клас', 'Навчання', 'Нагороди', 'Комунікація', 'Дані'];
+function registerModule(m) { MODULES.push(m); if (!GROUPS.includes(m.group)) GROUPS.push(m.group); }
+function navHTML() {
+  return GROUPS.map(g => { const ms = MODULES.filter(m => m.group === g && !m.hidden); if (!ms.length) return '';
+    return `<div class="grp">${esc(g)}</div>` + ms.map(m => `<a class="nv" href="#${m.id}" data-t="${m.id}"><span class="i">${m.icon}</span>${esc(m.label)}${m.count && m.count() ? `<span class="cnt">${m.count()}</span>` : ''}</a>`).join(''); }).join('');
+}
 function shell() {
-  $('#app').innerHTML = `<header class="top">
-    <span class="logo">in<b>4</b></span><span class="tt">Адмінка</span>
-    <nav role="tablist">
-      <button data-t="st">Учні</button><button data-t="bd">Бейджі</button><button data-t="tk">Завдання</button><button data-t="an">Аналітика</button><button data-t="it">Магазин</button><button data-t="lg">Журнал</button>
-    </nav>
-    <a class="pill" href="./" target="_blank" rel="noopener">Кабінет учня ↗</a>
-    <button class="pill p-ink" id="lo">Вийти</button>
-  </header><main class="wrap" id="v"></main>`;
-  $$('.top nav button').forEach(b => b.onclick = () => { tab = b.dataset.t; view(); });
+  $('#app').innerHTML = `<div class="adm" id="adm">
+    <aside class="side" id="side" aria-label="Розділи">
+      <div class="brand"><span class="logo">in<b>4</b></span>Адмінка вчителя</div>
+      <nav id="nav">${navHTML()}</nav>
+      <div class="sp"></div>
+      <a class="nv" href="./" target="_blank" rel="noopener"><span class="i">↗</span>Кабінет учня</a>
+      <a class="nv" href="${esc(IN4.lessons)}" target="_blank" rel="noopener"><span class="i">🌐</span>Сайт in4матики</a>
+      <button class="nv" id="lo"><span class="i">⎋</span>Вийти</button>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+    <div class="main">
+      <header class="hbar"><button class="burger" id="burger" aria-label="Меню" aria-controls="side" aria-expanded="false">☰</button>
+        <h1 id="ttl"></h1><span id="acts" class="row"></span></header>
+      <main class="wrap" id="v"></main>
+    </div></div>`;
+  const nav = on => { $('#adm').classList.toggle('nav-on', on); $('#burger').setAttribute('aria-expanded', on); };
+  $('#burger').onclick = () => nav(!$('#adm').classList.contains('nav-on'));
+  $('#scrim').onclick = () => nav(false);
+  $('#nav').onclick = e => { const a = e.target.closest('[data-t]'); if (!a) return; e.preventDefault(); nav(false); go(a.dataset.t); };
   $('#lo').onclick = async () => { try { await rpc('admin_logout', { p_token: token }); } catch {} token = null; store.set(TK, null); gate(false); };
   view();
 }
+function go(t) { if (!MODULES.find(m => m.id === t)) return; tab = t; store.set('in4.admin.tab', t); history.replaceState(null, '', '#' + t); scrollTo(0, 0); view(); }
 function view() {
-  $$('.top nav button').forEach(b => b.setAttribute('aria-selected', b.dataset.t === tab));
-  ({ st: students, bd: badges, tk: tasksTab, an: analytics, it: itemsTab, lg: ledger })[tab]();
+  const m = MODULES.find(x => x.id === tab) || MODULES[0]; tab = m.id;
+  $$('#nav [data-t]').forEach(b => b.dataset.t === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  $('#ttl').innerHTML = `<span class="crumb">${esc(m.group)}</span>${esc(m.label)}`;
+  $('#acts').innerHTML = '';
+  document.title = m.label + ' — in4 адмінка';
+  m.render();
   selUI();
 }
+// кнопки дій розділу — у верхній панелі (на телефоні завжди під рукою)
+function actions(html) { $('#acts').innerHTML = html; }
 
 /* ---------- учні ---------- */
 let srt = store.get('in4.admin.sort') || 'name';
@@ -296,11 +460,11 @@ function students() {
       <td class="hide-m">${esc(s.class_label)}</td>
       <td class="num">${s.level}</td><td class="num hide-m">${fmt(s.xp)}</td>
       <td class="num">${fmt(s.coins)} <span class="coin"></span></td>
-      <td class="hide-m emoji-row">${s.badges.map(id => esc((data.badges.find(b => b.id === id) || {}).emoji || '')).join('')}</td>
+      <td class="hide-m emoji-row">${s.badges.map(id => bArt(data.badges.find(b => b.id === id) || { id, name: id }, 22)).join('')}</td>
       <td class="hide-m muted" style="font-size:13px">${ago(s.last_seen)}</td>
       <td><button class="qa" data-q="${s.id}" title="Швидка нагорода" aria-label="Нагородити">+</button></td>
     </tr>`).join('')}</tbody></table></div>`
-    : `<div class="card" style="text-align:center;padding:40px"><p style="font:900 20px var(--disp);text-transform:uppercase;margin-bottom:10px">Поки нікого немає</p><p class="muted" style="font-weight:700;margin-bottom:16px">Додайте учнів — система видасть кожному особистий код для входу.</p><button class="pill p-lime" onclick="addStudents()">+ Додати учнів</button></div>`}`;
+    : `<div class="card" style="text-align:center;padding:40px"><p class="ttl" style="margin-bottom:10px">Поки нікого немає</p><p class="muted" style="font-weight:700;margin-bottom:16px">Додайте учнів — система видасть кожному особистий код для входу.</p><button class="pill p-lime" onclick="addStudents()">+ Додати учнів</button></div>`}`;
   const qi = $('#q');
   qi.oninput = () => { q = qi.value; const p = qi.selectionStart; students(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
   $('#cls').onchange = e => { cls = e.target.value; students(); };
@@ -392,7 +556,7 @@ function giveBadge(ids) {
   let pick = null;
   openM(`<h3>Видати бейдж</h3><div class="who">${ids.map(nameOf).map(esc).join(', ')}</div>
     <p class="sect">Оберіть бейдж</p>
-    <div class="bgrid">${data.badges.map(b => `<button type="button" class="bopt bc-${esc(b.color)}" data-b="${esc(b.id)}" aria-pressed="false"><span class="e">${esc(b.emoji)}</span>${esc(b.name)}<small>${esc(b.description)}</small></button>`).join('')}</div>
+    <div class="bgrid">${data.badges.map(b => `<button type="button" class="bopt" data-b="${esc(b.id)}" aria-pressed="false"><span class="art">${bArt(b, 52)}</span>${esc(b.name)}<small>${esc(b.description)}</small></button>`).join('')}</div>
     <form class="form" id="bf" style="margin-top:14px">
       <label class="field">За що (необов'язково)<input id="br" maxlength="120"></label>
       <div class="err" id="be"></div>
@@ -428,7 +592,7 @@ async function studentCard(id) {
     </form>
     <p class="sect">Бейджі</p>
     <div class="row">${s.badges.length ? s.badges.map(bid => { const b = data.badges.find(x => x.id === bid) || { id: bid, name: bid, emoji: '🏅' };
-      return `<span class="badge bc-${esc(b.color || 'lime')}"><span class="e">${esc(b.emoji)}</span>${esc(b.name)} <button title="Забрати бейдж" data-tb="${esc(bid)}" style="font-weight:900;margin-left:4px">×</button></span>`; }).join('') : '<span class="muted" style="font-weight:700">немає</span>'}</div>
+      return `<span class="badge bc-${esc(b.color || 'lime')}">${bArt(b, 22)}${esc(b.name)} <button title="Забрати бейдж" data-tb="${esc(bid)}" style="font-weight:900;margin-left:4px">×</button></span>`; }).join('') : '<span class="muted" style="font-weight:700">немає</span>'}</div>
     <p class="sect">Речі з магазину</p>
     <div class="row">${(s.items || []).length ? s.items.map(iid => { const it = data.items.find(x => x.id === iid) || { name: iid };
       return `<span class="badge bc-pink">🎽 ${esc(it.name)}${s.avatar && s.avatar.costume === iid ? ' · одягнено' : ''} <button title="Забрати річ" data-ti="${esc(iid)}" style="font-weight:900;margin-left:4px">×</button></span>`; }).join('') : '<span class="muted" style="font-weight:700">немає</span>'}
@@ -468,33 +632,146 @@ async function studentCard(id) {
 
 /* ---------- бейджі ---------- */
 const COLORS = [['lime', 'Салатовий'], ['blue', 'Синій'], ['pink', 'Рожевий'], ['vio', 'Фіолетовий'], ['red', 'Червоний'], ['gold', 'Золотий']];
+const bArt = (b, n) => `<span class="mini-art" title="${esc(b.name || '')}">${window.In4Badges ? In4Badges.svg(b, n) : esc(b.emoji || '🏅')}</span>`;
+const TIERS = { milestone: 'Етапи', grade: 'За оцінки', collectible: 'Колекційні (магазин)', special: 'Особливі та створені вчителем' };
+let bdQ = '';
 function badges() {
-  $('#v').innerHTML = `<div class="tool"><p style="font:900 20px var(--disp);text-transform:uppercase;flex:1">Бейджі та досягнення</p><button class="pill p-blue" id="nb">+ Новий бейдж</button></div>
-  <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr))">${data.badges.map(b => {
+  actions(`<button class="pill p-blue" id="nb">+ Створити бейдж</button>`);
+  const list = data.badges.filter(b => !bdQ || (b.name + ' ' + b.description).toLowerCase().includes(bdQ.toLowerCase()));
+  const groups = {}; list.forEach(b => (groups[b.tier || 'special'] = groups[b.tier || 'special'] || []).push(b));
+  $('#v').innerHTML = `<div class="tool"><input id="bq" placeholder="🔎 Пошук бейджа" value="${esc(bdQ)}"><span class="muted" style="font-size:13px;font-weight:700">Усього: ${data.badges.length}</span></div>
+  ${Object.keys(TIERS).filter(t => groups[t]).map(t => `<p class="sect" style="margin:18px 0 8px">${TIERS[t]}</p>
+  <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${groups[t].map(b => {
     const n = data.students.filter(s => s.badges.includes(b.id)).length;
-    return `<div class="bcard bc-${esc(b.color)}"><span class="e">${esc(b.emoji)}</span><b>${esc(b.name)}</b><p>${esc(b.description) || '—'}</p><span class="muted" style="font-size:13px;font-weight:800">мають: ${n}</span>
-    <div class="row"><button class="pill" data-e="${esc(b.id)}">Змінити</button><button class="pill" data-d="${esc(b.id)}"><span class="danger">Видалити</span></button></div></div>`; }).join('')}</div>`;
+    return `<div class="bcard"><span class="art">${In4Badges.svg(b, 72)}</span><b>${esc(b.name)}</b><p style="font-size:13px">${esc(b.description) || '—'}</p>
+      <span class="muted" style="font-size:12px;font-weight:800">мають: ${n}${b.art === 'custom' ? ' · з конструктора' : ''}</span>
+      <div class="row"><button class="pill" data-e="${esc(b.id)}">Змінити</button><button class="pill" data-g="${esc(b.id)}">Видати</button><button class="pill" data-d="${esc(b.id)}" title="Видалити"><span class="danger">✕</span></button></div></div>`; }).join('')}</div>`).join('') || '<div class="card empty-st"><b>Нічого не знайдено</b></div>'}`;
+  const bq = $('#bq'); bq.oninput = () => { bdQ = bq.value; const p = bq.selectionStart; badges(); const n = $('#bq'); n.focus(); n.setSelectionRange(p, p); };
   $('#nb').onclick = () => badgeForm();
   $$('[data-e]').forEach(b => b.onclick = () => badgeForm(data.badges.find(x => x.id === b.dataset.e)));
+  $$('[data-g]').forEach(b => b.onclick = () => { go('st'); toast('Позначте учнів у списку й натисніть «🏅 Бейдж»'); });
   $$('[data-d]').forEach(b => b.onclick = async () => {
     const x = data.badges.find(y => y.id === b.dataset.d);
     if (!confirm(`Видалити бейдж «${x.name}»? Його заберуть у всіх учнів.`)) return;
     await act('admin_delete_badge', { p_id: x.id }, 'Бейдж видалено'); await refresh(); view();
   });
 }
+
+/* зображення: читання файлу й обрізка в квадрат/прямокутник */
+function readImage(file) {
+  return new Promise((ok, no) => {
+    if (!file || !/^image\//.test(file.type)) return no(new Error('Оберіть файл зображення (PNG, JPG, WebP).'));
+    const u = URL.createObjectURL(file), im = new Image();
+    im.onload = () => ok(im); im.onerror = () => no(new Error('Не вдалося відкрити зображення.')); im.src = u;
+  });
+}
+function cropImage(im, w, h, zoom = 1, ox = 0, oy = 0, maxBytes = 180000) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d'), k = Math.max(w / im.naturalWidth, h / im.naturalHeight) * zoom;
+  const dw = im.naturalWidth * k, dh = im.naturalHeight * k;
+  x.imageSmoothingQuality = 'high';
+  x.drawImage(im, (w - dw) / 2 + ox * (dw - w) / 2, (h - dh) / 2 + oy * (dh - h) / 2, dw, dh);
+  for (const q of [.88, .78, .66, .5]) { const u = c.toDataURL('image/webp', q); if (u.startsWith('data:image/webp') && u.length < maxBytes) return u; }
+  const png = c.toDataURL('image/png'); if (png.length < maxBytes) return png;
+  for (const q of [.85, .7, .55]) { const u = c.toDataURL('image/jpeg', q); if (u.length < maxBytes) return u; }
+  return c.toDataURL('image/jpeg', .4);
+}
+// найближчий колір із палітри — для кольорових плашок у списках
+function nearColor(hex) {
+  const P = { lime: '#c6ef4a', blue: '#4f73f5', pink: '#f2559b', vio: '#a98af2', red: '#ff5b3a', gold: '#f5c032' };
+  const n = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), a = n(hex);
+  return Object.entries(P).sort((x, y) => n(x[1]).reduce((s, v, i) => s + (v - a[i]) ** 2, 0) - n(y[1]).reduce((s, v, i) => s + (v - a[i]) ** 2, 0))[0][0];
+}
+
+/* конструктор бейджа */
+const EMOJI = ['🏅', '⭐', '🔥', '🚀', '💎', '🐍', '🧠', '👾', '🎮', '🏆', '⚡', '🎯', '🦾', '🤖', '💡', '🛡️', '👑', '🎉', '🍀', '❤️', '🐢', '🌈', '📚', '✍️'];
 function badgeForm(b = {}) {
-  openM(`<h3>${b.id ? 'Змінити бейдж' : 'Новий бейдж'}</h3><form class="form" id="nf">
-    <div class="two"><label class="field">Емодзі<input id="ne" value="${esc(b.emoji || '🏅')}" maxlength="4" style="font-size:24px;text-align:center"></label>
-    <label class="field">Колір<select id="nc">${COLORS.map(c => `<option value="${c[0]}" ${c[0] === (b.color || 'lime') ? 'selected' : ''}>${c[1]}</option>`).join('')}</select></label></div>
-    <label class="field">Назва<input id="nn" value="${esc(b.name || '')}" maxlength="40" required></label>
-    <label class="field">Опис — за що видається<input id="nd" value="${esc(b.description || '')}" maxlength="120"></label>
-    <div class="err" id="nE"></div>
-    <div class="row"><button class="pill p-lime">Зберегти</button><button type="button" class="pill" onclick="closeM()">Скасувати</button></div>
-  </form>`);
+  const legacy = b.art && b.art !== 'custom';
+  let mode = legacy ? 'orig' : 'build', src = null, zoom = 1, ox = 0, oy = 0;
+  const D = Object.assign({ shape: 'circle', c1: In4Badges.PRESET[b.color] || '#4f73f5', c2: '', content: 'emoji', emoji: b.emoji || '🏅', text: '', label: '', rc: '', fit: 'inner', ring: true, gloss: true, rays: false }, b.design || {});
+  const P = In4Badges.PRESET, SW = ['lime', 'blue', 'pink', 'vio', 'red', 'gold', 'mint', 'silver', 'bronze', 'ink'];
+  const sw = (key, cur, auto) => `<div class="sw8" data-sw="${key}">${auto ? `<button type="button" data-v="" aria-pressed="${!cur}" title="Авто" style="background:conic-gradient(#f2559b,#3a5ff0,#d3f75b,#f2559b)"></button>` : ''}
+    ${SW.map(c => `<button type="button" data-v="${P[c]}" aria-pressed="${cur === P[c]}" title="${c}" style="background:${P[c]}"></button>`).join('')}
+    <label>свій <input type="color" data-cc="${key}" value="${cur || '#4f73f5'}"></label></div>`;
+  const seg = (key, opts, cur) => `<div class="segc" data-seg="${key}">${opts.map(([v, t]) => `<button type="button" data-v="${v}" aria-pressed="${cur === v}">${t}</button>`).join('')}</div>`;
+  openM(`<h3>${b.id ? 'Бейдж «' + esc(b.name) + '»' : 'Новий бейдж'}</h3>
+  <div class="bk">
+    <div class="bk-prev"><div class="big" id="pvB"></div>
+      <div class="mini"><span id="pvS"></span><span id="pvC"></span></div><span class="cap">так бейдж виглядатиме в учнів</span></div>
+    <form class="bk-ctl" id="nf">
+      <label class="field">Назва<input id="nn" value="${esc(b.name || '')}" maxlength="40" required placeholder="Наприклад: Майстер циклів"></label>
+      <label class="field">За що видається<input id="nd" value="${esc(b.description || '')}" maxlength="120" placeholder="Коротко — учень побачить це під бейджем"></label>
+      ${legacy ? `<div><div class="grp-t">Малюнок</div>${seg('mode', [['orig', 'Оригінальний'], ['build', 'Перемалювати в конструкторі']], mode)}</div>` : ''}
+      <div id="bld" class="bk-ctl">
+        <div><div class="grp-t">Форма</div><div class="shp">${Object.entries(In4Badges.SHAPES).map(([k, v]) => `<button type="button" data-shape="${k}" aria-pressed="${D.shape === k}"><span data-sh="${k}"></span>${v.name}</button>`).join('')}</div></div>
+        <div><div class="grp-t">Основний колір</div>${sw('c1', D.c1)}</div>
+        <div><div class="grp-t">Другий колір градієнта</div>${sw('c2', D.c2, true)}</div>
+        <div><div class="grp-t">Усередині</div>${seg('content', [['emoji', '😀 Емодзі'], ['text', 'Aa Текст'], ['image', '🖼 Зображення']], D.content)}
+          <div data-ct="emoji" style="margin-top:8px"><input class="ti" id="ne" value="${esc(D.emoji)}" maxlength="8" style="width:80px;font-size:22px;text-align:center"><div class="emo">${EMOJI.map(x => `<button type="button" data-em="${x}">${x}</button>`).join('')}</div></div>
+          <div data-ct="text" style="margin-top:8px"><input class="ti" id="nt" value="${esc(D.text)}" maxlength="5" placeholder="12, A+, in4…" style="width:140px;font-weight:900"> <span class="hint">до 5 символів</span></div>
+          <div data-ct="image" style="margin-top:8px;display:grid;gap:8px">
+            <label class="drop" id="drop"><input type="file" id="nf1" accept="image/png,image/jpeg,image/webp">📁 <span id="dropT">${D.img ? 'Замінити зображення' : 'Оберіть або перетягніть зображення'}</span></label>
+            ${seg('fit', [['inner', 'У рамці'], ['full', 'На всю форму']], D.fit)}
+            <div id="crop" style="display:none" class="bk-ctl">
+              <div class="rng">Масштаб<input type="range" id="cz" min="1" max="3" step=".02" value="1"></div>
+              <div class="rng">Зсув ↔<input type="range" id="cx" min="-1" max="1" step=".02" value="0"></div>
+              <div class="rng">Зсув ↕<input type="range" id="cy" min="-1" max="1" step=".02" value="0"></div></div>
+          </div></div>
+        <div><div class="grp-t">Стрічка з написом</div><input class="ti" id="nl" value="${esc(D.label)}" maxlength="12" placeholder="необов'язково, до 12 символів" style="max-width:260px">
+          <div style="margin-top:8px">${sw('rc', D.rc, true)}</div></div>
+        <div><div class="grp-t">Ефекти</div><div class="chk"><label><input type="checkbox" data-fx="gloss" ${D.gloss !== false ? 'checked' : ''}>Відблиск</label><label><input type="checkbox" data-fx="rays" ${D.rays ? 'checked' : ''}>Промені</label><label><input type="checkbox" data-fx="ring" ${D.ring !== false ? 'checked' : ''}>Пунктирне кільце</label></div></div>
+      </div>
+      <div class="err" id="nE"></div>
+      <div class="row"><button class="pill p-blue">Зберегти бейдж</button><button type="button" class="pill" onclick="closeM()">Скасувати</button></div>
+    </form>
+  </div>`, true);
+  $$('[data-sh]').forEach(x => x.innerHTML = In4Badges.design({ shape: x.dataset.sh, c1: '#c9d0dc', content: 'none', ring: false, gloss: false }, 38));
+  const cur = () => {
+    const d = Object.assign({}, D, { label: $('#nl').value.trim(), emoji: $('#ne').value.trim() || '🏅', text: $('#nt').value.trim() });
+    if (d.content !== 'image') delete d.img;
+    if (!d.c2) delete d.c2; if (!d.rc) delete d.rc;
+    return d;
+  };
+  const paint = () => {
+    $$('[data-ct]').forEach(x => x.style.display = x.dataset.ct !== D.content ? 'none' : x.dataset.ct === 'image' ? 'grid' : '');
+    $('#bld').style.display = mode === 'build' ? '' : 'none';
+    const nm = $('#nn').value || 'Бейдж', pb = mode === 'build' ? { id: b.id, name: nm, design: cur() } : Object.assign({}, b, { design: null, name: nm });
+    $('#pvB').innerHTML = In4Badges.svg(pb, 170); $('#pvS').innerHTML = In4Badges.svg(pb, 40);
+    $('#pvC').innerHTML = `<span class="badge bc-${nearColor(In4Badges.PRESET[D.c1] || D.c1)}"><span class="e art">${In4Badges.svg(pb, 26)}</span>${esc(nm)}</span>`;
+  };
+  const recrop = () => { if (src) { D.img = cropImage(src, 256, 256, zoom, ox, oy); paint(); } };
+  $$('[data-shape]').forEach(x => x.onclick = () => { D.shape = x.dataset.shape; $$('[data-shape]').forEach(y => y.setAttribute('aria-pressed', y === x)); paint(); });
+  $$('[data-sw]').forEach(g => {
+    const k = g.dataset.sw, mark = v => $$('button', g).forEach(y => y.setAttribute('aria-pressed', y.dataset.v === v));
+    $$('button', g).forEach(x => x.onclick = () => { D[k] = x.dataset.v; mark(x.dataset.v); paint(); });
+    $('[data-cc]', g).oninput = e => { D[k] = e.target.value; mark('§'); paint(); };
+  });
+  $$('[data-seg]').forEach(g => $$('button', g).forEach(x => x.onclick = () => {
+    const k = g.dataset.seg; $$('button', g).forEach(y => y.setAttribute('aria-pressed', y === x));
+    if (k === 'mode') mode = x.dataset.v; else D[k] = x.dataset.v; paint();
+  }));
+  $$('[data-em]').forEach(x => x.onclick = () => { $('#ne').value = x.dataset.em; paint(); });
+  $$('[data-fx]').forEach(x => x.onchange = () => { D[x.dataset.fx] = x.checked; paint(); });
+  ['#nn', '#ne', '#nt', '#nl'].forEach(id => $(id).oninput = paint);
+  const pick = async f => { try { src = await readImage(f); zoom = 1; ox = oy = 0; $('#cz').value = 1; $('#cx').value = 0; $('#cy').value = 0; $('#crop').style.display = ''; $('#dropT').textContent = f.name; recrop(); } catch (e) { $('#nE').textContent = e.message; } };
+  $('#nf1').onchange = e => pick(e.target.files[0]);
+  const dr = $('#drop');
+  dr.ondragover = e => { e.preventDefault(); dr.classList.add('on'); }; dr.ondragleave = () => dr.classList.remove('on');
+  dr.ondrop = e => { e.preventDefault(); dr.classList.remove('on'); pick(e.dataTransfer.files[0]); };
+  $('#cz').oninput = e => { zoom = +e.target.value; recrop(); };
+  $('#cx').oninput = e => { ox = -e.target.value; recrop(); };
+  $('#cy').oninput = e => { oy = -e.target.value; recrop(); };
+  paint();
   $('#nf').onsubmit = async e => {
-    e.preventDefault();
-    try { await act('admin_save_badge', { p_id: b.id || null, p_name: $('#nn').value, p_emoji: $('#ne').value, p_description: $('#nd').value, p_color: $('#nc').value }, 'Збережено'); closeM(); await refresh(); view(); }
-    catch (err) { $('#nE').textContent = err.message; }
+    e.preventDefault(); $('#nE').textContent = '';
+    const d = mode === 'build' ? cur() : null;
+    if (d && d.content === 'image' && !d.img) return $('#nE').textContent = 'Додайте зображення або оберіть емодзі/текст.';
+    const btn = e.submitter; btn.disabled = true;
+    try {
+      const id = await act('admin_save_badge_v2', { p_id: b.id || null, p_name: $('#nn').value, p_emoji: d ? (d.content === 'emoji' ? d.emoji : d.content === 'text' ? '🏅' : '🖼️') : (b.emoji || '🏅'),
+        p_description: $('#nd').value, p_color: d ? nearColor(In4Badges.PRESET[d.c1] || d.c1) : (b.color || 'lime'), p_design: d }, 'Бейдж збережено');
+      In4Badges.remember(id, d); closeM(); await refresh(); view();
+    } catch (err) { $('#nE').textContent = err.message; btn.disabled = false; }
   };
 }
 
@@ -502,8 +779,7 @@ function badgeForm(b = {}) {
 const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Епічне', legend: 'Легендарне' };
 function itemsTab() {
   const I = data.items || [];
-  $('#v').innerHTML = `<div class="tool"><p style="font:900 20px var(--disp);text-transform:uppercase;flex:1">Магазин костюмів</p>
-    <span class="muted" style="font-weight:700;font-size:14px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
+  $('#v').innerHTML = `<div class="tool"><span class="muted" style="font-weight:700;font-size:13px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
   <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${I.map(it => {
     const n = data.students.filter(s => (s.items || []).includes(it.id)).length;
     return `<form class="icard ${it.active ? '' : 'off'}" data-i="${esc(it.id)}">
@@ -556,7 +832,6 @@ async function tasksTab() {
   const done = {}; log.forEach(x => (done[x.student_id + '|' + x.task_id] = x));
   const visLog = log.filter(x => x.lesson === tkLesson && (!tkCls || x.class === tkCls));
   $('#v').innerHTML = `
-  <p style="font:900 20px var(--disp);text-transform:uppercase;margin-bottom:12px">Уроки й практичні</p>
   <div class="lgrid">${Ls.map(l => `<div class="lcard ${l.open ? '' : 'off'} ${l.id === tkLesson ? 'cur' : ''}" data-l="${esc(l.id)}">
       <span class="kd ${l.kind}">${l.kind === 'practice' ? 'Практична' : 'Урок'}</span>
       <b>${esc(l.title)}</b>
@@ -565,7 +840,7 @@ async function tasksTab() {
       <a class="pill" style="height:34px;font-size:13px" href="../${esc(l.url)}" target="_blank" rel="noopener">↗</a>${l.tasks.length ? `<button class="pill p-blue" style="height:34px;font-size:13px" data-pick="${esc(l.id)}">Завдання</button>` : ''}</div>
     </div>`).join('')}</div>
   ${L.tasks.length ? `
-  <p style="font:900 18px var(--disp);text-transform:uppercase;margin:26px 0 10px">${esc(L.title)}: завдання</p>
+  <p class="ttl" style="margin:26px 0 10px">${esc(L.title)}: завдання</p>
   <div class="tbl"><table><thead><tr><th>№</th><th>Назва</th><th class="num">XP</th><th class="num">Байтси</th><th>Увімкнено</th><th class="num">Виконали</th><th></th></tr></thead><tbody>
   ${L.tasks.map((t, i) => `<tr class="trw ${t.active ? '' : 'dim'}" data-t="${esc(t.id)}"><td class="muted">${i + 1}</td>
     <td><input class="ti" name="n" value="${esc(t.title)}" maxlength="60"></td>
@@ -575,7 +850,7 @@ async function tasksTab() {
     <td class="num">${t.done}</td><td><button class="pill p-lime sv" style="height:34px;font-size:13px">Зберегти</button></td></tr>`).join('')}
   </tbody></table></div>
 
-  <div class="tool" style="margin-top:26px"><p style="font:900 18px var(--disp);text-transform:uppercase;flex:1">Хто що виконав</p>
+  <div class="tool" style="margin-top:26px"><p class="ttl" style="flex:1">Хто що виконав</p>
     <select id="tkCls"><option value="">Усі класи</option>${classes.map(c => `<option ${c === tkCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
   <p class="muted" style="font-weight:700;font-size:13px;margin:-4px 0 10px">Натисніть ✓, щоб побачити деталі. ⚠ — мало набрано вручну або були спроби вставки.</p>
   <div class="tbl mx"><table><thead><tr><th>Учень</th>${L.tasks.map((t, i) => `<th class="c" title="${esc(t.title)}">${i + 1}</th>`).join('')}<th class="num">Разом</th></tr></thead><tbody>
@@ -584,7 +859,7 @@ async function tasksTab() {
     return `<tr><td class="nm">${esc(s.real_name)}<small>${esc(s.class_label)}${s.nickname ? ' · @' + esc(s.nickname) : ''}</small></td>${cells}<td class="num"><b>${n}</b>/${L.tasks.length}</td></tr>`; }).join('') || `<tr><td colspan="${L.tasks.length + 2}" class="muted">Немає учнів.</td></tr>`}
   </tbody></table></div>
 
-  <p style="font:900 18px var(--disp);text-transform:uppercase;margin:26px 0 10px">Хронологія</p>
+  <p class="ttl" style="margin:26px 0 10px">Хронологія</p>
   ${visLog.length ? `<div class="tbl"><table class="lg"><thead><tr><th>Коли</th><th>Учень</th><th>Завдання</th><th class="hide-m">Набрано</th><th class="hide-m">Час набору</th><th class="hide-m num">Запусків</th><th class="num">Нагорода</th></tr></thead><tbody>
   ${visLog.map(x => { const st = x.stats || {}; return `<tr class="st" data-d="${esc(x.student_id)}|${esc(x.task_id)}"><td class="muted" style="white-space:nowrap">${when(x.done_at)}</td>
     <td>${esc(x.student)}<br><span class="muted" style="font-size:12px">${esc(x.class)}</span></td><td>${suspicious(st) ? '⚠ ' : ''}${esc(x.task)}</td>
@@ -811,7 +1086,7 @@ async function analytics(reload = true) {
 
   $('#v').innerHTML = `
   <div class="tool">
-    <p style="font:900 20px var(--disp);text-transform:uppercase;flex:1">Аналітика експерименту</p>
+    <span style="flex:1"></span>
     <label class="muted" style="font-weight:800;font-size:13px">з <input type="date" id="aF" value="${esc(anFrom)}"></label>
     <label class="muted" style="font-weight:800;font-size:13px">по <input type="date" id="aT" value="${esc(anTo || todayK())}"></label>
     <select id="aC"><option value="">Усі класи</option>${classes.map(c => `<option ${c === anCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
@@ -899,7 +1174,7 @@ async function ledger() {
   try {
     const L = await rpc('admin_ledger', { p_token: token, p_student: null });
     const src = { admin: 'вчитель', system: 'система', badge: 'бейдж', task: 'завдання', shop: 'магазин', gift: 'подарунок' };
-    $('#v').innerHTML = `<p style="font:900 20px var(--disp);text-transform:uppercase;margin-bottom:12px">Журнал нарахувань</p>
+    $('#v').innerHTML = `
     ${L.length ? `<div class="tbl"><table class="lg"><thead><tr><th>Коли</th><th>Учень</th><th>Що</th><th class="num">XP</th><th class="num">Байтси</th><th class="hide-m">Джерело</th></tr></thead><tbody>
     ${L.map(x => `<tr><td class="muted" style="white-space:nowrap">${when(x.created_at)}</td><td>${esc(x.real_name)}${x.nickname ? `<br><span class="muted" style="font-size:12px">@${esc(x.nickname)}</span>` : ''}</td><td>${esc(x.reason)}</td>
       <td class="num ${x.d_xp < 0 ? 'neg' : 'pos'}">${x.d_xp ? (x.d_xp > 0 ? '+' : '') + x.d_xp : ''}</td><td class="num ${x.d_coins < 0 ? 'neg' : 'pos'}">${x.d_coins ? (x.d_coins > 0 ? '+' : '') + x.d_coins : ''}</td>
@@ -907,6 +1182,99 @@ async function ledger() {
   } catch (e) { $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
 }
 
+/* ---------- сповіщення: новини й дропи ---------- */
+const NKINDS = [['drop', '🎁 Дроп'], ['update', '🛠 Оновлення'], ['news', '📰 Новина'], ['event', '📅 Подія']];
+let NW = null;
+async function newsTab() {
+  actions(`<button class="pill p-blue" id="nN">+ Нове сповіщення</button>`);
+  $('#nN').onclick = () => newsForm();
+  $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  try { NW = await rpc('admin_news', { p_token: token }); }
+  catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  const st = a => a.live ? '<span class="chip live">● Опубліковано</span>' : a.published_at ? '<span class="chip off">Завершено</span>' : '<span class="chip">Чернетка</span>';
+  const T = NW.students || 0;
+  $('#v').innerHTML = `<p class="hint" style="margin-bottom:12px;max-width:760px">Опубліковане сповіщення з’являється <b>поп-апом</b> у кожного учня при першому вході після публікації (один раз), у стрічці «Що нового» в кабінеті та на <b>головній сайту</b>. «Детальніше» веде на сторінку новини або на вашу власну сторінку.</p>
+  ${NW.list.length ? `<div class="nw-grid">${NW.list.map(a => { const [bg] = In4News.COLORS[a.color] || In4News.COLORS.blue;
+    return `<div class="ncard"><div class="hd" style="background:${bg}">${a.cover ? `<img src="${esc(a.cover)}" alt="">` : esc(a.emoji)}</div>
+      <div class="bd"><div class="row">${st(a)}<span class="chip">${esc((NKINDS.find(k => k[0] === a.kind) || [, ''])[1])}</span>${a.pinned ? '<span class="chip pin">📌 закріплено</span>' : ''}</div>
+        <b>${esc(a.title)}</b>${a.summary ? `<p>${esc(a.summary)}</p>` : ''}
+        <span class="meta">${a.published_at ? 'Опубліковано ' + when(a.published_at) : 'Створено ' + when(a.created_at)}${a.expires_at ? ' · до ' + new Date(a.expires_at).toLocaleDateString('uk-UA') : ''}</span>
+        ${a.published_at ? `<div class="prog" title="Побачили / відкрили детальніше"><i style="width:${T ? 100 * a.opened / T : 0}%"></i><i style="width:${T ? 100 * (a.seen - a.opened) / T : 0}%"></i></div>
+        <span class="meta">👀 побачили ${a.seen} з ${T} · 👉 відкрили «${esc(a.cta)}» ${a.opened}</span>` : ''}
+        <div class="row">${a.live ? `<button class="pill" data-off="${a.id}">Зняти</button><button class="pill" data-again="${a.id}" title="Ще раз показати поп-ап усім">↻ Поп-ап знову</button>` : `<button class="pill p-lime" data-pub="${a.id}">Опублікувати</button>`}
+          <button class="pill" data-ed="${a.id}">Редагувати</button><button class="pill" data-pv="${a.id}">👁</button>${a.live ? `<a class="pill" href="${esc(In4News.url(a))}" target="_blank" rel="noopener">↗</a>` : ''}<button class="pill" data-del="${a.id}" title="Видалити"><span class="danger">✕</span></button></div>
+      </div></div>`; }).join('')}</div>`
+    : `<div class="card empty-st"><b>Ще немає сповіщень</b><p class="muted" style="font-weight:600;margin-bottom:14px">Підготували новий дроп костюмів, бейджів чи функцій? Розкажіть про нього всім гравцям.</p><button class="pill p-blue" onclick="newsForm()">+ Створити перше</button></div>`}`;
+  const A = id => NW.list.find(x => x.id === id);
+  $$('[data-ed]').forEach(b => b.onclick = () => newsForm(A(b.dataset.ed)));
+  $$('[data-pv]').forEach(b => b.onclick = () => In4News.popup(A(b.dataset.pv), { preview: true }));
+  $$('[data-pub]').forEach(b => b.onclick = async () => { if (!confirm('Опублікувати? Учні побачать поп-ап при наступному вході, новина з’явиться на головній.')) return;
+    await act('admin_news_publish', { p_id: b.dataset.pub, p_on: true, p_again: false }, 'Опубліковано 🎉'); newsTab(); });
+  $$('[data-off]').forEach(b => b.onclick = async () => { await act('admin_news_publish', { p_id: b.dataset.off, p_on: false, p_again: false }, 'Знято з публікації'); newsTab(); });
+  $$('[data-again]').forEach(b => b.onclick = async () => { if (!confirm('Показати поп-ап знову всім учням? Лічильники переглядів обнуляться.')) return;
+    await act('admin_news_publish', { p_id: b.dataset.again, p_on: true, p_again: true }, 'Поп-ап покажеться всім знову'); newsTab(); });
+  $$('[data-del]').forEach(b => b.onclick = async () => { if (!confirm(`Видалити «${A(b.dataset.del).title}»?`)) return; await act('admin_news_delete', { p_id: b.dataset.del }, 'Видалено'); newsTab(); });
+}
+function newsForm(a = {}) {
+  const N = Object.assign({ kind: 'drop', title: '', summary: '', body: '', emoji: '🚀', color: 'blue', cover: null, link_url: '', cta: 'Детальніше', show_popup: true, show_home: true, pinned: false, expires_at: null }, a);
+  let own = !!N.link_url;
+  openM(`<h3>${a.id ? 'Редагувати сповіщення' : 'Нове сповіщення'}</h3>
+  <div class="nw-ed">
+    <form class="form" id="wf">
+      <div class="two"><label class="field">Тип<select id="wk">${NKINDS.map(([v, t]) => `<option value="${v}" ${v === N.kind ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+        <label class="field">Емодзі<input id="we" value="${esc(N.emoji)}" maxlength="8"></label></div>
+      <label class="field">Заголовок<input id="wt" value="${esc(N.title)}" maxlength="70" required placeholder="Зимовий дроп: 5 нових костюмів"></label>
+      <label class="field">Коротко (для поп-апу)<textarea id="ws" rows="2" maxlength="220" placeholder="Одне-два речення — що нового і чому варто глянути">${esc(N.summary)}</textarea></label>
+      <div><div class="sect" style="margin-bottom:6px">Колір</div><div class="sw8" id="wc">${Object.entries(In4News.COLORS).map(([k, [c]]) => `<button type="button" data-v="${k}" aria-pressed="${k === N.color}" style="background:${c}" title="${k}"></button>`).join('')}</div></div>
+      <div><div class="sect" style="margin-bottom:6px">Обкладинка <small class="muted" style="text-transform:none;letter-spacing:0">(необов’язково, 16:9)</small></div>
+        <label class="drop"><input type="file" id="wcv" accept="image/png,image/jpeg,image/webp">📁 <span id="wcvT">${N.cover ? 'Замінити обкладинку' : 'Оберіть зображення'}</span></label>
+        ${N.cover ? '<button type="button" class="pill" id="wcx" style="margin-top:6px">Прибрати обкладинку</button>' : ''}</div>
+      <label class="field">Детальний текст (сторінка новини)<textarea id="wb" rows="7" placeholder="## Що нового&#10;- **Неформал** — новий костюм&#10;- Бейдж «Майстер циклів»&#10;&#10;Звичайний абзац тексту.">${esc(N.body)}</textarea></label>
+      <p class="hint" style="margin-top:-6px"><code>## Заголовок</code> · <code>**жирний**</code> · <code>- пункт списку</code> · <code>[текст](https://…)</code> · порожній рядок — новий абзац</p>
+      <div><div class="sect" style="margin-bottom:6px">Кнопка «Детальніше» веде</div>
+        <div class="segc" id="wl"><button type="button" data-v="0" aria-pressed="${!own}">На сторінку новини</button><button type="button" data-v="1" aria-pressed="${own}">На мою сторінку</button></div>
+        <input class="ti" id="wu" value="${esc(N.link_url || '')}" placeholder="https://in4matika.org.ua/…" style="margin-top:8px;${own ? '' : 'display:none'}"></div>
+      <div class="two"><label class="field">Текст кнопки<input id="wa" value="${esc(N.cta)}" maxlength="24"></label>
+        <label class="field">Показувати до <small>(необов’язково)</small><input id="wx" type="date" value="${N.expires_at ? N.expires_at.slice(0, 10) : ''}"></label></div>
+      <div class="chk"><label><input type="checkbox" id="wpp" ${N.show_popup ? 'checked' : ''}>Поп-ап учням</label><label><input type="checkbox" id="wph" ${N.show_home ? 'checked' : ''}>На головній і в «Що нового»</label><label><input type="checkbox" id="wpn" ${N.pinned ? 'checked' : ''}>📌 Закріпити першим</label></div>
+      <div class="err" id="wE"></div>
+      <div class="row"><button class="pill p-blue" data-pub="0">Зберегти чернетку</button>${a.live ? '' : '<button class="pill p-lime" data-pub="1">Зберегти й опублікувати</button>'}<button type="button" class="pill" onclick="closeM()">Скасувати</button></div>
+    </form>
+    <div class="nw-pv"><span class="sect">Попередній перегляд поп-апу</span><div id="wpv"></div></div>
+  </div>`, true);
+  const cur = () => ({ kind: $('#wk').value, title: $('#wt').value.trim() || 'Заголовок', summary: $('#ws').value.trim(), body: $('#wb').value, emoji: $('#we').value.trim() || '🚀',
+    color: N.color, cover: N.cover, link_url: own ? $('#wu').value.trim() : '', cta: $('#wa').value.trim() || 'Детальніше', show_popup: $('#wpp').checked, show_home: $('#wph').checked,
+    pinned: $('#wpn').checked, expires_at: $('#wx').value ? $('#wx').value + 'T23:59:59+02:00' : null });
+  const paint = () => { In4News.css(); $('#wpv').innerHTML = In4News.popupHTML(Object.assign({ id: a.id || 'x' }, cur())); };
+  $$('#wf input,#wf textarea,#wf select').forEach(x => x.addEventListener('input', paint));
+  $$('#wc button').forEach(x => x.onclick = () => { N.color = x.dataset.v; $$('#wc button').forEach(y => y.setAttribute('aria-pressed', y === x)); paint(); });
+  $$('#wl button').forEach(x => x.onclick = () => { own = x.dataset.v === '1'; $$('#wl button').forEach(y => y.setAttribute('aria-pressed', y === x)); $('#wu').style.display = own ? '' : 'none'; paint(); });
+  $('#wcv').onchange = async e => { try { const im = await readImage(e.target.files[0]); N.cover = cropImage(im, 960, 540, 1, 0, 0, 380000); $('#wcvT').textContent = e.target.files[0].name; paint(); } catch (x) { $('#wE').textContent = x.message; } };
+  const cx = $('#wcx'); if (cx) cx.onclick = () => { N.cover = null; cx.remove(); $('#wcvT').textContent = 'Оберіть зображення'; paint(); };
+  paint();
+  $('#wf').onsubmit = async e => {
+    e.preventDefault(); $('#wE').textContent = '';
+    const pub = e.submitter && e.submitter.dataset.pub === '1';
+    if (own && !/^(https:\/\/|\/)/.test($('#wu').value.trim())) return $('#wE').textContent = 'Вкажіть посилання, що починається з https://';
+    if (pub && !confirm('Опублікувати зараз? Учні побачать поп-ап при наступному вході.')) return;
+    try {
+      const id = await act('admin_news_save', { p_id: a.id || null, p: Object.assign(cur(), { title: $('#wt').value.trim() }) });
+      if (pub) await act('admin_news_publish', { p_id: id, p_on: true, p_again: false });
+      toast(pub ? 'Опубліковано 🎉' : 'Збережено'); closeM(); newsTab();
+    } catch (err) { $('#wE').textContent = err.message; }
+  };
+}
+
+/* ---------- розділи адмінки (новий розділ = ще один registerModule) ---------- */
+registerModule({ id: 'st', group: 'Клас', icon: '👥', label: 'Учні', render: students });
+registerModule({ id: 'tk', group: 'Навчання', icon: '📚', label: 'Уроки й завдання', render: tasksTab });
+registerModule({ id: 'bd', group: 'Нагороди', icon: '🏅', label: 'Бейджі', render: badges });
+registerModule({ id: 'it', group: 'Нагороди', icon: '🛍️', label: 'Магазин', render: itemsTab });
+registerModule({ id: 'nw', group: 'Комунікація', icon: '📣', label: 'Сповіщення', render: newsTab });
+registerModule({ id: 'an', group: 'Дані', icon: '📊', label: 'Аналітика', render: () => analytics(true) });
+registerModule({ id: 'lg', group: 'Дані', icon: '🧾', label: 'Журнал', render: ledger });
+
+In4Badges.load();
 start();
 </script>
 </body>

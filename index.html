@@ -69,6 +69,7 @@ body{min-height:100vh}
 .num span{font-size:13px;font-weight:800;opacity:.65}
 .num.c{background:#fdf0c9}
 .num .coin{width:34px;height:34px}
+.newsc{margin-top:18px}.newsc .nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}.newsc .in4n-card{background:var(--soft)}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:18px}
 @media(max-width:720px){.grid2{grid-template-columns:minmax(0,1fr)}}
 .card h3{font:900 18px/1 var(--disp);text-transform:uppercase;margin-bottom:14px}
@@ -283,6 +284,7 @@ body{min-height:100vh}
 <script src="assets/badges.js"></script>
 <script src="assets/bg.js"></script>
 <script src="assets/in4.js"></script>
+<script src="assets/news.js"></script>
 <script>
 const TK = 'in4.student';
 let token = store.get(TK), me = null, tab = 'me';
@@ -351,13 +353,40 @@ async function syncNames() {
 async function load() {
   try {
     me = await rpc('student_me', { p_token: token });
-    await syncNames();
+    await Promise.all([syncNames(), Promise.race([In4Badges.load(), new Promise(r => setTimeout(r, 1500))])]);
   } catch (e) {
     token = null; store.set(TK, null);
     return gate(e.hint === 'net' ? e.message : (e.hint === 'blocked' ? e.message : ''));
   }
   topBar(); render();
-  if (!me.nickname) openNick();
+  if (!me.nickname) openNick(); else news();
+}
+
+/* новини й дропи: поп-ап при першому вході після публікації + стрічка «Що нового» */
+let NEWS = null, newsPopped = false;
+async function news() {
+  try { NEWS = await rpc('student_news', { p_token: token }); } catch (e) { return; }
+  newsBox();
+  const a = NEWS.popup;
+  if (a && !newsPopped) {
+    newsPopped = true;
+    setTimeout(() => {
+      if ($('.in4n-ov') || $('.modal.on')) return; // не перекриваємо інші вікна — покажемо наступного разу
+      In4News.popup(a, {
+        onMore: () => newsSeen(a.id, true),
+        onClose: () => { newsSeen(a.id, false); a.seen = true; const x = (NEWS.list || []).find(n => n.id === a.id); if (x) x.seen = true; newsBox(); }
+      });
+    }, 700);
+  }
+}
+function newsSeen(id, opened) {
+  return Promise.race([rpc('student_news_seen', { p_token: token, p_id: id, p_opened: !!opened }).catch(() => {}), new Promise(r => setTimeout(r, 1200))]);
+}
+function newsBox() {
+  const box = $('#newsBox'); if (!box || !NEWS || !(NEWS.list || []).length) return;
+  In4News.css();
+  box.innerHTML = `<div class="card newsc"><h3>Що нового <span class="sub">${NEWS.list.filter(n => !n.seen).length || ''}</span></h3><div class="nlist">${NEWS.list.slice(0, 4).map(In4News.card).join('')}</div></div>`;
+  $$('[data-news]', box).forEach(a => a.onclick = async e => { e.preventDefault(); await newsSeen(a.dataset.news, true); location.href = a.href; });
 }
 
 /* події кабінету для навчальної аналітики (магазин, вкладки) */
@@ -408,6 +437,7 @@ function profile() {
       </div>
     </div>
   </section>
+  <div id="newsBox"></div>
   <section class="grid2">
     <div class="card"><h3>Бейджі <span class="sub">${me.badges.length}</span></h3>
       ${me.badges.length || me.rank <= 10 ? `<p class="empty" style="margin:-6px 0 10px">Обери до 3 бейджів ⭐ — вони будуть на твоєму роботі в рейтингу та на фото.</p>
@@ -423,6 +453,7 @@ function profile() {
     </div>
   </section>`;
   requestAnimationFrame(() => requestAnimationFrame(() => $('#xpb').style.width = pct + '%'));
+  newsBox();
   mountStage($('#ava'), me.avatar);
   $$('.bt[data-b]').forEach(b => b.onclick = async () => {
     const id = b.dataset.b; let sc = show().slice();
@@ -475,7 +506,7 @@ function stickers(s) {
   return (sc.length ? sc : bs.slice(-3).reverse()).slice(0, 3);
 }
 function itemPic(it, av, size, emo) {
-  if (it.kind === 'badge') return svgUrl(In4Badges.svg({ art: it.art, name: it.name, emoji: '🏅' }, size));
+  if (it.kind === 'badge') return svgUrl(In4Badges.svg({ id: it.badge_id, art: it.art, name: it.name, emoji: '🏅' }, size));
   if (it.kind === 'bg') return In4Bg.url(it.id, size, size, 'bg', size * GY);
   return In4Robot.snapshot(Object.assign({}, av, { costume: it.id }, emo ? { emotion: emo } : {}), size);
 }
@@ -737,7 +768,7 @@ function openNick() {
     e.preventDefault(); $('#nickE').textContent = '';
     try {
       me = await rpc('student_set_nickname', { p_token: token, p_nickname: $('#nickI').value });
-      $('#nickModal').classList.remove('on'); render(); toast('Чудовий нікнейм!');
+      $('#nickModal').classList.remove('on'); render(); toast('Чудовий нікнейм!'); news();
     } catch (err) { $('#nickE').textContent = err.message; }
   };
 }

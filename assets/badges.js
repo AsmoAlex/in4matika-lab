@@ -78,9 +78,91 @@
        <circle cx="50" cy="50" r="35" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="3 4" opacity=".7"/>${inner}`);
   }
 
+  /* ---- конструктор: дизайн задає вчитель в адмінці ---- */
+  const SHAPES = {
+    circle: { name: 'Коло', d: 'M50 6 A44 44 0 1 1 49.99 6 Z' },
+    hex: { name: 'Шестикутник', d: hex.replace('M50 4', 'M50 5').replace('L90 27 L90 73 L50 96 L10 73 L10 27', 'L89 27.5 L89 72.5 L50 95 L11 72.5 L11 27.5') },
+    shield: { name: 'Щит', d: 'M50 5 L88 17 V47 C88 71 71 86 50 95 C29 86 12 71 12 47 V17 Z' },
+    square: { name: 'Наліпка', d: 'M28 7 H72 Q93 7 93 28 V72 Q93 93 72 93 H28 Q7 93 7 72 V28 Q7 7 28 7 Z' },
+    diamond: { name: 'Ромб', d: 'M50 4 Q53 4 56 7 L93 44 Q96 50 93 56 L56 93 Q50 97 44 93 L7 56 Q4 50 7 44 L44 7 Q47 4 50 4 Z' },
+    burst: { name: 'Печатка', d: (() => { let p = ''; for (let i = 0; i < 32; i++) { const a = Math.PI * 2 * i / 32 - Math.PI / 2, r = i % 2 ? 40 : 46; p += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(2) + ' ' + (50 + r * Math.sin(a)).toFixed(2) + ' '; } return p + 'Z'; })() },
+    flower: { name: 'Квітка', d: (() => { let p = ''; const n = 8; for (let i = 0; i < n; i++) { const a0 = Math.PI * 2 * i / n - Math.PI / 2, a1 = Math.PI * 2 * (i + 1) / n - Math.PI / 2, am = (a0 + a1) / 2;
+      const P = (a, r) => (50 + r * Math.cos(a)).toFixed(2) + ' ' + (50 + r * Math.sin(a)).toFixed(2);
+      p += (i ? '' : 'M' + P(a0, 36) + ' ') + 'Q' + P(am, 58) + ' ' + P(a1, 36) + ' '; } return p + 'Z'; })() },
+    star: { name: 'Зірка', d: (() => { let p = ''; for (let i = 0; i < 10; i++) { const a = Math.PI * 2 * i / 10 - Math.PI / 2, r = i % 2 ? 21 : 47; p += (i ? 'L' : 'M') + (50 + r * Math.cos(a)).toFixed(2) + ' ' + (52 + r * Math.sin(a)).toFixed(2) + ' '; } return p + 'Z'; })() }
+  };
+  const PRESET = { lime: '#c6ef4a', blue: '#4f73f5', pink: '#f2559b', vio: '#a98af2', red: '#ff5b3a', gold: '#f5c032', silver: '#c9d0dc', bronze: '#d9894a', ink: '#2b2b35', mint: '#3fd8a6' };
+  const hx = c => { c = String(c || '').trim(); if (PRESET[c]) c = PRESET[c]; return /^#[0-9a-f]{6}$/i.test(c) ? c : '#4f73f5'; };
+  const mix = (c, t, k) => { const a = parseInt(hx(c).slice(1), 16), b = parseInt(t.slice(1), 16); const ch = s => Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k);
+    return '#' + [16, 8, 0].map(s => ch(s).toString(16).padStart(2, '0')).join(''); };
+  const lum = c => { const n = parseInt(hx(c).slice(1), 16); const f = v => { v /= 255; return v < .04 ? v / 12.9 : Math.pow((v + .055) / 1.055, 2.4); };
+    return .2126 * f(n >> 16 & 255) + .7152 * f(n >> 8 & 255) + .0722 * f(n & 255); };
+  const onC = c => lum(c) > .42 ? ink : '#fff';
+  const xe = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sc = k => `transform="translate(50 50) scale(${k}) translate(-50 -50)"`;
+
+  function design(d, size, title) {
+    d = d || {}; size = size || 64; title = xe(title || d.label || 'Бейдж');
+    const sh = (SHAPES[d.shape] || SHAPES.circle).d, c1 = hx(d.c1), c2 = d.c2 ? hx(d.c2) : mix(c1, '#000000', .28);
+    const n = ++uid, g = 'cg' + n, cl = 'cc' + n, ci = 'ci' + n;
+    const label = String(d.label || '').trim().slice(0, 12), hasL = !!label;
+    const full = d.content === 'image' && d.img && d.fit === 'full';
+    let defs = `<linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+      <clipPath id="${cl}"><path d="${sh}"/></clipPath><clipPath id="${ci}"><path d="${sh}" ${sc(.8)}/></clipPath>`;
+    let body = `<path d="${sh}" fill="${ink}" ${sc(1.04)}/><path d="${sh}" fill="url(#${g})"/>`;
+    if (d.rays && !full) {
+      let r = ''; for (let i = 0; i < 16; i++) { const a = Math.PI * 2 * i / 16; r += `<path d="M50 50 L${(50 + 80 * Math.cos(a)).toFixed(1)} ${(50 + 80 * Math.sin(a)).toFixed(1)} L${(50 + 80 * Math.cos(a + .2)).toFixed(1)} ${(50 + 80 * Math.sin(a + .2)).toFixed(1)}Z"/>`; }
+      body += `<g clip-path="url(#${cl})" fill="#fff" opacity=".16">${r}</g>`;
+    }
+    if (full) body += `<image href="${xe(d.img)}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cl})"/>`;
+    if (d.ring !== false && !full) body += `<path d="${sh}" fill="none" stroke="#fff" stroke-width="2.4" stroke-dasharray="3 4" opacity=".75" ${sc(.84)}/>`;
+    const cy = hasL ? 47 : 52, fg = onC(c1);
+    if (d.content === 'image' && d.img && !full) {
+      body += `<image href="${xe(d.img)}" x="10" y="10" width="80" height="80" preserveAspectRatio="xMidYMid slice" clip-path="url(#${ci})"/>
+        <path d="${sh}" fill="none" stroke="${ink}" stroke-width="3" ${sc(.8)}/>`;
+    } else if (d.content === 'text') {
+      const t = String(d.text || '').trim().slice(0, 5) || '?', fs = [0, 40, 36, 28, 22, 18][t.length];
+      body += `<text x="50" y="${cy + fs * .36}" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="${fs}" fill="${fg}" stroke="${fg === '#fff' ? ink : 'none'}" stroke-width="${fs / 14}" paint-order="stroke" letter-spacing="-1">${xe(t)}</text>`;
+    } else if (!full && d.content !== 'none') {
+      body += `<text x="50" y="${cy + 13}" text-anchor="middle" font-size="${hasL ? 34 : 38}">${xe(String(d.emoji || '🏅').slice(0, 8))}</text>`;
+    }
+    if (d.gloss !== false) body += `<ellipse cx="38" cy="22" rx="30" ry="14" fill="#fff" opacity=".22" clip-path="url(#${cl})" transform="rotate(-18 38 22)"/>`;
+    if (full) body += `<path d="${sh}" fill="none" stroke="${ink}" stroke-width="4.5"/>`;
+    if (hasL) {
+      const rc = d.rc ? hx(d.rc) : ink, fs = Math.min(10.5, 92 / Math.max(label.length, 1));
+      body += `<path d="M4 70 L14 67 V87 L4 90 L9 80 Z" fill="${mix(rc, '#000000', .35)}"/><path d="M96 70 L86 67 V87 L96 90 L91 80 Z" fill="${mix(rc, '#000000', .35)}"/>
+        <rect x="11" y="66" width="78" height="20" rx="5" fill="${rc}" stroke="${ink}" stroke-width="2.5"/>
+        <text x="50" y="${76 + fs * .36}" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="${fs.toFixed(1)}" fill="${d.rc ? onC(rc) : c1 === PRESET.ink ? '#d3f75b' : mix(c1, '#ffffff', .25)}">${xe(label.toUpperCase())}</text>`;
+    }
+    return wrap(size, title, defs, body);
+  }
+
+  /* кеш дизайнів з бази: один запит на сесію, далі з localStorage */
+  const KEY = 'in4.badgeDesigns';
+  let DEF = {};
+  try { DEF = (JSON.parse(localStorage.getItem(KEY) || '{}').designs) || {}; } catch (e) {}
+  let loading = null;
+  function load() {
+    if (loading) return loading;
+    loading = (async () => {
+      if (typeof rpc !== 'function') return;
+      let ver = null; try { ver = JSON.parse(localStorage.getItem(KEY) || '{}').ver || null; } catch (e) {}
+      try {
+        const r = await Promise.race([rpc('badge_designs', { p_ver: ver }), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 4000))]);
+        if (r && r.designs) { DEF = r.designs; try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} }
+      } catch (e) {}
+    })();
+    return loading;
+  }
+  function remember(id, d) { if (id) { if (d) DEF[id] = d; else delete DEF[id]; } }
+
   function svg(b, size) {
     size = size || 64;
     const a = b.art || '';
+    if (a === 'custom' || b.design) {
+      const d = b.design || DEF[b.id];
+      if (d) return design(d, size, b.name);
+    }
     if (ICON[a]) return milestone(b, size, ICON[a], a === 'beginner' ? 'lime' : a === 'hacker' ? 'blue' : 'red');
     if (a.startsWith('grade-')) return grade(b, size, +a.slice(6));
     if (COL[a]) return collectible(b, size);
@@ -111,5 +193,5 @@
     </svg>`;
   }
 
-  window.In4Badges = { svg, top };
+  window.In4Badges = { svg, top, design, load, remember, SHAPES, PRESET };
 })();
