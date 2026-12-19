@@ -286,6 +286,15 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 .hint{font-size:12px;font-weight:600;color:var(--mut);line-height:1.45}
 .hint code{background:#eceef5;border-radius:5px;padding:0 4px;font-size:12px}
 @media(max-width:860px){.nw-ed{grid-template-columns:1fr}.nw-pv{position:static;order:-1}}
+.shopbar{position:sticky;bottom:12px;margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#16161b;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30}
+.shopbar b{flex:1;padding-left:4px}
+.shopbar .pill{border-color:transparent}
+.bcard.pick{cursor:pointer;position:relative;border-width:2px}
+.bcard.pick input{position:absolute;right:12px;top:12px;width:20px;height:20px;accent-color:var(--blue)}
+.bcard.pick.on{border-color:var(--blue);background:#eef1ff}
+.bcard .chip{justify-self:start}
+.ibadge{display:grid;place-items:center;background:var(--soft);border-radius:12px;aspect-ratio:1;padding:12px}
+.ibadge svg{width:min(120px,70%);height:auto}
 </style>
 </head>
 <body>
@@ -634,19 +643,34 @@ async function studentCard(id) {
 const COLORS = [['lime', 'Салатовий'], ['blue', 'Синій'], ['pink', 'Рожевий'], ['vio', 'Фіолетовий'], ['red', 'Червоний'], ['gold', 'Золотий']];
 const bArt = (b, n) => `<span class="mini-art" title="${esc(b.name || '')}">${window.In4Badges ? In4Badges.svg(b, n) : esc(b.emoji || '🏅')}</span>`;
 const TIERS = { milestone: 'Етапи', grade: 'За оцінки', collectible: 'Колекційні (магазин)', special: 'Особливі та створені вчителем' };
-let bdQ = '';
+let bdQ = '', bdSel = null; // bdSel: Set обраних для магазину (режим вибору)
+const shopOf = id => (data.items || []).find(i => i.badge_id === id);
 function badges() {
-  actions(`<button class="pill p-blue" id="nb">+ Створити бейдж</button>`);
+  actions(bdSel ? `<button class="pill" id="bsX">Скасувати вибір</button>`
+    : `<button class="pill" id="bsM">🛍 Кілька в магазин</button><button class="pill p-blue" id="nb">+ Створити бейдж</button>`);
   const list = data.badges.filter(b => !bdQ || (b.name + ' ' + b.description).toLowerCase().includes(bdQ.toLowerCase()));
   const groups = {}; list.forEach(b => (groups[b.tier || 'special'] = groups[b.tier || 'special'] || []).push(b));
   $('#v').innerHTML = `<div class="tool"><input id="bq" placeholder="🔎 Пошук бейджа" value="${esc(bdQ)}"><span class="muted" style="font-size:13px;font-weight:700">Усього: ${data.badges.length}</span></div>
   ${Object.keys(TIERS).filter(t => groups[t]).map(t => `<p class="sect" style="margin:18px 0 8px">${TIERS[t]}</p>
   <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${groups[t].map(b => {
     const n = data.students.filter(s => s.badges.includes(b.id)).length;
+    const it = shopOf(b.id), on = it && it.active;
+    const chip = on ? `<span class="chip live">🛍 у магазині · ${it.price} Б${it.min_level > 1 ? ' · з ' + it.min_level + ' рів.' : ''}</span>` : it ? '<span class="chip">знято з продажу</span>' : '';
+    if (bdSel) return `<label class="bcard pick ${bdSel.has(b.id) ? 'on' : ''}"><input type="checkbox" data-pk="${esc(b.id)}" ${bdSel.has(b.id) ? 'checked' : ''}><span class="art">${In4Badges.svg(b, 72)}</span><b>${esc(b.name)}</b>${chip}</label>`;
     return `<div class="bcard"><span class="art">${In4Badges.svg(b, 72)}</span><b>${esc(b.name)}</b><p style="font-size:13px">${esc(b.description) || '—'}</p>
-      <span class="muted" style="font-size:12px;font-weight:800">мають: ${n}${b.art === 'custom' ? ' · з конструктора' : ''}</span>
-      <div class="row"><button class="pill" data-e="${esc(b.id)}">Змінити</button><button class="pill" data-g="${esc(b.id)}">Видати</button><button class="pill" data-d="${esc(b.id)}" title="Видалити"><span class="danger">✕</span></button></div></div>`; }).join('')}</div>`).join('') || '<div class="card empty-st"><b>Нічого не знайдено</b></div>'}`;
+      <span class="muted" style="font-size:12px;font-weight:800">мають: ${n}${b.art === 'custom' ? ' · з конструктора' : ''}</span>${chip}
+      <div class="row"><button class="pill" data-e="${esc(b.id)}">Змінити</button><button class="pill ${on ? 'p-lime' : ''}" data-sh="${esc(b.id)}" title="Продаж у магазині">🛍</button><button class="pill" data-g="${esc(b.id)}">Видати</button><button class="pill" data-d="${esc(b.id)}" title="Видалити"><span class="danger">✕</span></button></div></div>`; }).join('')}</div>`).join('') || '<div class="card empty-st"><b>Нічого не знайдено</b></div>'}
+  ${bdSel ? `<div class="shopbar"><b>Обрано: ${bdSel.size}</b><button class="pill" id="bsAll">Обрати всі не в магазині</button><button class="pill p-lime" id="bsGo" ${bdSel.size ? '' : 'disabled'}>Виставити в магазин →</button></div>` : ''}`;
   const bq = $('#bq'); bq.oninput = () => { bdQ = bq.value; const p = bq.selectionStart; badges(); const n = $('#bq'); n.focus(); n.setSelectionRange(p, p); };
+  if (bdSel) {
+    $('#bsX').onclick = () => { bdSel = null; badges(); };
+    $$('[data-pk]').forEach(c => c.onchange = () => { c.checked ? bdSel.add(c.dataset.pk) : bdSel.delete(c.dataset.pk); badges(); });
+    $('#bsAll').onclick = () => { data.badges.forEach(b => { const it = shopOf(b.id); if (!(it && it.active)) bdSel.add(b.id); }); badges(); };
+    $('#bsGo').onclick = () => shopForm([...bdSel]);
+    return;
+  }
+  $('#bsM').onclick = () => { bdSel = new Set(); badges(); toast('Позначте бейджі, які виставити в магазин'); };
+  $$('[data-sh]').forEach(b => b.onclick = () => shopForm([b.dataset.sh]));
   $('#nb').onclick = () => badgeForm();
   $$('[data-e]').forEach(b => b.onclick = () => badgeForm(data.badges.find(x => x.id === b.dataset.e)));
   $$('[data-g]').forEach(b => b.onclick = () => { go('st'); toast('Позначте учнів у списку й натисніть «🏅 Бейдж»'); });
@@ -655,6 +679,40 @@ function badges() {
     if (!confirm(`Видалити бейдж «${x.name}»? Його заберуть у всіх учнів.`)) return;
     await act('admin_delete_badge', { p_id: x.id }, 'Бейдж видалено'); await refresh(); view();
   });
+}
+
+/* продаж бейджів у магазині: один або кілька одразу */
+const RPRICE = { common: 80, rare: 120, epic: 200, legend: 350 };
+function shopFields(it, pre = '') {
+  const r = (it && it.rarity) || 'common';
+  return `<div class="two"><label class="field">Ціна, Байтси<input id="${pre}sp" type="number" min="0" value="${it ? it.price : RPRICE[r]}"></label>
+    <label class="field">Доступно з рівня<input id="${pre}sl" type="number" min="1" value="${it ? it.min_level : 1}"></label></div>
+    <div><div class="sect" style="margin-bottom:6px">Рідкість</div><div class="segc" id="${pre}sr">${Object.entries(RAR).map(([k, v]) => `<button type="button" data-v="${k}" aria-pressed="${k === r}">${v}</button>`).join('')}</div></div>`;
+}
+function bindShopFields(pre = '') {
+  let r = ($(`#${pre}sr [aria-pressed=true]`) || {}).dataset?.v || 'common';
+  $$(`#${pre}sr button`).forEach(x => x.onclick = () => {
+    const was = r; r = x.dataset.v; $$(`#${pre}sr button`).forEach(y => y.setAttribute('aria-pressed', y === x));
+    if (+$(`#${pre}sp`).value === RPRICE[was]) $(`#${pre}sp`).value = RPRICE[r]; // підставляємо типову ціну, якщо її не міняли
+  });
+  return () => ({ p_price: Math.max(0, +$(`#${pre}sp`).value || 0), p_min_level: Math.max(1, +$(`#${pre}sl`).value || 1), p_rarity: r });
+}
+function shopForm(ids) {
+  const one = ids.length === 1 ? data.badges.find(b => b.id === ids[0]) : null, it = one && shopOf(one.id), on = it && it.active;
+  openM(`<h3>${one ? (on ? 'Бейдж у магазині' : 'Виставити в магазин') : `Виставити в магазин: ${ids.length}`}</h3>
+    <div class="row" style="gap:6px;margin-bottom:14px">${ids.slice(0, 12).map(id => { const b = data.badges.find(x => x.id === id); return b ? In4Badges.svg(b, one ? 72 : 40) : ''; }).join('')}${ids.length > 12 ? `<span class="muted" style="font-weight:800">+${ids.length - 12}</span>` : ''}</div>
+    ${one ? `<p style="font-weight:800;margin-bottom:10px">${esc(one.name)}</p>` : '<p class="hint" style="margin-bottom:10px">Ціна, рівень і рідкість застосуються до всіх обраних. Потім кожен можна змінити окремо.</p>'}
+    <div class="form">${shopFields(it)}</div>
+    <p class="hint" style="margin-top:10px">Учні побачать бейдж у магазині в категорії «Бейджі». Якщо зняти з продажу — у тих, хто купив, він лишиться.</p>
+    <div class="err" id="sE"></div>
+    <div class="row" style="margin-top:12px"><button class="pill p-lime" id="sY">${on ? 'Зберегти' : 'Виставити'}</button>${on ? '<button class="pill" id="sOff">Зняти з продажу</button>' : ''}<button class="pill" onclick="closeM()">Скасувати</button></div>`);
+  const get = bindShopFields();
+  $('#sY').onclick = async () => {
+    try { const n = await act('admin_badges_to_shop', Object.assign({ p_badges: ids, p_active: true }, get()));
+      closeM(); toast(one ? 'Бейдж у магазині 🛍' : `У магазині: ${n} бейдж.`); bdSel = null; await refresh(); view(); }
+    catch (e) { $('#sE').textContent = e.message; }
+  };
+  if (on) $('#sOff').onclick = async () => { await act('admin_badges_to_shop', { p_badges: ids, p_active: false }, 'Знято з продажу'); closeM(); await refresh(); view(); };
 }
 
 /* зображення: читання файлу й обрізка в квадрат/прямокутник */
@@ -721,6 +779,8 @@ function badgeForm(b = {}) {
           <div style="margin-top:8px">${sw('rc', D.rc, true)}</div></div>
         <div><div class="grp-t">Ефекти</div><div class="chk"><label><input type="checkbox" data-fx="gloss" ${D.gloss !== false ? 'checked' : ''}>Відблиск</label><label><input type="checkbox" data-fx="rays" ${D.rays ? 'checked' : ''}>Промені</label><label><input type="checkbox" data-fx="ring" ${D.ring !== false ? 'checked' : ''}>Пунктирне кільце</label></div></div>
       </div>
+      <div class="card" style="padding:12px 14px;background:var(--bg)"><label class="chk"><label><input type="checkbox" id="nsh" ${shopOf(b.id) && shopOf(b.id).active ? 'checked' : ''}>🛍 Продавати в магазині</label></label>
+        <div id="nshF" class="form" style="margin-top:10px">${shopFields(shopOf(b.id), 'b')}</div></div>
       <div class="err" id="nE"></div>
       <div class="row"><button class="pill p-blue">Зберегти бейдж</button><button type="button" class="pill" onclick="closeM()">Скасувати</button></div>
     </form>
@@ -762,6 +822,8 @@ function badgeForm(b = {}) {
   $('#cx').oninput = e => { ox = -e.target.value; recrop(); };
   $('#cy').oninput = e => { oy = -e.target.value; recrop(); };
   paint();
+  const shopGet = bindShopFields('b'), wasOn = !!(shopOf(b.id) && shopOf(b.id).active);
+  const shT = () => $('#nshF').style.display = $('#nsh').checked ? '' : 'none'; $('#nsh').onchange = shT; shT();
   $('#nf').onsubmit = async e => {
     e.preventDefault(); $('#nE').textContent = '';
     const d = mode === 'build' ? cur() : null;
@@ -770,7 +832,11 @@ function badgeForm(b = {}) {
     try {
       const id = await act('admin_save_badge_v2', { p_id: b.id || null, p_name: $('#nn').value, p_emoji: d ? (d.content === 'emoji' ? d.emoji : d.content === 'text' ? '🏅' : '🖼️') : (b.emoji || '🏅'),
         p_description: $('#nd').value, p_color: d ? nearColor(In4Badges.PRESET[d.c1] || d.c1) : (b.color || 'lime'), p_design: d }, 'Бейдж збережено');
-      In4Badges.remember(id, d); closeM(); await refresh(); view();
+      In4Badges.remember(id, d);
+      if ($('#nsh').checked) await act('admin_badges_to_shop', Object.assign({ p_badges: [id], p_active: true }, shopGet()));
+      else if (wasOn) await act('admin_badges_to_shop', { p_badges: [id], p_active: false });
+      if ($('#nsh').checked && !wasOn) toast('Бейдж збережено й виставлено в магазин 🛍');
+      closeM(); await refresh(); view();
     } catch (err) { $('#nE').textContent = err.message; btn.disabled = false; }
   };
 }
@@ -780,30 +846,32 @@ const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Еп�
 function itemsTab() {
   const I = data.items || [];
   $('#v').innerHTML = `<div class="tool"><span class="muted" style="font-weight:700;font-size:13px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
-  <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${I.map(it => {
-    const n = data.students.filter(s => (s.items || []).includes(it.id)).length;
+  ${[['Костюми та фони', I.filter(it => it.kind !== 'badge')], ['Бейджі', I.filter(it => it.kind === 'badge')]].filter(g => g[1].length).map(([gt, G]) => `<p class="sect" style="margin:18px 0 8px">${gt} · ${G.filter(i => i.active).length} у продажу</p>
+  <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${G.map(it => {
+    const bd = it.badge_id && data.badges.find(b => b.id === it.badge_id);
+    const n = bd ? data.students.filter(s => s.badges.includes(bd.id)).length : data.students.filter(s => (s.items || []).includes(it.id)).length;
     return `<form class="icard ${it.active ? '' : 'off'}" data-i="${esc(it.id)}">
-      <img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id, emotion: 'happy' }, 220) : ''}">
+      ${bd ? `<span class="ibadge">${In4Badges.svg(bd, 120)}</span>` : `<img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id, emotion: 'happy' }, 220) : ''}">`}
       <b>${esc(it.name)}</b><span class="muted" style="font-size:12px;font-weight:800">${RAR[it.rarity] || it.rarity} · мають: ${n}</span>
       <label class="field">Назва<input name="n" value="${esc(it.name)}" maxlength="40"></label>
       <label class="field">Опис<input name="d" value="${esc(it.description)}" maxlength="120"></label>
       <div class="two"><label class="field">Ціна, Байтси<input name="p" type="number" min="0" value="${it.price}"></label><label class="field">З рівня<input name="l" type="number" min="1" value="${it.min_level}"></label></div>
       <label class="sw" style="font-size:14px"><input type="checkbox" name="a" ${it.active ? 'checked' : ''} style="accent-color:var(--blue)"> У продажу</label>
       <div class="row"><button class="pill p-blue">Зберегти</button><button type="button" class="pill" data-g="${esc(it.id)}">🎁 Подарувати</button></div>
-    </form>`; }).join('')}</div>`;
+    </form>`; }).join('')}</div>`).join('')}`;
   $$('.icard').forEach(f => f.onsubmit = async e => {
     e.preventDefault();
     await act('admin_save_item', { p_id: f.dataset.i, p_name: f.n.value, p_description: f.d.value, p_price: +f.p.value, p_min_level: +f.l.value, p_active: f.a.checked }, 'Збережено');
     await refresh(); view();
   });
-  $$('[data-g]').forEach(b => b.onclick = () => { tab = 'st'; view(); toast('Позначте учнів і натисніть «🎁 Річ»'); });
+  $$('[data-g]').forEach(b => b.onclick = () => { go('st'); toast('Позначте учнів і натисніть «🎁 Річ»'); });
 }
 function giftItem(ids) {
   if (!ids.length) return;
   let pick = null;
   openM(`<h3>Подарувати річ</h3><div class="who">${ids.map(nameOf).map(esc).join(', ')}</div>
     <p class="sect">Оберіть річ</p>
-    <div class="bgrid">${(data.items || []).map(it => `<button type="button" class="bopt" data-it="${esc(it.id)}" aria-pressed="false"><img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id }, 140) : ''}" style="width:100%;border-radius:12px">${esc(it.name)}<small>${it.price} Байтсів</small></button>`).join('')}</div>
+    <div class="bgrid">${(data.items || []).map(it => `<button type="button" class="bopt" data-it="${esc(it.id)}" aria-pressed="false">${it.badge_id && data.badges.find(b => b.id === it.badge_id) ? `<span class="art">${In4Badges.svg(data.badges.find(b => b.id === it.badge_id), 52)}</span>` : ''}<img alt="" ${it.badge_id ? 'hidden' : ''} src="${it.badge_id || !window.In4Robot ? '' : In4Robot.snapshot({ costume: it.id }, 140)}" style="width:100%;border-radius:12px">${esc(it.name)}<small>${it.price} Байтсів</small></button>`).join('')}</div>
     <p class="muted" style="font-weight:700;font-size:13px;margin-top:10px">Байтси учнів не списуються. Учень побачить подарунок в історії.</p>
     <div class="err" id="gE"></div>
     <div class="row" style="margin-top:10px"><button class="pill p-lime" id="gY">Подарувати</button><button class="pill" onclick="closeM()">Скасувати</button></div>`);
