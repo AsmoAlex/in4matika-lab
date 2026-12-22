@@ -387,7 +387,18 @@
       root, rig, head, arms, mats, screen, tex, faceC, o,
       cos: o.costume || null,
       tick(t) { ticks.forEach(f => f(t)); },
+      /* рухи для дошки пошани: name, p — від 0 до 1 */
+      act(name, p) {
+        const e = Math.sin(p * Math.PI), a = arms, sm = p * p * (3 - 2 * p);
+        if (name === 'combo') { const n = Math.floor(p * 4), k = Math.sin((p * 4 % 1) * Math.PI), i = n % 2; a[i].rotation.x = -1.6 * k; a[1 - i].rotation.x = -.7; a[i].rotation.z = 0; rig.rotation.y = (i ? -.45 : .45) * k; rig.position.z = 2.2 * k; rig.position.y = .5 * k; head.rotation.z = 0; }
+        else if (name === 'upper') { const c = p < .35 ? Math.sin(p / .35 * Math.PI) : 0, u = p < .35 ? 0 : Math.sin((p - .35) / .65 * Math.PI); rig.scale.y = 1 - c * .14; rig.position.y = u * 5; a[1].rotation.x = .5 * c - 2.9 * Math.min(1, u * 1.6); a[1].rotation.z = 0; a[0].rotation.x = -.7; rig.rotation.y = u * .6; }
+        else if (name === 'spin') { rig.rotation.y = sm * Math.PI * 4; a[0].rotation.x = a[1].rotation.x = 0; a[0].rotation.z = -1.45 * e; a[1].rotation.z = 1.45 * e; rig.position.y = e * 1.6; }
+        else if (name === 'jump') { rig.position.y = Math.abs(Math.sin(p * Math.PI * 2)) * 4.2; a[0].rotation.x = a[1].rotation.x = 0; a[0].rotation.z = -2.6 * Math.min(1, e * 2); a[1].rotation.z = 2.6 * Math.min(1, e * 2); }
+        else if (name === 'wave') { a[1].rotation.x = 0; a[1].rotation.z = Math.min(1, e * 2.4) * (2.35 + Math.sin(p * 34) * .32); head.rotation.z = -.1 * e; rig.rotation.y = .12 * e; }
+        else if (name === 'flex') { const k = Math.min(1, e * 2); a[0].rotation.x = a[1].rotation.x = 0; a[0].rotation.z = -1.7 * k; a[1].rotation.z = 1.7 * k; rig.rotation.z = Math.sin(p * Math.PI * 6) * .09 * k; rig.position.y = Math.abs(Math.sin(p * Math.PI * 6)) * .7 * k; }
+      },
       pose(t, waving) {
+        rig.rotation.y = 0; rig.position.z = 0; rig.scale.y = 1;
         rig.position.y = Math.abs(Math.sin(t * 2.2)) * .35;
         head.rotation.z = Math.sin(t * 1.1) * .04;
         rig.rotation.z = 0; arms[0].rotation.z = 0; arms[1].rotation.z = 0;
@@ -448,8 +459,8 @@
     return { renderer, sc, cam };
   }
 
-  function frame(cam, w, h, ang) {
-    const a = w / h, half = 16;
+  function frame(cam, w, h, ang, zoom) {
+    const a = w / h, half = 16 / (zoom || 1);
     if (a >= 1) { cam.left = -half * a; cam.right = half * a; cam.top = half; cam.bottom = -half; }
     else { cam.left = -half; cam.right = half; cam.top = half / a; cam.bottom = -half / a; }
     const r = 40, el = .42;
@@ -458,7 +469,10 @@
     cam.updateProjectionMatrix();
   }
 
-  function mount(el, opts) {
+  /* x: { show: ['combo','wave'…] — рухи по колу, delay: с, zoom, fps } */
+  const ACT_S = { combo: 1.5, upper: 1.2, spin: 1.3, jump: 1.3, wave: 1.9, flex: 1.7 };
+  function mount(el, opts, x) {
+    x = x || {};
     const T = window.THREE;
     if (!T) throw new Error('THREE не завантажено');
     const w = el.clientWidth || 300, h = el.clientHeight || 300;
@@ -468,25 +482,32 @@
     let bot = build(T, opts); sc.add(bot.root);
     const swap = o => { const n = Object.assign({}, bot.o, o); sc.remove(bot.root); bot = build(T, n); sc.add(bot.root); };
     let ang = .62, target = .62, drag = null, alive = true, nextBlink = 0, blinkUntil = 0, wave = 0;
-    frame(cam, w, h, ang);
+    frame(cam, w, h, ang, x.zoom);
     const cv = renderer.domElement;
     cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, a: target }; cv.style.cursor = 'grabbing'; cv.setPointerCapture(e.pointerId); });
     cv.addEventListener('pointermove', e => { if (drag) target = drag.a + (e.clientX - drag.x) * .012; });
     cv.addEventListener('pointerup', () => { drag = null; cv.style.cursor = 'grab'; });
-    const ro = new ResizeObserver(() => { const W = el.clientWidth, H = el.clientHeight; if (W && H) { renderer.setSize(W, H, false); frame(cam, W, H, ang); } });
+    const ro = new ResizeObserver(() => { const W = el.clientWidth, H = el.clientHeight; if (W && H) { renderer.setSize(W, H, false); frame(cam, W, H, ang, x.zoom); } });
     ro.observe(el);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // рухи по колу; поза екраном сцена не малюється; fps обмежує навантаження на слабких ПК
+    let vis = true, lastN = 0, mv = null, mi = 0, next = performance.now() + (x.delay == null ? 1 : x.delay) * 1000;
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { vis = es[es.length - 1].isIntersecting; }) : null; if (io) io.observe(el);
     const loop = n => {
       if (!alive) return;
       requestAnimationFrame(loop);
+      if (!vis || (x.fps && n - lastN < 1000 / x.fps - 2)) return;
+      lastN = n;
       const t = n / 1000;
       ang += (target - ang) * .12;
       if (!reduce) {
         bot.pose(t, wave > n);
+        if (x.show && !mv && n > next) mv = { a: x.show[mi++ % x.show.length], t: n };
+        if (mv) { const p = (n - mv.t) / 1000 / ACT_S[mv.a]; if (p >= 1) { mv = null; next = n + 900 + Math.random() * 900; } else bot.act(mv.a, Math.max(0, p)); }
         if (n > nextBlink && !COSTUMES[bot.cos]?.face && ['normal', 'happy', 'wow'].includes(bot.o.emotion)) { blinkUntil = n + 130; nextBlink = n + 2600 + Math.random() * 2400; bot.face(true); }
         if (blinkUntil && n > blinkUntil) { blinkUntil = 0; bot.face(false); }
       }
-      frame(cam, cv.width, cv.height, ang);
+      frame(cam, cv.width, cv.height, ang, x.zoom);
       renderer.render(sc, cam);
     };
     requestAnimationFrame(loop);
@@ -495,7 +516,8 @@
       get() { return Object.assign({}, bot.o); },
       wave() { wave = performance.now() + 1200; },
       spin() { target += Math.PI * 2; },
-      destroy() { alive = false; ro.disconnect(); renderer.dispose(); cv.remove(); }
+      act(a) { if (ACT_S[a] && !reduce) mv = { a, t: performance.now() }; },
+      destroy() { alive = false; ro.disconnect(); io && io.disconnect(); renderer.dispose(); renderer.forceContextLoss && renderer.forceContextLoss(); cv.remove(); }
     };
   }
 

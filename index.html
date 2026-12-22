@@ -31,8 +31,6 @@
 <link rel="stylesheet" href="assets/in4.css">
 <style>
 body{min-height:100vh}
-.top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px clamp(14px,4vw,32px)}
-.top .r{display:flex;align-items:center;gap:8px}
 .wrap{max-width:1080px;margin:0 auto;padding:0 clamp(14px,4vw,32px) 60px}
 
 /* вхід */
@@ -81,18 +79,6 @@ body{min-height:100vh}
 .hist small{display:block;font-size:12px;opacity:.55;font-weight:700}
 .empty{opacity:.6;font-weight:700;font-size:14px}
 
-/* рейтинг */
-.lb{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.lb li{display:grid;grid-template-columns:44px 56px minmax(0,1fr) auto;gap:12px;align-items:center;background:#fff;border-radius:20px;padding:10px 16px 10px 10px}
-.lb li.me{outline:4px solid var(--lime)}
-.lb .pl{font:900 20px var(--disp);text-align:center}
-.lb li:nth-child(1) .pl{color:#d99a12}.lb li:nth-child(2) .pl{color:#8b93a7}.lb li:nth-child(3) .pl{color:#c0763a}
-.lb .mini{background:var(--soft);border-radius:14px;height:56px;display:grid;place-items:center}
-.lb .nm{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb .bd{font-size:16px;letter-spacing:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lb .lv{text-align:right;font-weight:800;white-space:nowrap}
-.lb .lv b{font:900 20px var(--disp);color:var(--blue)}
-.lb .lv small{display:block;font-size:12px;opacity:.6}
 .foot{margin-top:30px;color:#fff}
 #loading{display:grid;place-items:center;min-height:60vh}
 .ava3d{background:radial-gradient(circle at 50% 35%,#fff,#dfe5ff 70%);border-radius:26px;position:relative;min-height:300px;overflow:hidden}
@@ -176,18 +162,6 @@ body{min-height:100vh}
 @keyframes drop{to{transform:translateY(60px);opacity:0}}
 @keyframes rev{to{opacity:1;transform:none}}
 @keyframes conf{0%{opacity:1;transform:translate(0,0)}100%{opacity:0;transform:translate(var(--x),var(--y)) rotate(200deg)}}
-/* рейтинг: топ-10 */
-.lb li{grid-template-columns:44px 64px minmax(0,1fr) auto}
-.lb .mini{height:64px;overflow:hidden}
-.lb .mini img{width:64px;height:64px}
-.lb li.t1{background:linear-gradient(120deg,#fff3b8,#ffd54a 60%,#ffe680);box-shadow:0 0 0 3px #f2b51c,0 8px 26px rgba(242,181,28,.55);animation:gold 2.6s ease-in-out infinite}
-.lb li.t2{background:linear-gradient(120deg,#f4f6fa,#d5dae3)}
-.lb li.t3{background:linear-gradient(120deg,#ffe9d6,#f0b98a)}
-.lb li.tc{background:var(--tc)}
-@keyframes gold{50%{box-shadow:0 0 0 3px #f2b51c,0 8px 36px rgba(242,181,28,.85)}}
-.topn{display:inline-block;font:900 11px var(--disp);border-radius:999px;padding:3px 8px;background:var(--ink);color:#fff;margin-left:6px;vertical-align:2px}
-.lb li.t1 .topn{background:#16161b;color:#ffd54a}
-
 /* вхід */
 .codein::placeholder{letter-spacing:.02em;font-size:16px;text-transform:none}
 .gate .pw{margin-top:10px}
@@ -215,19 +189,6 @@ body{min-height:100vh}
 .qrt{font:900 20px var(--disp);color:var(--blue);margin:10px 0 4px}
 .ph{display:grid;place-items:center;min-height:300px;background:var(--soft);border-radius:18px;overflow:hidden}
 .ph img{width:100%;display:block}
-/* рейтинг: великі аватари з наліпками */
-.lb li{grid-template-columns:40px 124px minmax(0,1fr) auto;padding:10px 18px 10px 10px}
-.lb .mini{height:124px;width:124px;overflow:visible;position:relative;border-radius:22px;background:radial-gradient(circle at 50% 35%,#fff,#dfe5ff 75%)}
-.lb .mini img{width:124px;height:124px}
-.lb .stk{position:absolute;width:40px;height:40px;filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
-.lb .stk svg{width:100%;height:100%;display:block}
-.lb .stk.tp{width:58px;height:58px;top:-16px;left:-16px;transform:rotate(-8deg)}
-.lb .stk.s0{right:-10px;bottom:-6px;transform:rotate(8deg)}
-.lb .stk.s1{right:24px;bottom:-12px;transform:rotate(-6deg)}
-.lb .stk.s2{right:-12px;bottom:30px;transform:rotate(12deg)}
-.lb .bd{font-size:13px;font-weight:700;opacity:.6;letter-spacing:0}
-.lb .nm{font-size:18px}
-@media(max-width:520px){.lb li{grid-template-columns:28px 96px minmax(0,1fr);padding:8px 10px 8px 6px;gap:10px}.lb .mini,.lb .mini img{width:96px;height:96px}.lb .lv{grid-column:3;text-align:left}.lb .lv small{display:inline;margin-left:6px}.lb .stk{width:32px;height:32px}.lb .stk.tp{width:40px;height:40px}.lb .nm{font-size:16px}}
 /* магазин: яскравіші картки рідкісних речей */
 .item .kd{position:absolute;top:20px;right:20px;font-size:11px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--ink);color:#fff}
 .item .pic.bp img{width:70%}
@@ -251,11 +212,6 @@ body{min-height:100vh}
 .bgs .std{background:radial-gradient(circle at 50% 35%,#fff,#dfe5ff 70%);border-radius:12px}
 .item .pic.bgp{position:relative}
 .item .pic .lay{position:absolute;inset:0;width:100%;height:100%}
-.lb .mini{overflow:visible}
-.lb .mini>img:first-child{border-radius:22px}
-.lb .mini .fgl{position:absolute;inset:0;width:100%;height:100%;border-radius:22px;pointer-events:none}
-.lb .mini[style]{background-clip:padding-box}
-.lb .mini[style]>img:first-child{position:relative}
 .unbox .reveal.rb{border-radius:22px;inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);object-fit:cover}
 /* фільтр магазину */
 .shopr{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:flex-end}
@@ -264,13 +220,82 @@ body{min-height:100vh}
 .cats button small{font-size:11px;opacity:.6;font-weight:800}
 .cats button[aria-selected=true]{background:#fff;color:var(--ink)}
 @media(max-width:600px){.shophead{flex-direction:column;align-items:stretch}.shopr{justify-content:space-between}.cats{display:flex;width:100%}.cats button{flex:1;justify-content:center;padding:7px 6px;font-size:12.5px}.cats button small{display:none}}
+/* ---------- дошка пошани ---------- */
+.wrap{padding-top:20px}
+.hof h2{font:900 clamp(26px,5.4vw,56px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.03em;color:#fff;text-align:center;margin:6px 0 10px}
+.hof .find{display:flex;justify-content:center;margin-bottom:26px}
+.hrow{display:flex;justify-content:center;gap:18px;margin-bottom:18px}
+.hrow.rest{flex-wrap:wrap;margin-top:34px}
+/* ширини: 1 місце — 100 %, 2–3 — 80 %, решта — 64 % (по три в ряд) */
+.hc{--w:calc((100% - 36px) / 3);container-type:inline-size;position:relative;flex:none;border-radius:26px;background:#16161b;color:#fff;overflow:hidden;scroll-margin-top:calc(var(--shh) + 20px)}
+.hrow.rest .hc{width:var(--w)}
+.hrow.r2 .hc{width:calc(var(--w) * 1.25)}
+.hrow.r1 .hc{width:calc(var(--w) * 1.5625)}.hrow.r1{margin-bottom:28px}
+.hc.p1{box-shadow:0 0 0 5px #ffc928,0 22px 60px rgba(0,0,0,.35)}
+
+.hc.p2{box-shadow:0 0 0 4px #d5dae3}.hc.p3{box-shadow:0 0 0 4px #f0a86a}
+.hc.me{outline:5px solid var(--lime);outline-offset:4px}
+.hc .sc{position:relative;aspect-ratio:1/.94;overflow:hidden;background:radial-gradient(circle at 56% 46%,#4a4a58,#1d1d24 62%)}
+.hc .str{position:absolute;left:43%;width:25%;top:0;bottom:0;background:var(--c1)}
+.hc .str::before{content:"";position:absolute;left:58%;width:14%;top:0;bottom:0;background:var(--c2)}
+.hc .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hc .sc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,16,22,.82),rgba(16,16,22,0) 40%),linear-gradient(0deg,#16161b,rgba(22,22,27,0) 20%);z-index:2;pointer-events:none}
+.hc .bot{position:absolute;inset:10% -4% 0 6%;z-index:1}
+.hc .bot img{width:100%;height:100%;object-fit:contain;display:block}
+.hc .tp{position:absolute;z-index:3;left:5cqw;right:5cqw;top:4.4cqw;display:flex;justify-content:space-between;gap:3cqw;align-items:flex-start}
+.hc .who{flex:1}
+.hc .pl{display:inline-block;font:900 5cqw/1 var(--disp);background:#fff;color:#16161b;border-radius:99px;padding:1.5cqw 3cqw;margin-bottom:2.4cqw}
+.p1 .pl{background:#ffc928}.p2 .pl{background:#d5dae3}.p3 .pl{background:#f0a86a}
+.hc h3{font:900 7.4cqw/1.02 var(--disp);letter-spacing:-.03em;margin:0;overflow-wrap:anywhere;text-transform:none}
+.hc h3.lg{font-size:6cqw}.hc h3.xl{font-size:4.7cqw}
+.hc .xpn{text-align:right;flex:none}
+.hc .xpn b{display:block;font:900 10.5cqw/.95 var(--disp);letter-spacing:-.04em}
+.hc .xpn span{font:900 4cqw/1.2 var(--disp)}
+.hc .bdg{position:absolute;z-index:3;left:4cqw;bottom:2cqw;display:grid;gap:1.6cqw}
+.hc .bdg span{width:18cqw;height:18cqw;filter:drop-shadow(0 3px 0 rgba(0,0,0,.35))}
+.hc .bdg svg{width:100%;height:100%;display:block}
+.hc dl{display:grid;grid-template-columns:repeat(3,1fr);margin:0;padding:1.6cqw 5cqw 5cqw;position:relative;z-index:3}
+.hc dt{font-weight:700;font-size:max(12px,3.9cqw);color:#c3c8da}
+.hc dd{margin:.6cqw 0 0;font:900 6cqw/1.1 var(--disp);display:flex;align-items:center;gap:1.4cqw}
+.hc dd .coin{width:6.4cqw;height:6.4cqw}
+@media(max-width:720px){
+ .hrow{gap:10px;margin-bottom:10px}.hrow.rest{margin-top:22px;justify-content:flex-start}
+ .hrow.r1 .hc{width:100%}.hrow.r2 .hc,.hrow.rest .hc{width:calc((100% - 10px) / 2);border-radius:20px}
+ .hrow.r2 .pl,.rest .pl{font-size:7cqw}.hrow.r2 h3,.rest h3{font-size:8.6cqw}.hrow.r2 h3.lg,.rest h3.lg{font-size:7cqw}.hrow.r2 h3.xl,.rest h3.xl{font-size:6.4cqw}
+ .hrow.r2 .xpn b,.rest .xpn b{font-size:11cqw}.hrow.r2 .xpn span,.rest .xpn span{font-size:6cqw}
+ .hrow.r2 dl,.rest dl{grid-template-columns:auto 1fr;gap:1cqw 5cqw;padding-bottom:6cqw}.hrow.r2 dl .bn,.rest dl .bn{display:none}
+ .hrow.r2 dd,.rest dd{font-size:9cqw}.hrow.r2 dd .coin,.rest dd .coin{width:10cqw;height:10cqw}
+ .hrow.r2 .bdg span,.rest .bdg span{width:22cqw;height:22cqw}
+ .hc .tp{flex-wrap:wrap}.rest .tp,.r2 .tp{display:block}.rest .xpn,.r2 .xpn{text-align:left;margin-top:1.5cqw;display:flex;align-items:baseline;gap:1.4cqw}
+ .rest .bot,.r2 .bot{inset:26% -10% -2% 14%}.rest .sc,.r2 .sc{aspect-ratio:1/1.22}
+}
+/* ---------- ідеї ---------- */
+.idg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:800px){.idg{grid-template-columns:minmax(0,1fr)}}
+.idg h2{font:900 clamp(22px,3.4vw,34px)/1.05 var(--disp);text-transform:uppercase;letter-spacing:-.02em;margin-bottom:8px}
+.idg .gift{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fdf0c9;border-radius:16px;padding:10px 14px;font-weight:800;margin:14px 0}
+.tps{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:16px 0}
+.tps label{cursor:pointer}.tps input{position:absolute;opacity:0;width:0;height:0}
+.tps span{display:inline-block;padding:9px 14px;border-radius:999px;background:var(--soft);font-weight:800;font-size:15px}
+.tps input:checked+span{background:var(--ink);color:#fff}.tps input:focus-visible+span{outline:3px solid var(--blue);outline-offset:2px}
+.idg textarea{width:100%;min-height:130px;resize:vertical;border:2px solid #d9def5;border-radius:18px;padding:14px 16px;font-weight:600;font-size:16px;line-height:1.5}
+.idg textarea:focus{border-color:var(--blue);outline:none}
+.phs{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.phs .ph1{position:relative;width:96px;height:96px;border-radius:16px;overflow:hidden;background:var(--soft)}
+.phs img{width:100%;height:100%;object-fit:cover;display:block}
+.phs .rmv{position:absolute;right:4px;top:4px;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900}
+.phs .add{width:96px;height:96px;border-radius:16px;border:2.5px dashed #9aa8ea;color:var(--blue);display:grid;place-items:center;text-align:center;font-weight:800;font-size:13px;line-height:1.25;cursor:pointer}
+.phs .add input{position:absolute;opacity:0;width:0;height:0}
+.idl{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.idl li{background:var(--soft);border-radius:16px;padding:12px 14px;font-weight:600;font-size:15px;overflow-wrap:anywhere}
+.idl .mt{display:flex;flex-wrap:wrap;gap:6px 10px;font-size:13px;font-weight:800;margin-top:6px;color:#4d557a}
+.idl .s-plan{color:#1c46d6}.idl .s-done{color:#18743a}
+@media(max-width:480px){.tabs button{padding:9px 3px!important;font-size:13px!important}}
 </style>
+<link rel="stylesheet" href="https://in4matika.org.ua/site/shell.css?v=18">
 </head>
 <body class="gridbg">
-<header class="top">
-  <a class="logo" href="./" aria-label="in4 — кабінет">in<b>4</b></a>
-  <div class="r" id="topR"></div>
-</header>
+<script src="https://in4matika.org.ua/site/shell.js?v=18" data-page="me"></script>
 <main id="app"><div id="loading"><span class="spin"></span></div></main>
 
 <div class="modal" id="nickModal" role="dialog" aria-modal="true" aria-labelledby="nickT">
@@ -288,20 +313,30 @@ body{min-height:100vh}
 <div class="modal" id="buyModal" role="dialog" aria-modal="true"><div class="box" id="buyBox"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="assets/robot.js"></script>
-<script src="assets/badges.js"></script>
-<script src="assets/bg.js"></script>
-<script src="assets/in4.js"></script>
-<script src="assets/news.js"></script>
+<script src="assets/robot.js?v=18"></script>
+<script src="assets/badges.js?v=18"></script>
+<script src="assets/bg.js?v=18"></script>
+<script src="assets/in4.js?v=18"></script>
+<script src="assets/news.js?v=18"></script>
 <script>
 const TK = 'in4.student';
 let token = store.get(TK), me = null, tab = 'me';
 
-function topBar() {
-  $('#topR').innerHTML = me
-    ? `<span class="bal" title="Байтси"><span class="coin"></span>${fmt(me.coins)}</span><button class="pill" id="out" title="Вийти">Вийти</button>`
-    : `<a class="pill" href="${IN4.lessons}#uroky">Уроки</a>`;
-  const o = $('#out'); if (o) o.onclick = logout;
+const TABS = ['me', 'bot', 'shop', 'lb', 'ideas'];
+if (TABS.includes(location.hash.slice(1))) tab = location.hash.slice(1);
+function topBar() { In4Shell.set(me); In4Shell.page(me && ['shop', 'lb'].includes(tab) ? tab : 'me'); saveFace(); }
+/* маленьке обличчя робота для шапки всього сайту */
+function saveFace() {
+  if (!me || !window.THREE || !In4Shell.needFace()) return;
+  const im = new Image(); im.onload = () => { const c = document.createElement('canvas'); c.width = c.height = 96; const g = c.getContext('2d'); g.fillStyle = '#dfe5ff'; g.fillRect(0, 0, 96, 96); g.drawImage(im, 58, 52, 140, 140, 0, 0, 96, 96); try { In4Shell.face(c.toDataURL('image/png')); } catch {} };
+  im.src = In4Robot.snapshot(Object.assign({}, DEF, me.avatar || {}), 256);
+}
+/* після входу повертаємо туди, звідки учень прийшов */
+function goNext() {
+  const nx = new URLSearchParams(location.search).get('next');
+  if (!nx || !me || !me.nickname || !/^\/(?!\/)[\w\-./#]*$/.test(nx)) return false;
+  if (/\/app\/(index\.html)?(#|$)/.test(nx)) { history.replaceState(null, '', nx); return false; }
+  location.replace(nx); return true;
 }
 
 function gate(msg) {
@@ -339,8 +374,9 @@ function gate(msg) {
         store.set('in4.admin', r.token); location.href = 'admin.html'; return;
       }
       const r = await rpc('student_login', { p_code: inp.value });
-      token = r.token; store.set(TK, token);
+      token = r.token; store.set(TK, token); store.set('in4.act', Date.now());
       await load();
+      if (!r.first && goNext()) return;
       if (r.first) toast('Вітаємо в in4! +10 XP і 5 Байтсів за перший вхід 🚀');
     } catch (err) {
       $('#le').textContent = err.message; b.disabled = false; b.textContent = 'Увійти';
@@ -417,14 +453,14 @@ function render() {
       <button role="tab" data-t="bot" aria-selected="${tab === 'bot'}">Робот</button>
       <button role="tab" data-t="shop" aria-selected="${tab === 'shop'}">Магазин</button>
       <button role="tab" data-t="lb" aria-selected="${tab === 'lb'}">Рейтинг</button>
+      <button role="tab" data-t="ideas" aria-selected="${tab === 'ideas'}">Ідеї</button>
     </div>
     <div id="view"></div>
-    <div class="foot credit">in4матика · Розробив Смотріч Олександр, вчитель інформатики Чорноморського Ліцею №2</div>
   </div>`;
   $$('.tabs button').forEach(b => b.onclick = () => go(b.dataset.t));
   killStage();
   ev('tab', tab); if (tab === 'shop') ev('shop_open');
-  ({ me: profile, bot: robotTab, shop, lb: board })[tab]();
+  ({ me: profile, bot: robotTab, shop, lb: board, ideas })[tab]();
 }
 
 function profile() {
@@ -472,29 +508,125 @@ function profile() {
   });
 }
 
+/* ---------- дошка пошани: 1 місце, 2–3 місця, далі по три в ряд ---------- */
+const MOVES = [['combo', 'wave', 'upper', 'flex', 'spin'], ['wave', 'combo', 'jump'], ['flex', 'wave', 'upper']];
+const LBZ = 1.22, LBF = .5 + 10 * Math.cos(.42) / (32 / LBZ);  // масштаб робота і де його ноги (частка висоти)
+function hcColors(av) {
+  const c = av && In4Robot.COSTUMES[av.costume], C = In4Robot.COLORS;
+  return c ? [c.c[0], c.c[1]] : [(C[(av || {}).hoodie] || C.blue)[1], (C[(av || {}).accent] || C.lime)[1]];
+}
+function hcard(s, i) {
+  const [c1, c2] = hcColors(s.avatar), n = i + 1, st = stickers(s), nb = (s.badges || []).length, bg = s.avatar && In4Bg.has(s.avatar.bg) ? s.avatar.bg : null;
+  const nick = s.nickname || '', dt = s.level;
+  const longest = Math.max(...nick.split(/\s+/).map(w => w.length));
+  return `<article class="hc ${n <= 3 ? 'p' + n : ''} ${s.me ? 'me' : ''}" data-i="${i}" style="--c1:${c1};--c2:${c2}">
+    <div class="sc">${bg ? `<img class="bgi" alt="" src="${In4Bg.url(bg, 480, 451, 'bg', 451 * (.1 + .9 * LBF))}">` : '<i class="str"></i>'}
+      <div class="bot"></div>
+      <div class="tp"><div class="who"><span class="pl">${n} місце${s.me ? ' · ти' : ''}</span><h3 class="${longest > 12 ? 'xl' : longest > 9 ? 'lg' : ''}">${esc(nick)}</h3></div>
+        <div class="xpn"><b>${fmt(s.xp)}</b><span>XP</span></div></div>
+      ${st.length ? `<div class="bdg">${st.map(b => `<span title="${esc(b.name)}">${In4Badges.svg(b, 90)}</span>`).join('')}</div>` : ''}
+    </div>
+    <dl><div><dt>Рівень</dt><dd>${dt}</dd></div><div><dt>Байтси</dt><dd><span class="coin"></span>${fmt(s.coins)}</dd></div><div class="bn"><dt>Бейджі</dt><dd>${nb}</dd></div></dl>
+  </article>`;
+}
 async function board() {
   $('#view').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  let list;
+  try { list = await rpc('leaderboard', { p_token: token }); } catch (e) { return $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  if (tab !== 'lb') return;
+  if (!list.length) return $('#view').innerHTML = '<div class="card"><p class="empty">Рейтинг поки порожній.</p></div>';
+  const row = (cls, a, b) => list.length > a ? `<div class="hrow ${cls}">${list.slice(a, b).map((s, i) => hcard(s, a + i)).join('')}</div>` : '';
+  const mine = list.findIndex(s => s.me);
+  $('#view').innerHTML = `<section class="hof"><h2>Дошка пошани</h2>
+    ${mine > 2 ? `<div class="find"><button class="pill p-lime" id="fme">Моя картка: ${mine + 1} місце ↓</button></div>` : '<div class="find"></div>'}
+    ${row('r1', 0, 1)}${row('r2', 1, 3)}${row('rest', 3)}</section>`;
+  const f = $('#fme'); if (f) f.onclick = () => $('.hc.me').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  const still = el => { const s = list[+el.dataset.i]; $('.bot', el).innerHTML = `<img alt="" src="${In4Robot.snapshot(s.avatar, 420)}">`; };
+  $$('.hc').slice(0, 3).forEach((el, i) => {
+    try {
+      const c = In4Robot.mount($('.bot', el), list[i].avatar || {}, { show: MOVES[i], delay: .6 + i * 1.1, zoom: LBZ, fps: 40 });
+      champs.push(c); el.addEventListener('click', () => c.act(MOVES[i][Math.floor(Math.random() * MOVES[i].length)]));
+    } catch (e) { still(el); }
+  });
+  // решту роботів малюємо, коли картка наближається до екрана
+  const rest = $$('.hc').slice(3);
+  if (!('IntersectionObserver' in window)) return rest.forEach(still);
+  lbObs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { lbObs.unobserve(e.target); still(e.target); } }), { rootMargin: '500px' });
+  rest.forEach(el => lbObs.observe(el));
+}
+
+/* ---------- ідеї учнів ---------- */
+const TOPICS = [['costume', '🥷 Костюм'], ['badge', '🏅 Бейдж'], ['bg', '🌌 Фон'], ['lesson', '📚 Урок або гра'], ['bug', '🐞 Щось не працює'], ['other', '💬 Інше']];
+const IST = { new: 'Надіслано', read: '👀 Вчитель прочитав', plan: '🛠 Беремо в роботу', done: '✅ Зроблено' };
+let draftIdea = { topic: 'costume', body: '', imgs: [] };
+/* фото стискаємо на пристрої: до 1280 px і ~350 КБ */
+async function shrink(file) {
+  if (!/^image\//.test(file.type) && file.type) throw new Error('Це не зображення.');
+  const u = URL.createObjectURL(file);
   try {
-    const list = await rpc('leaderboard', { p_token: token });
-    const TC = ['#eefbc7', '#fde1ee', '#ece4fd', '#dff4ff', '#ffe2dc', '#e0f7ef', '#fff1c7'];
-    $('#view').innerHTML = list.length ? `<ul class="lb">${list.map((s, i) => {
-      const cls = i === 0 ? 't1' : i === 1 ? 't2' : i === 2 ? 't3' : i < 10 ? 'tc' : '';
-      const st = stickers(s), mb = miniBg(s.avatar);
-      return `<li class="${cls} ${s.me ? 'me' : ''}" ${cls === 'tc' ? `style="--tc:${TC[(i - 3) % TC.length]}"` : ''}>
-      <span class="pl">${i + 1}</span>
-      <span class="mini" ${mb.st}><img alt="" loading="lazy" src="${In4Robot.snapshot(s.avatar, 240)}">${mb.fg}
-        ${i < 10 ? `<span class="stk tp" title="ТОП-${i + 1}">${In4Badges.top(i + 1, 58)}</span>` : ''}
-        ${st.map((b, j) => `<span class="stk s${j}" title="${esc(b.name)}">${In4Badges.svg(b, 40)}</span>`).join('')}</span>
-      <span><div class="nm">${esc(s.nickname)}${s.me ? ' <span class="topn">це ти</span>' : ''}</div>
-        <div class="bd">${(s.badges || []).length ? `${s.badges.length} ${s.badges.length === 1 ? 'бейдж' : s.badges.length < 5 ? 'бейджі' : 'бейджів'}` : 'без бейджів'}</div></span>
-      <span class="lv"><b>${s.level}</b> рів.<small>${fmt(s.xp)} XP</small></span>
-    </li>`; }).join('')}</ul>` : '<div class="card"><p class="empty">Рейтинг поки порожній.</p></div>';
-  } catch (e) { $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+    const im = await loadImg(u).catch(() => { throw new Error('Не вдалося відкрити це фото. Спробуй JPG або PNG.'); });
+    let side = 1280, q = .84, out = '';
+    for (let n = 0; n < 7; n++) {
+      const k = Math.min(1, side / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+      out = c.toDataURL('image/jpeg', q); if (out.length < 480000) return out;
+      side *= .8; q = Math.max(.6, q - .06);
+    }
+    throw new Error('Фото завелике. Спробуй інше.');
+  } finally { URL.revokeObjectURL(u); }
+}
+async function ideas() {
+  $('#view').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  let I; try { I = await rpc('student_ideas', { p_token: token }); } catch (e) { return $('#view').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  if (tab !== 'ideas') return;
+  const d = draftIdea, off = I.left < 1;
+  $('#view').innerHTML = `<div class="idg"><form class="card" id="idF"><h2>Що додати в in4?</h2>
+      <p style="font-weight:600">Придумай костюм, бейдж, фон або гру. Повідомлення прочитає вчитель.</p>
+      ${I.reward ? '<p class="gift">За першу пропозицію: +10 XP і +5 <span class="coin"></span></p>' : ''}
+      ${off ? '<p class="gift">Сьогодні ти вже надіслав 3 пропозиції. Повертайся завтра!</p>' : `
+      <fieldset class="tps" aria-label="Про що ідея">${TOPICS.map(([k, t]) => `<label><input type="radio" name="tp" value="${k}" ${d.topic === k ? 'checked' : ''}><span>${t}</span></label>`).join('')}</fieldset>
+      <textarea id="idB" maxlength="1000" aria-label="Опиши свою ідею" placeholder="Опиши свою ідею…">${esc(d.body)}</textarea>
+      <div class="phs" id="phs"></div><div class="err" id="idE" role="alert"></div>
+      <div class="row"><button class="pill p-lime" id="idS" style="font-size:17px">Надіслати</button><span style="font-weight:700;font-size:14px">Сьогодні можна ще ${I.left}</span></div>`}</form>
+    <div class="card"><h3>Мої пропозиції</h3>${I.list.length ? `<ul class="idl">${I.list.map(x => `<li>${esc(x.body)}<div class="mt"><span>${(TOPICS.find(t => t[0] === x.topic) || TOPICS[5])[1]}</span>${x.images ? `<span>📎 ${x.images}</span>` : ''}<span>${when(x.created_at)}</span><span class="s-${esc(x.status)}">${IST[x.status] || ''}</span></div></li>`).join('')}</ul>` : '<p class="empty">Тут з’являться твої ідеї та що з ними далі.</p>'}</div></div>`;
+  if (off) return;
+  $$('[name=tp]').forEach(r => r.onchange = () => { d.topic = r.value; });
+  $('#idB').oninput = e => { d.body = e.target.value; };
+  const drawP = () => {
+    $('#phs').innerHTML = d.imgs.map((s, i) => `<div class="ph1"><img alt="Фото ${i + 1}" src="${s}"><button type="button" class="rmv" data-i="${i}" aria-label="Прибрати фото ${i + 1}">×</button></div>`).join('') + (d.imgs.length < 3 ? '<label class="add"><input type="file" accept="image/*" multiple><span>+ Фото<br>до 3 шт.</span></label>' : '');
+    $$('#phs .rmv').forEach(b => b.onclick = () => { d.imgs.splice(+b.dataset.i, 1); drawP(); });
+    const f = $('#phs input'); if (f) f.onchange = async () => {
+      $('#idE').textContent = ''; const fs = [...f.files], room = 3 - d.imgs.length;
+      for (const x of fs.slice(0, room)) { try { d.imgs.push(await shrink(x)); } catch (e) { $('#idE').textContent = e.message; } }
+      if (fs.length > room) $('#idE').textContent = 'Можна прикріпити до 3 фото.';
+      if ($('#phs')) drawP();
+    };
+  };
+  drawP();
+  $('#idF').onsubmit = async e => {
+    e.preventDefault(); $('#idE').textContent = '';
+    if (d.body.trim().length < 5) { $('#idE').textContent = 'Напиши хоча б кілька слів про ідею.'; return $('#idB').focus(); }
+    const b = $('#idS'); b.disabled = true; b.innerHTML = '<span class="spin"></span>';
+    try {
+      const r = await rpc('student_idea_send', { p_token: token, p_topic: d.topic, p_body: d.body, p_images: d.imgs });
+      draftIdea = { topic: 'costume', body: '', imgs: [] };
+      if (r.rewarded) { me = await rpc('student_me', { p_token: token }); topBar(); }
+      const m = $('#buyModal'); m.classList.add('on');
+      $('#buyBox').innerHTML = `<div style="text-align:center"><div style="font-size:64px;line-height:1">💡</div><h3 style="margin:12px 0 8px">Дякуємо за пропозицію!</h3>
+        <p style="font-weight:600;margin-bottom:16px">Вчитель її прочитає. Що з нею далі, побачиш у списку «Мої пропозиції».</p>
+        ${r.rewarded ? `<p class="gift" style="display:inline-flex;gap:8px;align-items:center;background:#fdf0c9;border-radius:16px;padding:12px 18px;font-weight:800;font-size:18px;margin-bottom:16px">+${r.xp} XP і +${r.coins} <span class="coin"></span></p>` : ''}
+        <div><button class="pill p-lime" id="idO" style="font-size:17px">Готово</button></div></div>`;
+      $('#idO').onclick = () => { m.classList.remove('on'); if (tab === 'ideas') ideas(); }; $('#idO').focus();
+      if (r.level_after > r.level_before) toast(`🎉 Новий рівень ${r.level_after}!`);
+    } catch (err) { $('#idE').textContent = err.message; b.disabled = false; b.textContent = 'Надіслати'; }
+  };
 }
 
 let stage = null, bgL = null;
 const GY = .8; // де стоїть робот (частка висоти сцени)
-function killStage() { if (stage) { stage.destroy(); stage = null; } if (bgL) { bgL.destroy(); bgL = null; } }
+let champs = [], lbObs = null;
+function killStage() { champs.forEach(c => c.destroy()); champs = []; if (lbObs) { lbObs.disconnect(); lbObs = null; } if (stage) { stage.destroy(); stage = null; } if (bgL) { bgL.destroy(); bgL = null; } }
 function mountStage(el, av) {
   killStage();
   if (window.In4Bg) bgL = In4Bg.attach(el, (av || {}).bg, GY);
@@ -502,7 +634,8 @@ function mountStage(el, av) {
   try { stage = In4Robot.mount(el, av || {}); } catch (e) { el.insertAdjacentHTML('beforeend', `<p class="empty" style="padding:40px;text-align:center">Цей браузер не показує 3D</p>`); }
   const fr = el.querySelector('.bgl.front'); if (fr) el.append(fr);
 }
-function go(t) { tab = t; render(); scrollTo({ top: 0, behavior: 'smooth' }); }
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (me && TABS.includes(h) && h !== tab) go(h); else if (TABS.includes(h)) tab = h; });
+function go(t) { tab = t; history.replaceState(null, '', '#' + t); topBar(); render(); scrollTo({ top: 0, behavior: 'smooth' }); }
 const DEF = { hoodie: 'blue', accent: 'lime', shoes: 'white', emotion: 'normal', costume: null, bg: null };
 const curAv = () => Object.assign({}, DEF, me.avatar || {});
 const RAR = { common: 'Звичайне', rare: 'Рідкісне', epic: 'Епічне', legend: 'Легендарне' };
@@ -523,11 +656,6 @@ function picHTML(it, av, size, extra) {
   if (it.kind !== 'bg') return `<img alt="" ${extra || ''} src="${itemPic(it, av, size)}">`;
   const f = In4Bg.url(it.id, size, size, 'fg', size * GY);
   return `<img alt="" class="lay" src="${itemPic(it, av, size)}"><img alt="" class="lay" src="${In4Robot.snapshot(av, size)}">${f ? `<img alt="" class="lay" src="${f}">` : ''}`;
-}
-function miniBg(av) {
-  if (!av || !In4Bg.has(av.bg)) return { st: '', fg: '' };
-  const f = In4Bg.url(av.bg, 248, 248, 'fg', 248 * GY);
-  return { st: `style="background:url(${In4Bg.url(av.bg, 248, 248, 'bg', 248 * GY)}) center/cover"`, fg: f ? `<img alt="" class="fgl" src="${f}">` : '' };
 }
 let shopCat = 'all';
 
@@ -783,11 +911,6 @@ function openNick() {
       $('#nickModal').classList.remove('on'); render(); toast('Чудовий нікнейм!'); news();
     } catch (err) { $('#nickE').textContent = err.message; }
   };
-}
-
-async function logout() {
-  try { await rpc('student_logout', { p_token: token }); } catch {}
-  killStage(); token = null; store.set(TK, null); gate();
 }
 
 (async () => {

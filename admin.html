@@ -57,7 +57,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 .lcard b{font:900 16px/1.15 var(--disp);text-transform:uppercase}
 .lcard .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .kd{align-self:flex-start;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;background:var(--lime)}
-.kd.practice{background:var(--pink);color:#fff}
+.kd.practice{background:var(--pink);color:#fff}.kd.lab{background:var(--vio);color:var(--ink)}
 .tgl{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:14px;cursor:pointer;margin-right:auto}
 .tgl input{position:absolute;opacity:0;width:0;height:0}
 .tgl i{width:46px;height:26px;border-radius:99px;background:#cfd5ea;position:relative;transition:.2s;flex:none}
@@ -303,6 +303,30 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 .dlist{display:grid;gap:4px;max-height:220px;overflow:auto;background:var(--bg);border-radius:10px;padding:8px 10px}
 .drow{display:flex;justify-content:space-between;gap:10px;font-size:13px;font-weight:700}
 .drow s{opacity:.5}
+/* аналітика: вкладки, динаміка */
+.atabs{display:flex;gap:4px;flex-wrap:wrap;background:#eceef5;border-radius:12px;padding:4px;margin-bottom:14px}
+.atabs button{padding:9px 14px;border-radius:9px;font-weight:800;font-size:14px;min-height:40px}
+.atabs button[aria-selected=true]{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.16)}
+.dl2{display:inline-flex;align-items:center;gap:3px;font-weight:800;font-size:12px;border-radius:7px;padding:2px 7px;white-space:nowrap;background:#eceef5;color:#4b5268}
+.dl2.up{background:#d9f3e1;color:#12632f}.dl2.dn{background:#ffdfda;color:#a31f14}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:12px 14px;display:grid;gap:4px}
+.kpi .k{font-size:13px;font-weight:700;color:#4b5268}.kpi .v{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:22px}
+.kpi small{font-size:12px;font-weight:600;color:#4b5268}
+.kpi svg{width:100%;height:38px;display:block}
+.pn{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px;font-weight:700;font-size:14px}
+.dy td{white-space:nowrap}.dy td .v2{display:block;font-weight:800}.dy td .dl2{font-size:11px;padding:1px 6px}
+.dy th:first-child,.dy td:first-child{position:sticky;left:0;background:#fff;z-index:1}.dy th:first-child{background:var(--soft)}
+.fun{display:grid;gap:8px}.fun div{display:grid;grid-template-columns:170px 1fr 44px;gap:10px;align-items:center;font-weight:700;font-size:14px}
+.fun i{display:block;height:22px;border-radius:6px;background:var(--blue)}.fun b{text-align:right}
+.lk{padding:0;color:#1c46d6;font-weight:800;text-align:left}.lk:hover{text-decoration:underline}
+@media(max-width:760px){.fun div{grid-template-columns:120px 1fr 34px}.atabs button{flex:1 1 30%;padding:8px 6px;font-size:13px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi{padding:10px}.kpi .v{font-size:18px;flex-wrap:wrap}}
+/* скринька ідей */
+.idea{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;display:grid;gap:10px;margin-bottom:10px}
+.idea.new{border:2px solid var(--blue)}
+.idea .h1{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;font-weight:800}.idea .h1 span{font-weight:600;font-size:13px;color:#4b5268}
+.idea p{font-size:15px;font-weight:500;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.idea .pics{display:flex;gap:8px;flex-wrap:wrap}.idea .pics button{width:110px;height:110px;border-radius:10px;overflow:hidden;background:var(--soft)}.idea .pics img{width:100%;height:100%;object-fit:cover;display:block}
 </style>
 </head>
 <body>
@@ -317,10 +341,10 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="assets/robot.js"></script>
-<script src="assets/badges.js"></script>
-<script src="assets/in4.js"></script>
-<script src="assets/news.js"></script>
+<script src="assets/robot.js?v=18"></script>
+<script src="assets/badges.js?v=18"></script>
+<script src="assets/in4.js?v=18"></script>
+<script src="assets/news.js?v=18"></script>
 <script>
 const TK = 'in4.admin';
 let token = store.get(TK), data = { students: [], badges: [] }, tab = (location.hash.slice(1) || store.get('in4.admin.tab') || 'st'), sel = new Set(), q = '', cls = '';
@@ -411,7 +435,7 @@ function shell() {
   $('#scrim').onclick = () => nav(false);
   $('#nav').onclick = e => { const a = e.target.closest('[data-t]'); if (!a) return; e.preventDefault(); nav(false); go(a.dataset.t); };
   $('#lo').onclick = async () => { try { await rpc('admin_logout', { p_token: token }); } catch {} token = null; store.set(TK, null); gate(false); };
-  view();
+  view(); ideasCount();
 }
 function go(t) { if (!MODULES.find(m => m.id === t)) return; tab = t; store.set('in4.admin.tab', t); history.replaceState(null, '', '#' + t); scrollTo(0, 0); view(); }
 function view() {
@@ -966,7 +990,7 @@ async function tasksTab() {
   const visLog = log.filter(x => x.lesson === tkLesson && (!tkCls || x.class === tkCls));
   $('#v').innerHTML = `
   <div class="lgrid">${Ls.map(l => `<div class="lcard ${l.open ? '' : 'off'} ${l.id === tkLesson ? 'cur' : ''}" data-l="${esc(l.id)}">
-      <span class="kd ${l.kind}">${l.kind === 'practice' ? 'Практична' : 'Урок'}</span>
+      <span class="kd ${l.kind}">${{ practice: 'Практична', lab: 'Лабораторія' }[l.kind] || 'Урок'}</span>
       <b>${esc(l.title)}</b>
       <span class="muted" style="font-size:13px;font-weight:800">${l.tasks.length ? `${l.tasks.length} завдань · виконань: ${l.tasks.reduce((s, t) => s + t.done, 0)}` : 'без завдань'}</span>
       <div class="row" style="margin-top:auto"><label class="tgl" title="Відкрити/закрити для учнів"><input type="checkbox" data-open="${esc(l.id)}" ${l.open ? 'checked' : ''}><i></i><span>${l.open ? 'Відкрито' : 'Закрито'}</span></label>
@@ -1116,37 +1140,34 @@ function researchHTML(D, S) {
   const devs = {}; D.devices.filter(d => !anCls || d.class === anCls).forEach(d => { const k = d.device || 'невідомо'; devs[k] = (devs[k] || 0) + d.sec; });
   const devT = Object.values(devs).reduce((a, b) => a + b, 0) || 1;
   const byMain = { phone: 0, tablet: 0, desktop: 0, '': 0 }; S.forEach(s => byMain[s.device_main]++);
-  // магазин
-  const shop = [...D.shop].sort((a, b) => (b.want_students + b.seen / 10) - (a.want_students + a.seen / 10));
   const noGender = S.filter(s => !s.gender).length;
-  return `
-  <p class="sect">Сегменти учнів</p>
+  return {
+    seg: `  <p class="sect">Сегменти учнів</p>
   <div class="segs">${segs.map(([k, G]) => `<div class="seg" style="--c:${SEG[k][2]}"><b>${SEG[k][0]}</b><span class="big">${G.length}</span><small>${SEG[k][1]}</small>
     <details><summary>Хто це</summary>${G.map(s => `<a href="#" data-stu="${esc(s.id)}">${esc(s.name)}</a>`).join(', ') || '—'}</details></div>`).join('')}</div>
   ${compareTable(segs, D, k => SEG[k][0])}
   <p class="muted" style="font-size:12px;font-weight:700;margin-top:6px">«Повернувся ≤ 48 год після нагороди» — частка нагород, бейджів і подарунків від вчителя, після яких учень зайшов на платформу протягом двох діб. Порівнюйте цей рядок між сегментами, щоб бачити, що діє на малоактивних.</p>
 
-  <p class="sect">Гендерний розріз</p>
+`,
+    gen: `  <p class="sect">Гендерний розріз</p>
   ${noGender ? `<div class="card" style="background:#fff6d6;margin-bottom:10px;font-weight:700">Стать не вказана для ${noGender} учн. <button class="pill p-blue" id="gFill" style="height:34px;margin-left:8px">Заповнити стать</button></div>` : '<div style="margin-bottom:8px"><button class="pill p-soft" id="gFill" style="height:34px">Змінити стать учнів</button></div>'}
   ${compareTable([['f', S.filter(s => s.gender === 'f')], ['m', S.filter(s => s.gender === 'm')]].concat(noGender ? [['', S.filter(s => !s.gender)]] : []), D, k => GEN[k])}
 
-  <p class="sect">Швидкість виконання завдань</p>
+`,
+    spd: `  <p class="sect">Швидкість виконання завдань</p>
   ${per.length ? `<div class="tbl mx"><table><thead><tr><th>Завдання</th><th class="num">Виконали</th><th class="num">Набір, хв (медіана)</th><th class="num">Від початку до здачі, хв</th><th class="num">Симв/хв</th><th class="num">Запусків</th><th class="num">Поза уроком</th></tr></thead><tbody>
     ${per.map(p => `<tr><td>${esc(p.t.title)}</td><td class="num">${p.n}</td><td class="num">${r1(p.typing)}</td><td class="num">${r1(p.solve)}</td><td class="num">${r1(p.cpm)}</td><td class="num">${r1(p.runs)}</td><td class="num">${p.outside}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="muted" style="font-size:12px;font-weight:700;margin-top:6px">«Набір» — чистий час набору коду; «від початку до здачі» — від першого символу до правильної відповіді (з обдумуванням і перервами). Динаміка кожного учня — натисніть на ім’я в таблиці «По учнях».</p>` : '<div class="card"><p class="muted" style="font-weight:700">Ще ніхто не виконав завдань.</p></div>'}
 
-  <p class="sect">Пристрої</p>
+`,
+    dev: `  <p class="sect">Пристрої</p>
   <div class="an2"><div class="card"><p class="muted" style="font-weight:800;font-size:13px;margin-bottom:6px">Частка активного часу</p>
     ${Object.entries(devs).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="hb"><span>${esc(devName(k))}</span><div><i style="width:${100 * v / devT}%;background:var(--blue)"></i></div><b>${Math.round(100 * v / devT)}%</b></div>`).join('') || '<p class="muted" style="font-weight:700">Ще немає даних.</p>'}</div>
     <div class="card"><p class="muted" style="font-weight:800;font-size:13px;margin-bottom:6px">Основний пристрій учня</p>
     ${[['phone', '📱 Телефон'], ['tablet', '📲 Планшет'], ['desktop', '💻 Комп’ютер'], ['', '— ще не заходив']].map(([k, t]) => `<div class="hb"><span>${t}</span><div><i style="width:${S.length ? 100 * byMain[k] / S.length : 0}%;background:var(--pink)"></i></div><b>${byMain[k]}</b></div>`).join('')}</div></div>
 
-  <p class="sect">Магазин: що цікавить</p>
-  <div class="tbl mx"><table><thead><tr><th>Товар</th><th class="num">Ціна</th><th class="num">Бачили</th><th class="num">Цікавились</th><th class="num">Хотіли, але не вистачило</th><th class="num">Відкривали «Купити»</th><th class="num">Купили</th><th class="num">Носять</th></tr></thead><tbody>
-  ${shop.map(i => `<tr><td>${esc(i.name)} <small class="muted">${i.kind === 'bg' ? 'фон' : i.kind === 'badge' ? 'бейдж' : 'костюм'}${i.min_level > 1 ? ' · з ' + i.min_level + ' рів.' : ''}</small></td><td class="num">${i.price}</td><td class="num">${i.seen}</td><td class="num"><b>${i.want_students}</b></td><td class="num">${i.wants}</td><td class="num">${i.buy_opens}</td><td class="num">${i.bought}</td><td class="num">${i.worn}</td></tr>`).join('')}
-  </tbody></table></div>
-  <p class="muted" style="font-size:12px;font-weight:700;margin-top:6px">«Бачили» — скільки учнів роздивлялися картку ≥1,5 с; «Цікавились» — скільки учнів натискали на товар; «Хотіли, але не вистачило» — натискання на товар, коли бракує Байтсів чи рівня. Магазин рахується за весь час, тестові акаунти не враховано.</p>`;
+` };
 }
 const devName = k => ({ 'phone:iOS': '📱 iPhone', 'phone:Android': '📱 Android-телефон', 'tablet:iPadOS': '📲 iPad', 'tablet:Android': '📲 Android-планшет', 'desktop:Windows': '💻 Windows', 'desktop:macOS': '💻 Mac', 'desktop:ChromeOS': '💻 Chromebook', 'desktop:Linux': '💻 Linux' }[k] || k || 'невідомо');
 function studentDyn(s, D) {
@@ -1192,12 +1213,17 @@ function genderEditor() {
   };
 }
 
+let anTab = 'sum', anIns = null, anN = 0;
 async function analytics(reload = true) {
   if (reload || !anData) {
     $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
-    try { anData = enrich(await rpc('admin_analytics', { p_token: token, p_from: anFrom || null, p_to: anTo || null })); }
-    catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+    try {
+      const [A, I] = await Promise.all([rpc('admin_analytics', { p_token: token, p_from: anFrom || null, p_to: anTo || null }), rpc('admin_insights', { p_token: token, p_from: anFrom || null, p_to: anTo || null })]);
+      anData = enrich(A); anIns = I;
+    } catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+    if (tab !== 'an') return;
   }
+  actions('<button class="pill p-blue" id="xAll" title="Файл з усіма даними для аналізу">⬇ Файл для аналізу</button>');
   const D = anData, classes = [...new Set(D.students.map(s => s.class))].sort();
   const S = D.students.filter(s => !anCls || s.class === anCls);
   const ids = new Set(S.map(s => s.id));
@@ -1217,16 +1243,9 @@ async function analytics(reload = true) {
   const list = [...S].sort((a, b) => (b[anSort] || 0) - (a[anSort] || 0) || a.name.localeCompare(b.name, 'uk'));
   const col = (k, t, cls = 'num') => `<th class="${cls} sh ${anSort === k ? 'on' : ''}" data-as="${k}">${t}</th>`;
 
-  $('#v').innerHTML = `
-  <div class="tool">
-    <span style="flex:1"></span>
-    <label class="muted" style="font-weight:800;font-size:13px">з <input type="date" id="aF" value="${esc(anFrom)}"></label>
-    <label class="muted" style="font-weight:800;font-size:13px">по <input type="date" id="aT" value="${esc(anTo || todayK())}"></label>
-    <select id="aC"><option value="">Усі класи</option>${classes.map(c => `<option ${c === anCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-  </div>
-  <div class="presets"><button data-p="7">Останні 7 днів</button><button data-p="30">30 днів</button><button data-p="all">Увесь експеримент</button>
-    <span style="flex:1"></span><button id="xS">⬇ CSV: учні</button><button id="xD">⬇ CSV: дні</button><button id="xT">⬇ CSV: завдання</button><button id="xH">⬇ CSV: магазин</button><button id="xJ">⬇ JSON: усе для аналізу</button></div>
-  ${D.slots.length ? '' : '<div class="card" style="background:#fff6d6;margin-bottom:14px;font-weight:700">⚠ Розклад уроків не задано — увесь час зараз вважається «поза уроком». Додайте розклад внизу сторінки, і звіт перерахується (за весь період).</div>'}
+  const R = researchHTML(D, S), cb = (v, m) => `<div class="mini-b"><i style="width:${m ? Math.min(100, 100 * v / m) : 0}%"></i></div>`, mxT = Math.max(1, ...S.map(s => s.sec_total));
+  const VIEW = {
+    sum: () => `  ${D.slots.length ? '' : '<div class="card" style="background:#fff6d6;margin-bottom:14px;font-weight:700">⚠ Розклад уроків не задано — увесь час зараз вважається «поза уроком». Додайте розклад внизу сторінки, і звіт перерахується (за весь період).</div>'}
   <div class="tiles">
     <div class="tile"><b>${logged.length}<small style="font-size:15px;opacity:.5">/${S.length}</small></b><span>увійшли в систему (${pct(logged.length, S.length)}%)</span></div>
     <div class="tile"><b>${active.length}</b><span>були активні за період</span></div>
@@ -1252,20 +1271,38 @@ async function analytics(reload = true) {
     </div>
   </div>
 
-  ${researchHTML(D, S)}
-  <p class="sect">По учнях <small class="muted">(заголовок — сортування, ім’я — динаміка учня)</small></p>
+${R.dev}`,
+    dyn: () => dynHTML(S),
+    stu: () => `  <p class="sect">По учнях <small class="muted">(заголовок — сортування, ім’я — динаміка учня)</small></p>
   <div class="tbl mx"><table><thead><tr><th>Учень</th>${col('days_active', 'Днів')}${col('sec_total', 'Усього')}${col('sec_outside', 'Поза уроком')}${col('sec_lesson_pages', 'Уроки', 'num hide-m')}${col('sec_practice', 'Практичні', 'num hide-m')}${col('sec_editor', 'Редактор', 'num hide-m')}${col('sec_cabinet', 'Кабінет', 'num hide-m')}${col('tasks_done', 'Завдань')}${col('hw_done', 'ДЗ')}${col('purchases', 'Покупок', 'num hide-m')}</tr></thead><tbody>
   ${list.map(s => `<tr class="${s.logged_in ? '' : 'dim'}"><td class="nm"><a href="#" data-stu="${esc(s.id)}">${esc(s.name)}</a><small>${esc(s.class)}${s.nickname ? ' · @' + esc(s.nickname) : ' · ще не входив'}</small></td>
-    <td class="num">${s.days_active}</td><td class="num"><b>${mins(s.sec_total)}</b> хв</td><td class="num">${mins(s.sec_outside)} хв</td>
+    <td class="num">${s.days_active}</td><td class="num"><b>${mins(s.sec_total)}</b> хв${cb(s.sec_total, mxT)}</td><td class="num">${mins(s.sec_outside)} хв</td>
     <td class="num hide-m">${mins(s.sec_lesson_pages)}</td><td class="num hide-m">${mins(s.sec_practice)}</td><td class="num hide-m">${mins(s.sec_editor)}</td><td class="num hide-m">${mins(s.sec_cabinet)}</td>
-    <td class="num">${s.tasks_done}/${D.tasks_total}</td><td class="num">${s.hw_done}/${D.hw_total}</td><td class="num hide-m">${s.purchases}</td></tr>`).join('')}
+    <td class="num">${s.tasks_done}/${D.tasks_total}${cb(s.tasks_done, D.tasks_total)}</td><td class="num">${s.hw_done}/${D.hw_total}${cb(s.hw_done, D.hw_total)}</td><td class="num hide-m">${s.purchases}</td></tr>`).join('')}
   </tbody></table></div>
   <p class="muted" style="font-size:12px;font-weight:700;margin-top:8px">Час — лише активний: вкладка на екрані й учень щось робить (простій понад 1,5–2 хв не рахується; кілька вкладок одночасно не множать час). Тестові акаунти в звіт не входять.</p>
 
-  <p class="sect">Розклад уроків інформатики</p>
+${R.seg}${R.gen}`,
+    task: () => R.spd,
+    shop: () => shopHTML(D, S),
+    set: () => `  <p class="sect">Розклад уроків інформатики</p>
   <div class="card"><p class="muted" style="font-weight:700;font-size:13px;margin-bottom:10px">Усе, що учень робив у ці проміжки, рахується як «на уроці», решта — «поза уроком». Назва класу — як у списку учнів (${classes.map(esc).join(', ') || '—'}).</p>
     <div id="slots">${(D.slots.length ? D.slots : [{ class: classes[0] || '', dow: 1, start: '08:30', end: '09:15' }]).map(slotRow).join('')}</div>
-    <div class="row" style="margin-top:10px"><button class="pill p-soft" id="sAdd">+ Ще урок</button><button class="pill p-blue" id="sSave">Зберегти розклад</button></div></div>`;
+    <div class="row" style="margin-top:10px"><button class="pill p-soft" id="sAdd">+ Ще урок</button><button class="pill p-blue" id="sSave">Зберегти розклад</button></div></div>`
+  };
+  $('#v').innerHTML = `
+  <div class="atabs" role="tablist">${[['sum', 'Огляд'], ['dyn', 'Динаміка'], ['stu', 'Учні'], ['task', 'Завдання'], ['shop', 'Магазин'], ['set', 'Розклад']].map(([k, t]) => `<button role="tab" data-at="${k}" aria-selected="${anTab === k}">${t}</button>`).join('')}</div>
+  <div class="tool">
+    <div class="presets" style="margin:0;flex:1 0 260px"><button data-p="7">7 днів</button><button data-p="30">30 днів</button><button data-p="all">Увесь експеримент</button></div>
+    <label style="font-weight:700;font-size:13px">з <input type="date" id="aF" value="${esc(anFrom)}"></label>
+    <label style="font-weight:700;font-size:13px">по <input type="date" id="aT" value="${esc(anTo || todayK())}"></label>
+    <select id="aC" aria-label="Клас"><option value="">Усі класи</option>${classes.map(c => `<option ${c === anCls ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+  </div>
+  ${VIEW[anTab]()}`;
+  $$('[data-at]').forEach(b => b.onclick = () => { anTab = b.dataset.at; analytics(false); });
+  $$('[data-n]').forEach(b => b.onclick = () => { anN = +b.dataset.n; analytics(false); });
+  $$('[data-iv]').forEach(b => b.onclick = () => itemViewers(b.dataset.iv, D, S));
+  $$('[data-sv]').forEach(b => b.onclick = () => studentViews(b.dataset.sv, D));
 
   const go = () => { anFrom = $('#aF').value; anTo = $('#aT').value === todayK() ? '' : $('#aT').value; store.set('in4.an.from', anFrom); analytics(true); };
   $('#aF').onchange = go; $('#aT').onchange = go;
@@ -1275,23 +1312,107 @@ async function analytics(reload = true) {
   $$('[data-as]').forEach(th => th.onclick = () => { anSort = th.dataset.as; analytics(false); });
   $$('[data-stu]').forEach(a => a.onclick = e => { e.preventDefault(); studentDyn(D.students.find(s => s.id === a.dataset.stu), D); });
   const gf = $('#gFill'); if (gf) gf.onclick = genderEditor;
+  if ($('#sAdd')) {
   $('#sAdd').onclick = () => { $('#slots').insertAdjacentHTML('beforeend', slotRow({ class: anCls || classes[0] || '', dow: 1, start: '08:30', end: '09:15' })); bindSlots(); };
   $('#sSave').onclick = async () => {
     const sl = $$('.slot').map(r => ({ class: $('[name=c]', r).value.trim(), dow: +$('[name=d]', r).value, start: $('[name=s]', r).value, end: $('[name=e]', r).value })).filter(x => x.class && x.start && x.end);
     if (sl.some(x => x.end <= x.start)) return toast('Кінець уроку має бути пізніше за початок');
     try { await act('admin_save_slots', { p_slots: sl }, 'Розклад збережено — звіт перераховано'); analytics(true); } catch {}
   };
-  bindSlots();
-  const dl = (name, text, type) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
-  const csv = rows => '\ufeff' + rows.map(r => r.map(v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(';')).join('\r\n');
-  const tag = `${anFrom || 'start'}_${anTo || todayK()}${anCls ? '_' + anCls : ''}`;
-  $('#xS').onclick = () => dl(`in4-uchni-${tag}.csv`, csv([['Учень', 'Клас', 'Нікнейм', 'Увійшов', 'Днів активності', 'Днів поза уроками', 'Усього хв', 'На уроці хв', 'Поза уроком хв', 'Навчання поза уроком хв', 'Сторінки уроків хв', 'Практичні хв', 'Редактор хв', 'Кабінет хв', 'Інше хв', 'Завдань виконано', 'Завдань поза уроком', 'ДЗ виконано', 'XP за період', 'Покупок', 'Витрачено Б', 'XP всього', 'Байтси зараз', 'Стать', 'Сегмент', 'Основний пристрій', 'Телефон хв', 'Планшет хв', 'Компʼютер хв', 'Набір на завдання хв (сер.)', 'Симв/хв (сер.)', 'Динаміка швидкості %', 'Запусків на завдання (сер.)', 'Відкривав магазин', 'Цікавився товарами', 'Нагород від вчителя', 'Повернувся після нагороди'],
-    ...list.map(s => [s.name, s.class, s.nickname || '', s.logged_in ? 'так' : 'ні', s.days_active, s.days_active_outside, mins(s.sec_total), mins(s.sec_in_lesson), mins(s.sec_outside), mins(s.sec_study_outside), mins(s.sec_lesson_pages), mins(s.sec_practice), mins(s.sec_editor), mins(s.sec_cabinet), mins(s.sec_other), s.tasks_done, s.tasks_done_outside, s.hw_done, s.xp_earned, s.purchases, s.coins_spent, s.xp, s.coins, s.gender === 'f' ? 'Ж' : s.gender === 'm' ? 'Ч' : '', (SEG[s.segment] || [''])[0].replace(/^\S+\s/, ''), s.device_main, mins(s.sec_phone), mins(s.sec_tablet), mins(s.sec_desktop), r1(s.typing_min_avg), r1(s.cpm), s.cpm_trend == null ? '' : Math.round(s.cpm_trend), r1(s.runs_avg), s.shop_opens, s.item_taps, s.stim_n, s.stim_ret])]), 'text/csv');
-  $('#xD').onclick = () => dl(`in4-dni-${tag}.csv`, csv([['Дата', 'На уроці хв', 'Поза уроком хв', 'Активних учнів', 'Активних поза уроком'], ...days.map(d => [d, mins(daily[d].il), mins(daily[d].ou), daily[d].st.size, daily[d].so.size])]), 'text/csv');
-  $('#xT') && ($('#xT').onclick = () => dl(`in4-zavdannya-${tag}.csv`, csv([['Учень', 'Клас', 'Стать', 'Завдання', 'Почав', 'Здав', 'На уроці', 'Набір хв', 'Від початку до здачі хв', 'Символів', 'Набрано вручну', 'Симв/хв', 'Запусків', 'Спроб вставки'],
-    ...S.flatMap(s => s.tasks.map(t => [s.name, s.class, s.gender || '', t.task, t.started_at || '', t.done_at, t.in_lesson ? 'так' : 'ні', r1(t.typing_min), r1(t.solve_min), t.len, t.typed, r1(t.cpm), t.runs, t.tries]))]), 'text/csv'));
-  $('#xH') && ($('#xH').onclick = () => dl(`in4-magazyn-${tag}.csv`, csv([['Товар', 'Тип', 'Ціна', 'Рівень', 'Бачили учнів', 'Натискань', 'Хотіли (бракувало)', 'Відкривали Купити', 'Учнів цікавились', 'Купили', 'Носять'], ...D.shop.map(i => [i.name, i.kind, i.price, i.min_level, i.seen, i.taps, i.wants, i.buy_opens, i.want_students, i.bought, i.worn])]), 'text/csv'));
-  $('#xJ').onclick = () => dl(`in4-analytics-${tag}.json`, JSON.stringify({ ...D, class_filter: anCls || null, students: S, note: 'sec_* — секунди активного часу; тестові акаунти виключено' }, null, 1), 'application/json');
+  bindSlots(); }
+  $('#xAll').onclick = exportAll;
+}
+/* один файл з усіма даними за весь час: його можна віддати Claude на аналіз. Без справжніх імен — лише нікнейми */
+async function exportAll() {
+  const b = $('#xAll'); b.disabled = true; b.textContent = 'Збираю дані…';
+  try {
+    const [A, I, X] = await Promise.all([rpc('admin_analytics', { p_token: token, p_from: null, p_to: null }), rpc('admin_insights', { p_token: token }), rpc('admin_export_raw', { p_token: token })]);
+    const S = enrich(A).students; segment(S);
+    const out = { about: 'in4матика: експорт аналітики. sec_* і sec — секунди активного часу. Тестові акаунти виключено, справжніх імен немає. student_id і sid — той самий учень. daily_by_student: outs — поза уроком, study — навчання поза уроком, looks — натискання на товари, opens — відкриття магазину. item_views — хто який товар бачив (seen), натискав (taps), хотів, але не вистачило (wants), відкривав купівлю (buys).',
+      exported_at: new Date().toISOString(), ...A, students: S.map(({ name, ...x }) => x), daily_by_student: I.days, item_views: I.views, raw: X };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], { type: 'application/json' })); a.download = `in4-analityka-${todayK()}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast('Файл збережено');
+  } catch (e) { toast('⚠️ ' + e.message); }
+  if (b.isConnected) { b.disabled = false; b.textContent = '⬇ Файл для аналізу'; }
+}
+
+/* ---------- динаміка: останні N днів проти попередніх N ---------- */
+const DM = [
+  ['sec', 'Активний час', hm], ['outs', 'Поза уроком', hm], ['study', 'Навчання поза уроком', hm], ['adays', 'Активних днів', r1], ['tasks', 'Виконано завдань', r1], ['xp', 'Зароблено XP', r1],
+  ['cpm', 'Швидкість набору, симв/хв', r1], ['rpt', 'Запусків на завдання', r1, true], ['looks', 'Інтерес до товарів', r1], ['buys', 'Покупок', r1]];
+const dayAdd = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function agg(rows) {
+  const o = { sec: 0, outs: 0, study: 0, tasks: 0, xp: 0, looks: 0, buys: 0, ms: 0, len: 0, runs: 0 }, ad = new Set(), st = new Set();
+  rows.forEach(r => { for (const k in o) o[k] += r[k]; if (r.sec > 0) { ad.add(r.sid + r.d); st.add(r.sid); } });
+  o.adays = ad.size; o.studs = st.size; o.cpm = o.ms ? o.len / (o.ms / 60000) : null; o.rpt = o.tasks ? o.runs / o.tasks : null; return o;
+}
+/* → [клас, текст]; inv — менше означає краще */
+function delta(c, p, inv) {
+  if (c == null || p == null) return ['', '—'];
+  if (!p) return c ? [inv ? '' : 'up', '▲ з нуля'] : ['', '='];
+  const x = Math.round(100 * (c - p) / p); if (Math.abs(x) < 5) return ['', '≈'];
+  return [(x > 0) !== !!inv ? 'up' : 'dn', `${x > 0 ? '▲ +' : '▼ '}${x}%`];
+}
+const chipD = d => `<span class="dl2 ${d[0]}">${d[1]}</span>`;
+function windows(S) {
+  const ids = new Set(S.map(s => s.id)), rows = anIns.days.filter(r => ids.has(r.sid)), act = anIns.days.filter(r => r.sec > 0).map(r => r.d).sort(), first = act[0];
+  const end = anTo || anIns.today, full = n => first && dayAdd(end, -2 * n + 1) >= first;
+  const N = anN || (full(7) ? 7 : 3), c0 = dayAdd(end, -N + 1), p0 = dayAdd(end, -2 * N + 1);
+  return { rows, first, end, N, full: full(N), c0, p0, cur: rows.filter(r => r.d >= c0 && r.d <= end), prev: rows.filter(r => r.d >= p0 && r.d < c0) };
+}
+function spark(W, k) {
+  const v = Array.from({ length: 2 * W.N }, (_, i) => { const d = dayAdd(W.p0, i); const o = agg((i < W.N ? W.prev : W.cur).filter(r => r.d === d)); return o[k] || 0; }), m = Math.max(1e-9, ...v), w = 200 / v.length;
+  return `<svg viewBox="0 0 200 38" preserveAspectRatio="none" aria-hidden="true">${v.map((x, i) => { const h = x ? Math.max(2, 36 * x / m) : 1; return `<rect x="${(i * w + w * .12).toFixed(1)}" y="${(38 - h).toFixed(1)}" width="${(w * .76).toFixed(1)}" height="${h.toFixed(1)}" fill="${i < W.N ? '#c3cae0' : '#3a5ff0'}"/>`; }).join('')}</svg>`;
+}
+const dm = d => d.slice(8) + '.' + d.slice(5, 7);
+function dynHTML(S) {
+  const W = windows(S), C = agg(W.cur), P = agg(W.prev);
+  const head = `<div class="pn"><span>Порівняти останні</span><div class="segc">${[3, 7, 14, 30].map(n => `<button type="button" data-n="${n}" aria-pressed="${n === W.N}">${n} дн.</button>`).join('')}</div>
+    <span>${dm(W.c0)}–${dm(W.end)} проти ${dm(W.p0)}–${dm(dayAdd(W.c0, -1))}</span></div>
+    ${W.full ? '' : `<div class="card" style="background:#fff6d6;margin-bottom:12px;font-weight:700">Перші дані з’явилися ${W.first ? dm(W.first) : '—'}, тому попередній період неповний, а зростання перебільшене. Точне порівняння за ${W.N} дн. буде з ${W.first ? dm(dayAdd(W.first, 2 * W.N - 1)) : '—'}.</div>`}`;
+  const kp = [['studs', 'Активних учнів', r1], ...DM].map(([k, t, f, inv]) => `<div class="kpi"><span class="k">${t}</span><span class="v">${C[k] == null ? '—' : f(C[k])}${chipD(delta(C[k], P[k], inv))}</span>${spark(W, k)}<small>було ${P[k] == null ? '—' : f(P[k])}${inv ? ' · менше — краще' : ''}</small></div>`).join('');
+  const L = S.map(s => { const c = agg(W.cur.filter(r => r.sid === s.id)), p = agg(W.prev.filter(r => r.sid === s.id)), ds = DM.map(([k, , , inv]) => delta(c[k], p[k], inv));
+    return { s, c, ds, up: ds.filter(d => d[0] === 'up').length, dn: ds.filter(d => d[0] === 'dn').length }; }).sort((a, b) => (b.up - b.dn) - (a.up - a.dn) || b.c.sec - a.c.sec);
+  const list = (T, X, e) => `<div class="card"><p class="sect" style="margin-top:0">${T}</p>${X.length ? X.map(x => `<div class="drow" style="padding:5px 0"><a href="#" data-stu="${esc(x.s.id)}">${esc(x.s.name)}</a><span><span class="dl2 up">▲ ${x.up}</span> <span class="dl2 dn">▼ ${x.dn}</span></span></div>`).join('') : `<p style="font-weight:600">${e}</p>`}</div>`;
+  return head + `<div class="kpis">${kp}</div>
+    <div class="an2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">${list('Найбільше додали', L.filter(x => x.up > x.dn).slice(0, 6), 'Поки ніхто.')}${list('Потребують уваги', L.filter(x => x.dn > x.up).reverse().slice(0, 6), 'Поки ніхто.')}</div>
+    <p class="sect">Кожен учень за всіма показниками</p>
+    <div class="tbl mx dy"><table><thead><tr><th>Учень</th><th>Разом</th>${DM.map(d => `<th class="num">${d[1]}</th>`).join('')}</tr></thead><tbody>
+    ${L.map(x => `<tr><td class="nm"><a href="#" data-stu="${esc(x.s.id)}">${esc(x.s.name)}</a><small>${esc(x.s.class)}</small></td><td><span class="dl2 up">▲ ${x.up}</span> <span class="dl2 dn">▼ ${x.dn}</span></td>${DM.map(([k, , f], i) => `<td class="num"><span class="v2">${x.c[k] == null ? '—' : f(x.c[k])}</span>${chipD(x.ds[i])}</td>`).join('')}</tr>`).join('')}
+    </tbody></table></div><p class="hint" style="margin-top:6px">Зміни до 5% вважаються стабільністю (≈). «▲ з нуля» — у попередньому періоді показника не було.</p>`;
+}
+
+/* ---------- магазин: хто що дивився ---------- */
+const KN2 = { bg: 'фон', badge: 'бейдж', costume: 'костюм' };
+const interest = v => v.taps * 2 + v.wants * 2 + v.buys * 3 + Math.min(v.seen, 5) * .2;
+function shopHTML(D, S) {
+  const by = Object.fromEntries(S.map(s => [s.id, s])), V = anIns.views.filter(v => by[v.sid]);
+  const n = f => new Set(V.filter(f).map(v => v.sid)).size, F = [['Бачили товари', n(v => v.seen)], ['Натискали на товар', n(v => v.taps + v.wants + v.buys)], ['Відкривали «Купити»', n(v => v.buys)], ['Купили', S.filter(s => s.purchases > 0).length]], m = Math.max(1, ...F.map(x => x[1]));
+  const items = D.shop.map(i => { const vs = V.filter(v => v.item === i.item); return { i, vs, seen: vs.filter(v => v.seen).length, tap: vs.filter(v => v.taps + v.wants + v.buys).length, want: vs.reduce((a, v) => a + v.wants, 0), hot: vs.filter(v => v.taps + v.wants + v.buys).sort((a, b) => interest(b) - interest(a)) }; }).sort((a, b) => b.tap - a.tap || b.seen - a.seen);
+  const mt = Math.max(1, ...items.map(x => x.tap)), ms = Math.max(1, ...items.map(x => x.seen)), bar = (v, x) => `<div class="mini-b"><i style="width:${100 * v / x}%"></i></div>`;
+  const nm = Object.fromEntries(D.shop.map(i => [i.item, i.name]));
+  const studs = S.map(s => { const vs = V.filter(v => v.sid === s.id); return { s, vs, seen: vs.filter(v => v.seen).length, hot: vs.filter(v => v.taps + v.wants + v.buys).sort((a, b) => interest(b) - interest(a)) }; }).sort((a, b) => b.hot.length - a.hot.length || b.seen - a.seen);
+  return `<div class="card" style="margin-bottom:14px"><p class="sect" style="margin-top:0">Скільки учнів доходить до покупки</p><div class="fun">${F.map(([t, x]) => `<div><span>${t}</span><i style="width:${Math.max(x ? 2 : 0, 100 * x / m)}%"></i><b>${x}</b></div>`).join('')}</div></div>
+  <p class="sect">Товари: хто цікавився</p>
+  <div class="tbl mx"><table><thead><tr><th>Товар</th><th class="num">Ціна</th><th class="num">Бачили</th><th class="num">Цікавились</th><th>Хто найбільше</th><th class="num">Бракувало Б</th><th class="num">Купили</th><th class="num">Носять</th></tr></thead><tbody>
+  ${items.map(x => `<tr><td><button class="lk" data-iv="${esc(x.i.item)}">${esc(x.i.name)}</button><br><small class="muted">${KN2[x.i.kind] || ''}${x.i.min_level > 1 ? ' · з ' + x.i.min_level + ' рів.' : ''}</small></td><td class="num">${x.i.price}</td><td class="num">${x.seen}${bar(x.seen, ms)}</td><td class="num"><b>${x.tap}</b>${bar(x.tap, mt)}</td>
+    <td style="min-width:180px">${x.hot.slice(0, 3).map(v => esc(by[v.sid].name)).join(', ') || '—'}${x.hot.length > 3 ? ` <button class="lk" data-iv="${esc(x.i.item)}">ще ${x.hot.length - 3}</button>` : ''}</td><td class="num">${x.want}</td><td class="num">${x.i.bought}</td><td class="num">${x.i.worn}</td></tr>`).join('')}</tbody></table></div>
+  <p class="sect">Учні: що їм подобається</p>
+  <div class="tbl mx"><table><thead><tr><th>Учень</th><th class="num">Відкривав магазин</th><th class="num">Переглянув товарів</th><th>Найбільше цікавився</th><th class="num">Купив</th><th class="num">Має Б</th></tr></thead><tbody>
+  ${studs.map(x => `<tr><td class="nm"><button class="lk" data-sv="${esc(x.s.id)}">${esc(x.s.name)}</button><small>${esc(x.s.class)}</small></td><td class="num">${x.s.shop_opens}</td><td class="num">${x.seen}</td><td style="min-width:200px">${x.hot.slice(0, 3).map(v => esc(nm[v.item] || v.item)).join(', ') || '—'}</td><td class="num">${x.s.purchases}</td><td class="num">${x.s.coins}</td></tr>`).join('')}</tbody></table></div>
+  <p class="hint" style="margin-top:6px">«Бачили» — картка була на екрані понад 1,5 с. «Цікавились» — натискали на товар. «Бракувало Б» — натискання, коли не вистачало Байтсів або рівня.</p>`;
+}
+const vRow = (t, v) => `<tr><td>${t}</td><td class="num">${v.seen}</td><td class="num">${v.taps + v.wants}</td><td class="num">${v.buys}</td><td>${v.bought ? '✓ купив' : v.wants ? 'бракувало' : ''}</td><td class="muted" style="white-space:nowrap">${when(v.last_at)}</td></tr>`;
+const vTable = (h, rows) => rows.length ? `<div class="tbl mx" style="max-height:56vh;overflow:auto"><table><thead><tr><th>${h}</th><th class="num">Бачив</th><th class="num">Натискав</th><th class="num">«Купити»</th><th></th><th>Востаннє</th></tr></thead><tbody>${rows.join('')}</tbody></table></div>` : '<p style="font-weight:700">За цей період переглядів не було.</p>';
+function itemViewers(id, D, S) {
+  const by = Object.fromEntries(S.map(s => [s.id, s])), i = D.shop.find(x => x.item === id) || { name: id };
+  const vs = anIns.views.filter(v => v.item === id && by[v.sid]).sort((a, b) => interest(b) - interest(a));
+  openM(`<h3>${esc(i.name)}: хто дивився</h3>${vTable('Учень', vs.map(v => vRow(`${esc(by[v.sid].name)} <small class="muted">${esc(by[v.sid].class)}</small>`, v)))}<div class="row" style="margin-top:14px"><button class="pill p-ink" onclick="closeM()">Закрити</button></div>`, true);
+}
+function studentViews(id, D) {
+  const s = D.students.find(x => x.id === id), nm = Object.fromEntries(D.shop.map(i => [i.item, i]));
+  const vs = anIns.views.filter(v => v.sid === id).sort((a, b) => interest(b) - interest(a));
+  openM(`<h3>${esc(s.name)}: що дивився в магазині</h3>${vTable('Товар', vs.map(v => vRow(`${esc((nm[v.item] || { name: v.item }).name)} <small class="muted">${(nm[v.item] || {}).price ?? ''} Б</small>`, v)))}<div class="row" style="margin-top:14px"><button class="pill p-ink" onclick="closeM()">Закрити</button></div>`, true);
 }
 function slotRow(x) {
   return `<div class="slot"><input class="ti" name="c" value="${esc(x.class)}" placeholder="7А" style="width:90px">
@@ -1306,7 +1427,7 @@ async function ledger() {
   $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
   try {
     const L = await rpc('admin_ledger', { p_token: token, p_student: null });
-    const src = { admin: 'вчитель', system: 'система', badge: 'бейдж', task: 'завдання', shop: 'магазин', gift: 'подарунок' };
+    const src = { admin: 'вчитель', system: 'система', badge: 'бейдж', task: 'завдання', shop: 'магазин', gift: 'подарунок', game: 'гра', idea: 'ідея' };
     $('#v').innerHTML = `
     ${L.length ? `<div class="tbl"><table class="lg"><thead><tr><th>Коли</th><th>Учень</th><th>Що</th><th class="num">XP</th><th class="num">Байтси</th><th class="hide-m">Джерело</th></tr></thead><tbody>
     ${L.map(x => `<tr><td class="muted" style="white-space:nowrap">${when(x.created_at)}</td><td>${esc(x.real_name)}${x.nickname ? `<br><span class="muted" style="font-size:12px">@${esc(x.nickname)}</span>` : ''}</td><td>${esc(x.reason)}</td>
@@ -1398,12 +1519,44 @@ function newsForm(a = {}) {
   };
 }
 
+/* ---------- скринька ідей від учнів ---------- */
+const ITP = { costume: '🥷 Костюм', badge: '🏅 Бейдж', bg: '🌌 Фон', lesson: '📚 Урок або гра', bug: '🐞 Щось не працює', other: '💬 Інше' }, ISTS = [['new', 'Нова'], ['read', 'Прочитано'], ['plan', 'В роботі'], ['done', 'Зроблено']];
+let IDS = [], idF = 'all', idNew = 0;
+async function ideasCount() {
+  try { idNew = await rpc('admin_ideas_new', { p_token: token }); } catch { return; }
+  const n = $('#nav'); if (n) { n.innerHTML = navHTML(); $$('[data-t]', n).forEach(b => b.dataset.t === tab && b.setAttribute('aria-current', 'page')); }
+}
+async function ideasTab() {
+  $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  try { IDS = await rpc('admin_ideas', { p_token: token }); }
+  catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  if (tab === 'id') ideasDraw();
+}
+function ideasDraw() {
+  const cnt = k => IDS.filter(x => k === 'all' || x.status === k).length, L = IDS.filter(x => idF === 'all' || x.status === idF);
+  $('#v').innerHTML = `<div class="segc" style="margin-bottom:14px">${[['all', 'Усі'], ...ISTS].map(([k, t]) => `<button type="button" data-f="${k}" aria-pressed="${idF === k}">${k === 'new' ? 'Нові' : t} ${cnt(k)}</button>`).join('')}</div>
+    ${L.map(x => `<article class="idea ${x.status === 'new' ? 'new' : ''}" data-id="${esc(x.id)}"><div class="h1">${esc(x.student)}<span>${esc(x.class)}${x.nickname ? ' · @' + esc(x.nickname) : ''}</span><span>${ITP[x.topic] || ''}</span><span>${when(x.created_at)}</span></div>
+      <p>${esc(x.body)}</p>${x.images ? `<div class="pics"><span class="spin"></span></div>` : ''}
+      <div class="row"><div class="segc">${ISTS.map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${x.status === k}">${t}</button>`).join('')}</div><span style="flex:1"></span><button class="pill" data-aw>🏆 Нагородити</button><button class="pill danger" data-del>Видалити</button></div></article>`).join('')
+      || `<div class="card empty-st"><b>${idF === 'all' ? 'Пропозицій ще немає' : 'Тут порожньо'}</b>Учні надсилають їх у кабінеті, у вкладці «Ідеї».</div>`}`;
+  $$('[data-f]').forEach(b => b.onclick = () => { idF = b.dataset.f; ideasDraw(); });
+  $$('.idea').forEach(el => {
+    const x = IDS.find(i => i.id === el.dataset.id);
+    if (x.images) { const show = l => { const p = $('.pics', el); if (!p) return; p.innerHTML = l.map((s, i) => `<button type="button" aria-label="Відкрити фото ${i + 1}"><img alt="Фото ${i + 1} від учня" src="${esc(s)}"></button>`).join(''); $$('button', p).forEach((b, i) => b.onclick = () => openM(`<img alt="Фото від учня" src="${esc(l[i])}" style="width:100%;border-radius:10px;display:block"><div class="row" style="margin-top:14px"><a class="pill p-blue" download="in4-idea-${i + 1}.jpg" href="${esc(l[i])}">⬇ Зберегти</a><button class="pill" onclick="closeM()">Закрити</button></div>`, true)); };
+      x._im ? show(x._im) : rpc('admin_idea_images', { p_token: token, p_id: x.id }).then(l => { x._im = l; show(l); }).catch(() => { const p = $('.pics', el); if (p) p.textContent = 'Фото не завантажились'; }); }
+    $$('[data-s]', el).forEach(b => b.onclick = async () => { try { await act('admin_idea_set', { p_id: x.id, p_status: b.dataset.s }, 'Статус змінено — учень його побачить'); x.status = b.dataset.s; ideasDraw(); ideasCount(); } catch {} });
+    $('[data-aw]', el).onclick = () => award([x.student_id]);
+    $('[data-del]', el).onclick = async () => { if (!confirm(`Видалити пропозицію від ${x.student} разом із фото? Повернути її не можна.`)) return; try { await act('admin_idea_delete', { p_id: x.id }, 'Видалено'); IDS = IDS.filter(i => i !== x); ideasDraw(); ideasCount(); } catch {} };
+  });
+}
+
 /* ---------- розділи адмінки (новий розділ = ще один registerModule) ---------- */
 registerModule({ id: 'st', group: 'Клас', icon: '👥', label: 'Учні', render: students });
 registerModule({ id: 'tk', group: 'Навчання', icon: '📚', label: 'Уроки й завдання', render: tasksTab });
 registerModule({ id: 'bd', group: 'Нагороди', icon: '🏅', label: 'Бейджі', render: badges });
 registerModule({ id: 'it', group: 'Нагороди', icon: '🛍️', label: 'Магазин', render: itemsTab });
 registerModule({ id: 'nw', group: 'Комунікація', icon: '📣', label: 'Сповіщення', render: newsTab });
+registerModule({ id: 'id', group: 'Комунікація', icon: '💡', label: 'Ідеї учнів', render: ideasTab, count: () => idNew });
 registerModule({ id: 'an', group: 'Дані', icon: '📊', label: 'Аналітика', render: () => analytics(true) });
 registerModule({ id: 'lg', group: 'Дані', icon: '🧾', label: 'Журнал', render: ledger });
 
