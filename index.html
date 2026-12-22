@@ -349,7 +349,7 @@ function gate(msg) {
       <input class="codein" id="code" placeholder="Код IN4-… або логін" autocomplete="username" autocapitalize="off" spellcheck="false" aria-label="Код учня або логін вчителя" maxlength="40">
       <div class="pw" id="pwW" hidden><input class="codein" id="pw" type="password" placeholder="Пароль вчителя" autocomplete="current-password" aria-label="Пароль"></div>
       <div class="err" id="le" style="margin-top:8px">${esc(msg || '')}</div>
-      <button class="pill p-lime" id="lb">Увійти</button>
+      <button class="pill p-lime" id="lgBtn">Увійти</button>
     </form>
     <p class="hint">Немає коду або загубив? Підійди до вчителя.</p>
     <p class="hint" style="font-size:12px;margin-top:6px">Входячи, ти погоджуєшся з <a href="${IN4.lessons}privacy.html" target="_blank" rel="noopener">політикою конфіденційності</a>.</p>
@@ -367,7 +367,7 @@ function gate(msg) {
       if (/^in4/i.test(inp.value.trim()) && norm().length < 11 && pwW.hidden) return $('#le').textContent = 'Код має вигляд IN4-XXXX-XXXX (після IN4 — 8 символів).';
       pwW.hidden = false; $('#pw').focus(); return $('#le').textContent = pwW.dataset.asked ? 'Введи пароль.' : '';
     }
-    const b = $('#lb'); b.disabled = true; b.innerHTML = '<span class="spin"></span>'; $('#le').textContent = '';
+    const b = $('#lgBtn'); b.disabled = true; b.innerHTML = '<span class="spin"></span>'; $('#le').textContent = '';
     try {
       if (pw && !isCode()) {
         const r = await rpc('admin_login', { p_username: inp.value.trim(), p_password: pw });
