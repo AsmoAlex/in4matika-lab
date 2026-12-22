@@ -34,3 +34,4 @@ begin
   r := r || 'лабораторія: ' || (select e->>'kind' || ' ' || (e->>'open') from jsonb_array_elements(public.lessons_state()) e where e->>'id' = 'lab1') || E'\n';
   raise exception 'ЕТАП 18 (скасовано):%', r;
 end $$;
+-- перевірено після міграції 18
