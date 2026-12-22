@@ -539,5 +539,5 @@
     return url;
   }
 
-  window.In4Robot = { COLORS, EMOTIONS: E, COSTUMES, mount, snapshot, needLevel };
+  window.In4Robot = { COLORS, EMOTIONS: E, COSTUMES, mount, snapshot, needLevel, build };
 })();
