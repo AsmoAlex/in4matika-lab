@@ -468,22 +468,22 @@ function filtered() {
 }
 // місце в рейтингу (у межах обраного класу; однаковий XP — однакове місце)
 function places() {
-  const pool = data.students.filter(x => (!cls || x.class_label === cls) && !x.hidden && !x.blocked).sort(SORTS.xp[1]); // приховані — як у рейтингу учнів
+  const pool = data.students.filter(x => (!cls || x.class_label === cls) && !x.hidden && !x.blocked && !x.test_account).sort(SORTS.xp[1]); // приховані — як у рейтингу учнів
   const m = {}; let place = 0, prev = null;
   pool.forEach((x, i) => { if (x.xp !== prev) { place = i + 1; prev = x.xp; } m[x.id] = place; });
   return m;
 }
 const medal = n => n === 1 ? '🥇' : n === 2 ? '🥈' : n === 3 ? '🥉' : '';
 function students() {
-  const S = data.students, week = Date.now() - 7 * 864e5;
+  const S = data.students, R = S.filter(s => !s.test_account), week = Date.now() - 7 * 864e5;   // R — справжні учні: тестові не входять у зведення
   const classes = [...new Set(S.map(s => s.class_label))].sort();
   const list = filtered(), P = srt === 'xp' ? places() : {};
   $('#v').innerHTML = `
   <div class="tiles">
-    <div class="tile"><b>${S.length}</b><span>учнів</span></div>
-    <div class="tile"><b>${S.filter(s => s.last_seen && new Date(s.last_seen) > week).length}</b><span>заходили за 7 днів</span></div>
-    <div class="tile"><b><span class="coin" style="width:30px;height:30px"></span>${fmt(S.reduce((a, s) => a + s.coins, 0))}</b><span>Байтсів на руках</span></div>
-    <div class="tile"><b>${S.filter(s => !s.nickname).length}</b><span>ще без нікнейму</span></div>
+    <div class="tile"><b>${R.length}</b><span>учнів</span></div>
+    <div class="tile"><b>${R.filter(s => s.last_seen && new Date(s.last_seen) > week).length}</b><span>заходили за 7 днів</span></div>
+    <div class="tile"><b><span class="coin" style="width:30px;height:30px"></span>${fmt(R.reduce((a, s) => a + s.coins, 0))}</b><span>Байтсів на руках</span></div>
+    <div class="tile"><b>${R.filter(s => !s.nickname).length}</b><span>ще без нікнейму</span></div>
   </div>
   <div class="tool">
     <input id="q" placeholder="🔎 Пошук за ім'ям або нікнеймом" value="${esc(q)}">
@@ -627,7 +627,7 @@ async function studentCard(id) {
       <label class="sw"><input type="checkbox" id="cbk" ${s.blocked ? 'checked' : ''}> Заблокувати вхід</label>
       <label class="sw"><input type="checkbox" id="chd" ${s.hidden ? 'checked' : ''}> 🙈 Приховати з рейтингу <small class="muted">(учень працює як звичайно, але його не видно іншим)</small></label>
       <label class="field">Стать <small class="muted">(лише для аналітики)</small><select id="cgd"><option value="">—</option><option value="f" ${s.gender === 'f' ? 'selected' : ''}>дівчина</option><option value="m" ${s.gender === 'm' ? 'selected' : ''}>хлопець</option></select></label>
-      <label class="sw"><input type="checkbox" id="ctst" ${s.test_account ? 'checked' : ''}> 🧪 Тестовий акаунт <small class="muted">(не враховується в аналітиці експерименту)</small></label>
+      <label class="sw"><input type="checkbox" id="ctst" ${s.test_account ? 'checked' : ''}> 🧪 Тестовий акаунт <small class="muted">(не входить у жодну статистику)</small></label>
       <div class="err" id="ce"></div>
       <div class="row"><button class="pill p-blue">Зберегти</button></div>
     </form>
@@ -685,7 +685,7 @@ function badges() {
   $('#v').innerHTML = `<div class="tool"><input id="bq" placeholder="🔎 Пошук бейджа" value="${esc(bdQ)}"><span class="muted" style="font-size:13px;font-weight:700">Усього: ${data.badges.length}</span></div>
   ${Object.keys(TIERS).filter(t => groups[t]).map(t => `<p class="sect" style="margin:18px 0 8px">${TIERS[t]}</p>
   <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))">${groups[t].map(b => {
-    const n = data.students.filter(s => s.badges.includes(b.id)).length;
+    const n = data.students.filter(s => !s.test_account && s.badges.includes(b.id)).length;
     const it = shopOf(b.id), on = it && it.active;
     const chip = on ? `<span class="chip live">🛍 у магазині · ${it.price} Б${it.min_level > 1 ? ' · з ' + it.min_level + ' рів.' : ''}</span>` : it ? '<span class="chip">знято з продажу</span>' : '';
     if (bdSel) return `<label class="bcard pick ${bdSel.has(b.id) ? 'on' : ''}"><input type="checkbox" data-pk="${esc(b.id)}" ${bdSel.has(b.id) ? 'checked' : ''}><span class="art">${In4Badges.svg(b, 72)}</span><b>${esc(b.name)}</b>${chip}</label>`;
@@ -889,7 +889,7 @@ function itemsTab() {
   ${[['Костюми та фони', I.filter(it => it.kind !== 'badge')], ['Бейджі', I.filter(it => it.kind === 'badge')]].filter(g => g[1].length).map(([gt, G]) => `<p class="sect" style="margin:18px 0 8px">${gt} · ${G.filter(i => i.active).length} у продажу</p>
   <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${G.map(it => {
     const bd = it.badge_id && data.badges.find(b => b.id === it.badge_id);
-    const n = bd ? data.students.filter(s => s.badges.includes(bd.id)).length : data.students.filter(s => (s.items || []).includes(it.id)).length;
+    const n = bd ? data.students.filter(s => !s.test_account && s.badges.includes(bd.id)).length : data.students.filter(s => !s.test_account && (s.items || []).includes(it.id)).length;
     if (itSel) return `<label class="icard pick ${itSel.has(it.id) ? 'on' : ''} ${it.active ? '' : 'off'}"><input type="checkbox" data-pk="${esc(it.id)}" ${itSel.has(it.id) ? 'checked' : ''}>${itemPic(it, 120)}
       <b>${esc(it.name)}</b><span class="muted" style="font-size:12px;font-weight:800">${it.price} Б${it.active ? '' : ' · не в продажу'}</span>${saleChip(it)}</label>`;
     return `<form class="icard ${it.active ? '' : 'off'}" data-i="${esc(it.id)}">
@@ -985,9 +985,9 @@ async function tasksTab() {
   if (!tkLesson || !Ls.find(l => l.id === tkLesson)) tkLesson = (Ls.find(l => l.tasks.length) || Ls[0] || {}).id;
   const L = Ls.find(l => l.id === tkLesson) || { tasks: [] };
   const classes = [...new Set(data.students.map(s => s.class_label))].sort();
-  const studs = data.students.filter(s => !tkCls || s.class_label === tkCls);
+  const studs = data.students.filter(s => !s.test_account && (!tkCls || s.class_label === tkCls)), tst = new Set(data.students.filter(s => s.test_account).map(s => s.id));
   const done = {}; log.forEach(x => (done[x.student_id + '|' + x.task_id] = x));
-  const visLog = log.filter(x => x.lesson === tkLesson && (!tkCls || x.class === tkCls));
+  const visLog = log.filter(x => !tst.has(x.student_id) && x.lesson === tkLesson && (!tkCls || x.class === tkCls));
   $('#v').innerHTML = `
   <div class="lgrid">${Ls.map(l => `<div class="lcard ${l.open ? '' : 'off'} ${l.id === tkLesson ? 'cur' : ''}" data-l="${esc(l.id)}">
       <span class="kd ${l.kind}">${{ practice: 'Практична', lab: 'Лабораторія' }[l.kind] || 'Урок'}</span>
