@@ -1,2 +1,0 @@
--- лише читання: скільки учнів на кожному рівні
-do $$ begin raise exception 'LVLN % / неактивні: %', (select string_agg(l || '=' || n, ',' order by l) from (select public.level_of(xp) l, count(*) n from public.students where not test_account and not blocked group by 1) z), (select string_agg(kind || '|' || name || '|' || min_level, '; ') from public.items where not active and kind <> 'badge'); end $$;

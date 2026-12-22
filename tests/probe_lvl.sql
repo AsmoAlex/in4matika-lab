@@ -1,2 +1,0 @@
--- лише читання: що відкривається з якого рівня
-do $$ begin raise exception 'LVLS %', (select string_agg(x, ' ## ' order by min_level) from (select min_level, min_level || ': ' || coalesce(string_agg(case when kind <> 'badge' then kind || '|' || name || '|' || price end, '; ' order by kind, price), '') || ' [бейджів ' || count(*) filter (where kind = 'badge') || ', ціни ' || coalesce(min(price) filter (where kind = 'badge'), 0) || '-' || coalesce(max(price) filter (where kind = 'badge'), 0) || ']' x from public.items where active group by min_level) q); end $$;
