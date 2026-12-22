@@ -1,2 +1,0 @@
--- лише читання: що відкривається з якого рівня
-do $$ begin raise exception 'LVLS %', (select string_agg(x, ' ## ' order by min_level) from (select min_level, min_level || ': ' || string_agg(kind || '|' || name || '|' || price || '|' || rarity, '; ' order by kind, price) x from public.items where active group by min_level) q) || ' @@ ' || (select string_agg(l || '=' || n, ',' order by l) from (select public.level_of(xp) l, count(*) n from public.students where not test_account and not blocked group by 1) z); end $$;
