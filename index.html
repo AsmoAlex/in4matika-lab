@@ -313,7 +313,8 @@ body{min-height:100vh}
 <div class="modal" id="buyModal" role="dialog" aria-modal="true"><div class="box" id="buyBox"></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="assets/robot.js?v=21"></script>
+<script src="assets/robot.js?v=23"></script>
+<script src="assets/robot-new.js?v=23"></script>
 <script src="assets/badges.js?v=18"></script>
 <script src="assets/bg.js?v=18"></script>
 <script src="assets/in4.js?v=18"></script>
@@ -387,6 +388,11 @@ function gate(msg) {
 
 /* назви костюмів і фонів беремо з бази (вчитель може їх перейменувати) */
 let namesSynced = false;
+/* нові емоції (robot-new.js) видно лише після запуску з адмінки */
+const emoLive = new Set();
+async function syncEmotions() {
+  try { (await rpc('emotions_live')).forEach(e => { const E = In4Robot.EMOTIONS[e.id]; if (E && E.wip) { E.name = e.name; E.lvl = e.level; emoLive.add(e.id); } }); } catch (e) {}
+}
 async function syncNames() {
   if (namesSynced || !token) return;
   try {
@@ -397,7 +403,7 @@ async function syncNames() {
 async function load() {
   try {
     me = await rpc('student_me', { p_token: token });
-    await Promise.all([syncNames(), Promise.race([In4Badges.load(), new Promise(r => setTimeout(r, 1500))])]);
+    await Promise.all([syncNames(), syncEmotions(), Promise.race([In4Badges.load(), new Promise(r => setTimeout(r, 1500))])]);
   } catch (e) {
     token = null; store.set(TK, null);
     return gate(e.hint === 'net' ? e.message : (e.hint === 'blocked' ? e.message : ''));
@@ -774,8 +780,7 @@ function robotTab() {
     <div class="panel" id="pn"></div></div>`;
   mountStage($('#rs'), st);
   const changed = () => JSON.stringify(st) !== JSON.stringify(curAv());
-  const pix = px => { const c = document.createElement('canvas'); c.width = 16; c.height = 10; const g = c.getContext('2d'), col = { '#': '#4fd6ff', p: '#ff5fa2', y: '#ffc928' };
-    px.forEach((r, y) => [...r].forEach((ch, x) => { if (col[ch]) { g.fillStyle = col[ch]; g.fillRect(x, y, 1, 1); } })); return c; };
+  const pix = id => { const c = document.createElement('canvas'); In4Robot.face(c, id); return c; };
   function draw() {
     const cosOn = !!st.costume;
     const grp = (k, title, sub, dot, body, off) => `<div class="card grp ${open === k ? 'open' : ''} ${off ? 'off' : ''}" data-g="${k}"><h3 role="button" tabindex="0">${title}<span>${esc(sub)}</span>${dot ? `<i class="dot" style="background:${dot}"></i>` : ''}<b class="chev">▼</b></h3><div class="body"><div>${body}</div></div></div>`;
@@ -793,9 +798,9 @@ function robotTab() {
       grp('shoes', 'Взуття', C[st.shoes][0], C[st.shoes][1], sw('shoes'), cosOn) +
       grp('emo', 'Емоція', EM[st.emotion].name, '', '<div class="emo" id="emo"></div>');
     const emo = $('#emo');
-    Object.entries(EM).forEach(([id, e]) => {
+    Object.entries(EM).filter(([id, e]) => !e.wip || emoLive.has(id)).forEach(([id, e]) => {
       const b = document.createElement('button'); b.title = e.name + (e.lvl > lvl ? ` — з ${e.lvl} рівня` : '');
-      b.setAttribute('aria-pressed', st.emotion === id); b.append(pix(e.px));
+      b.setAttribute('aria-pressed', st.emotion === id); b.append(pix(id));
       if (e.lvl > lvl) { b.className = 'lock'; b.dataset.l = e.lvl + ' рів.'; }
       b.onclick = () => { if (e.lvl > lvl) return toast(`«${e.name}» відкриється на ${e.lvl} рівні`); st.emotion = id; upd(); };
       emo.append(b);

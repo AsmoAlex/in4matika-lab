@@ -286,6 +286,18 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 .hint{font-size:12px;font-weight:600;color:var(--mut);line-height:1.45}
 .hint code{background:#eceef5;border-radius:5px;padding:0 4px;font-size:12px}
 @media(max-width:860px){.nw-ed{grid-template-columns:1fr}.nw-pv{position:static;order:-1}}
+/* магазин → «В розробці» */
+.wip{display:grid;grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:18px;align-items:start}
+.wstage{position:sticky;top:70px;background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;display:grid;gap:10px}
+.wstage .v3{height:340px;border-radius:12px;background:radial-gradient(circle at 50% 40%,#f4f6ff,#cfd8fb);overflow:hidden}
+.wstage .v3.dark{background:radial-gradient(circle at 50% 40%,#3a3f5c,#14151f)}
+.wstage h3{font:800 18px/1.2 Manrope,system-ui,sans-serif;text-transform:none}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.wgrid.em{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.wc{position:relative;background:#fff;border:2px solid var(--bd);border-radius:14px;padding:10px;display:grid;gap:6px;justify-items:center;align-content:start;text-align:center;font-weight:800;font-size:13px;line-height:1.25}
+.wc:hover{border-color:#b9c3ee}.wc[aria-pressed=true]{border-color:var(--blue);background:#f4f6ff}
+.wc img{width:100%;max-width:140px;aspect-ratio:1}.wc canvas{width:100%;border-radius:8px;display:block}
+@media(max-width:900px){.wip{grid-template-columns:1fr}.wstage{top:56px;z-index:20;padding:10px}.wstage .v3{height:170px}.wstage .hint,.wstage p.muted{display:none}}
 .shopbar{position:sticky;bottom:12px;margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#16161b;color:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);z-index:30}
 .shopbar b{flex:1;padding-left:4px}
 .shopbar .pill{border-color:transparent}
@@ -344,7 +356,8 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="assets/robot.js?v=18"></script>
+<script src="assets/robot.js?v=23"></script>
+<script src="assets/robot-new.js?v=23"></script>
 <script src="assets/badges.js?v=18"></script>
 <script src="assets/in4.js?v=18"></script>
 <script src="assets/news.js?v=18"></script>
@@ -884,11 +897,81 @@ const salePrice = (p, pct) => Math.max(0, Math.round(p * (100 - pct) / 100));
 const itemPic = (it, n) => { const bd = it.badge_id && data.badges.find(b => b.id === it.badge_id);
   return bd ? `<span class="ibadge">${In4Badges.svg(bd, n)}</span>` : `<img alt="" src="${window.In4Robot ? In4Robot.snapshot({ costume: it.id, emotion: 'happy' }, 220) : ''}">`; };
 const saleChip = it => saleOn(it) ? `<span class="chip sale">🏷 −${it.discount_pct}% · ${salePrice(it.price, it.discount_pct)} Б${it.discount_until ? ' · до ' + new Date(it.discount_until).toLocaleDateString('uk-UA', { day: 'numeric', month: 'short' }) : ''}</span>` : '';
+/* вкладки магазину: товари та бібліотека «В розробці» (assets/robot-new.js) */
+let shopView = 'live', wipLive = null, wipSel = { costume: null, emotion: null, last: 'costume' };
+const WIP = () => (window.In4Robot && In4Robot.WIP) || { costumes: [], emotions: [] };
+const wipItem = id => (data.items || []).find(i => i.id === id);
+const shopTabs = () => `<div class="segc" id="sTabs" role="group" aria-label="Розділ магазину" style="margin-bottom:14px"><button data-v="live" aria-pressed="${shopView === 'live'}">🛍 Магазин</button><button data-v="wip" aria-pressed="${shopView === 'wip'}">🧪 В розробці · ${WIP().costumes.filter(id => !wipItem(id)).length + WIP().emotions.filter(id => !(wipLive || []).some(e => e.id === id)).length}</button></div>`;
+function bindShopTabs() { $$('#sTabs button').forEach(b => b.onclick = () => { shopView = b.dataset.v; itSel = null; actions(''); itemsTab(); }); }
+let wipStage = null, wipTimer = 0;
+async function wipTab() {
+  const R = In4Robot, W = WIP(); actions('');
+  if (!wipLive) { try { wipLive = await rpc('emotions_live'); } catch { wipLive = []; } if (tab !== 'it' || shopView !== 'wip') return; }
+  if (!wipSel.costume && wipSel.costume !== '') wipSel.costume = W.costumes[0] || '';
+  if (!wipSel.emotion) wipSel.emotion = (R.COSTUMES[wipSel.costume] || { info: {} }).info.emotion || 'normal';
+  const liveE = id => wipLive.find(e => e.id === id);
+  const chipC = id => { const it = wipItem(id); return it ? `<span class="chip ${it.active ? 'live' : ''}">${it.active ? 'у продажу' : 'додано, не в продажу'}</span>` : '<span class="chip pin">чернетка</span>'; };
+  const chipE = id => liveE(id) ? `<span class="chip live">у грі · з ${liveE(id).level} рів.</span>` : '<span class="chip pin">чернетка</span>';
+  $('#v').innerHTML = `${shopTabs()}<div class="wip">
+    <div class="wstage"><div class="v3" id="wV"></div><div id="wI"></div></div>
+    <div><p class="sect" style="margin:0 0 8px">Костюми · ${W.costumes.length}</p>
+      <div class="wgrid">${W.costumes.map(id => `<button class="wc" data-wc="${id}"><img alt="" src="${R.snapshot({ costume: id, emotion: R.COSTUMES[id].info.emotion }, 280)}">${esc(R.COSTUMES[id].name)}${chipC(id)}</button>`).join('')}</div>
+      <p class="sect" style="margin:20px 0 8px">Анімовані емоції · ${W.emotions.length}</p>
+      <div class="wgrid em">${W.emotions.map(id => `<button class="wc" data-we="${id}" title="${esc(R.EMOTIONS[id].note || '')}"><canvas></canvas>${esc(R.EMOTIONS[id].name)}${chipE(id)}</button>`).join('')}</div></div></div>`;
+  bindShopTabs();
+  if (wipStage) { wipStage.destroy(); wipStage = null; }
+  const av = () => ({ costume: wipSel.costume || null, emotion: wipSel.emotion });
+  try { wipStage = R.mount($('#wV'), av(), { fps: 40 }); } catch { $('#wV').innerHTML = '<p class="hint" style="padding:30px">Цей браузер не показує 3D</p>'; }
+  const info = () => {
+    const c = wipSel.last === 'costume' && wipSel.costume, id = c ? wipSel.costume : wipSel.emotion, d = c ? R.COSTUMES[id] : R.EMOTIONS[id], w = d && d.wip;
+    $$('[data-wc]').forEach(b => b.setAttribute('aria-pressed', b.dataset.wc === wipSel.costume)); $$('[data-we]').forEach(b => b.setAttribute('aria-pressed', b.dataset.we === wipSel.emotion));
+    $('#wV').classList.toggle('dark', wipSel.costume === 'costume-drip');
+    const done = c ? wipItem(id) : liveE(id);
+    $('#wI').innerHTML = `<h3>${esc(d.name)}</h3><p class="muted" style="font-weight:600;font-size:13px;margin:4px 0 10px">${esc(c ? d.info.description : d.note || '')}</p>
+      <div class="row">${!w ? '' : c ? (done ? '<button class="pill" id="wS">Відкрити в магазині</button>' : '<button class="pill p-lime" id="wL">🚀 Запустити</button>') : `<button class="pill p-lime" id="wL">${done ? 'Змінити рівень' : '🚀 Запустити'}</button>${done ? '<button class="pill" id="wH">Сховати від учнів</button>' : ''}`}<button class="pill" id="wN">${wipSel.costume ? 'Без костюма' : 'Одягнути костюм'}</button></div>
+      <p class="hint" style="margin-top:10px">Обирайте костюм та емоцію разом, крутіть робота мишкою. Учні не бачать нічого звідси, доки ви не запустите.</p>`;
+    if ($('#wL')) $('#wL').onclick = () => wipForm(id, c);
+    if ($('#wS')) $('#wS').onclick = () => { shopView = 'live'; itemsTab(); };
+    if ($('#wH')) $('#wH').onclick = async () => { if (!confirm(`Сховати «${d.name}»? У кого вона стоїть, робот повернеться до «Радості».`)) return; await act('admin_launch_emotion', { p_id: id, p_name: done.name, p_level: done.level, p_active: false }, 'Емоцію сховано'); wipLive = null; itemsTab(); };
+    $('#wN').onclick = () => { wipSel.costume = wipSel.costume ? '' : W.costumes[0]; wipSel.last = wipSel.costume ? 'costume' : 'emotion'; wipStage && wipStage.set(av()); info(); };
+  };
+  $$('[data-wc]').forEach(b => b.onclick = () => { wipSel = { costume: b.dataset.wc, emotion: R.COSTUMES[b.dataset.wc].info.emotion, last: 'costume' }; wipStage && wipStage.set(av()); info(); });
+  $$('[data-we]').forEach(b => b.onclick = () => { wipSel.emotion = b.dataset.we; wipSel.last = 'emotion'; wipStage && wipStage.set(av()); info(); });
+  info();
+  // мініатюри емоцій рухаються; пішли з вкладки — усе зупиняємо
+  const cv = $$('[data-we]').map(b => [$('canvas', b), b.dataset.we]), still = matchMedia('(prefers-reduced-motion: reduce)').matches; cv.forEach(([c, id]) => R.face(c, id));
+  clearInterval(wipTimer); wipTimer = setInterval(() => {
+    if (!cv[0] || !cv[0][0].isConnected) { clearInterval(wipTimer); if (wipStage && !$('#wV')) { wipStage.destroy(); wipStage = null; } return; }
+    if (still || document.hidden) return; const t = performance.now() / 1000;
+    cv.forEach(x => { const e = R.EMOTIONS[x[1]], f = Math.floor(t * (e.fps || 6)) % e.n; if (f !== x[2]) { x[2] = f; R.face(x[0], x[1], f); } });
+  }, 80);
+}
+function wipForm(id, c) {
+  const R = In4Robot, d = c ? R.COSTUMES[id] : R.EMOTIONS[id], cur = !c && (wipLive || []).find(e => e.id === id);
+  openM(`<h3>🚀 ${cur ? 'Змінити' : 'Запустити'}: ${esc(d.name)}</h3><form class="form" id="wF">
+    <label class="field">Назва<input name="n" value="${esc(cur ? cur.name : d.name)}" maxlength="40" required></label>
+    ${c ? `<label class="field">Опис<input name="d" value="${esc(d.info.description)}" maxlength="120"></label>
+      <div class="two"><label class="field">Ціна, Байтси<input name="p" type="number" min="0" value="${d.info.price}" required></label><label class="field">З рівня<input name="l" type="number" min="1" value="${d.info.level}" required></label></div>
+      <label class="field">Рідкісність<select name="r">${Object.entries(RAR).map(([k, v]) => `<option value="${k}" ${k === d.info.rarity ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <div class="chk"><label><input type="checkbox" name="a" checked>Одразу в продаж</label></div>
+      <p class="hint">Зніміть позначку, щоб спершу подарувати костюм собі на тестовий акаунт: він буде у вкладці «Магазин» вимкненим.</p>`
+    : `<label class="field" style="max-width:200px">Відкривається з рівня<input name="l" type="number" min="1" max="50" value="${cur ? cur.level : d.lvl}" required></label><p class="hint">Емоція безкоштовна й зʼявиться в учнів у вкладці «Робот».</p>`}
+    <div class="err" id="wE"></div><div class="row"><button class="pill p-lime">${cur ? 'Зберегти' : 'Запустити для учнів'}</button><button type="button" class="pill" onclick="closeM()">Скасувати</button></div></form>`);
+  $('#wF').onsubmit = async e => {
+    e.preventDefault(); const f = e.target, b = $('button', f); b.disabled = true;
+    try {
+      if (c) await act('admin_launch_costume', { p_id: id, p_name: f.n.value, p_description: f.d.value, p_price: +f.p.value, p_min_level: +f.l.value, p_rarity: f.r.value, p_active: f.a.checked });
+      else await act('admin_launch_emotion', { p_id: id, p_name: f.n.value, p_level: +f.l.value, p_active: true });
+      const on = !c || f.a.checked; closeM(); toast(cur ? 'Збережено' : on ? `«${f.n.value}» запущено 🚀` : `«${f.n.value}» додано, поки не в продажу`); wipLive = null; await refresh(); view();
+    } catch (x) { if ($('#wE')) $('#wE').textContent = x.message; b.disabled = false; }
+  };
+}
 function itemsTab() {
+  if (shopView === 'wip') return wipTab();
   const I = data.items || [];
   actions(itSel ? `<button class="pill" id="isX">Скасувати вибір</button>`
     : `${I.some(saleOn) ? '<button class="pill" id="isOff">Прибрати всі знижки</button>' : ''}<button class="pill p-pink" id="isM">🏷 Знижка на кілька</button>`);
-  $('#v').innerHTML = `<div class="tool"><span class="muted" style="font-weight:700;font-size:13px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
+  $('#v').innerHTML = `${shopTabs()}<div class="tool"><span class="muted" style="font-weight:700;font-size:13px">Змінюйте ціну, рівень і вмикайте/вимикайте товари. Вимкнений товар зникає з магазину, але в тих, хто купив, лишається.</span></div>
   ${[['Костюми та фони', I.filter(it => it.kind !== 'badge')], ['Бейджі', I.filter(it => it.kind === 'badge')]].filter(g => g[1].length).map(([gt, G]) => `<p class="sect" style="margin:18px 0 8px">${gt} · ${G.filter(i => i.active).length} у продажу</p>
   <div class="bgrid" style="grid-template-columns:repeat(auto-fill,minmax(230px,1fr))">${G.map(it => {
     const bd = it.badge_id && data.badges.find(b => b.id === it.badge_id);
@@ -905,6 +988,7 @@ function itemsTab() {
       <div class="row"><button class="pill p-blue">Зберегти</button><button type="button" class="pill ${saleOn(it) ? 'p-pink' : ''}" data-ds="${esc(it.id)}">🏷 Знижка</button><button type="button" class="pill" data-g="${esc(it.id)}">🎁</button></div>
     </form>`; }).join('')}</div>`).join('')}
   ${itSel ? `<div class="shopbar"><b>Обрано: ${itSel.size}</b><button class="pill" id="isAll">Обрати всі в продажу</button><button class="pill p-pink" id="isGo" ${itSel.size ? '' : 'disabled'}>Задати знижку →</button></div>` : ''}`;
+  bindShopTabs();
   if (itSel) {
     $('#isX').onclick = () => { itSel = null; itemsTab(); };
     $$('[data-pk]').forEach(c => c.onchange = () => { c.checked ? itSel.add(c.dataset.pk) : itSel.delete(c.dataset.pk); itemsTab(); });

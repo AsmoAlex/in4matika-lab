@@ -32,7 +32,39 @@
   };
   const BLINK = ['................', '................', '................', '................', '....##.....##...', '................', '................', '................', '................', '................'];
 
-  function faceCanvas(c, emo, blink, glow, face) {
+  /* Анімовані емоції (robot-new.js): сітка 32×20, draw(p, кадр), n кадрів, fps, still — кадр для картинок, bg — колір екрана */
+  const INK = { '#': GLOW, p: '#ff5fa2', y: '#ffc928', w: '#ffffff', g: '#7dff9a', r: '#ff4632', o: '#ff8a1c', b: '#3a7bff', v: '#b18cff', d: '#2b6f8c', k: '#0b0f16' };
+  function pen() {
+    const a = new Array(640).fill('');
+    const p = {
+      a,
+      s(x, y, c) { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < 32 && y >= 0 && y < 20) a[y * 32 + x] = c === undefined ? '#' : c; },
+      r(x, y, w, h, c) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) p.s(x + i, y + j, c); },
+      l(x0, y0, x1, y1, c, w) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * 2; w = w || 1; for (let i = 0; i <= n; i++) p.r(Math.round(x0 + (x1 - x0) * i / n), Math.round(y0 + (y1 - y0) * i / n), w, w, c); },
+      e(cx, cy, rx, ry, c) { for (let y = 0; y < 20; y++) for (let x = 0; x < 32; x++) if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1) p.s(x, y, c); },
+      m(rows, x, y, c) { rows.forEach((row, j) => [...row].forEach((ch, i) => { if (ch !== '.' && ch !== ' ') p.s(x + i, y + j, ch === '#' ? c : ch); })); }
+    };
+    return p;
+  }
+  function faceHi(c, e, f, glow) {
+    const W = 160, H = 100, s = 5, g = c.getContext('2d'), p = pen();
+    c.width = W; c.height = H;
+    e.draw(p, f);
+    g.fillStyle = SCREEN; g.fillRect(0, 0, W, H);
+    if (e.bg) { const q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, e.bg[0]); q.addColorStop(1, e.bg[1]); g.fillStyle = q; g.fillRect(0, 0, W, H); }
+    const col = Object.assign({}, INK, { '#': e.ink || glow || GLOW });
+    // дешеве світіння: мала картинка, розтягнута зі згладжуванням
+    const lo = faceHi.c || (faceHi.c = document.createElement('canvas')); lo.width = 32; lo.height = 20; const q = lo.getContext('2d');
+    p.a.forEach((ch, i) => { if (ch && ch !== 'k') { q.fillStyle = col[ch]; q.fillRect(i % 32, i >> 5, 1, 1); } });
+    g.globalAlpha = .5; g.imageSmoothingEnabled = true; g.drawImage(lo, -3, -3, W + 6, H + 6); g.globalAlpha = 1;
+    p.a.forEach((ch, i) => { if (ch) { g.fillStyle = col[ch]; g.fillRect((i % 32) * s, (i >> 5) * s, s - .6, s - .6); } });
+    g.fillStyle = 'rgba(255,255,255,.035)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1);
+    return c;
+  }
+
+  function faceCanvas(c, emo, blink, glow, face, f) {
+    const hi = !face && !blink && E[emo];
+    if (hi && hi.draw) return faceHi(c, hi, f == null ? hi.still || 0 : f, glow);
     const W = 160, H = 100, s = 10;
     c.width = W; c.height = H;
     const g = c.getContext('2d');
@@ -341,15 +373,18 @@
     });
     // тулуб-худі
     box(8, 5.2, 6, 'hoodie', 0, 4.2, 0);
-    box(8.2, .8, 6.2, 'accent', 0, 5.2, 0);
-    box(8.2, .8, 6.2, 'accent', 0, 6.6, 0);
-    box(4.6, 1.6, .5, 'hoodie', 0, 4.9, 3.1);         // кишеня-кенгуру
-    box(4.8, .3, .55, 'accent', 0, 6.5, 3.1);
+    const plain = !!(cos && cos.plain);               // plain — костюм без деталей худі
+    if (!plain) {
+      box(8.2, .8, 6.2, 'accent', 0, 5.2, 0);
+      box(8.2, .8, 6.2, 'accent', 0, 6.6, 0);
+      box(4.6, 1.6, .5, 'hoodie', 0, 4.9, 3.1);       // кишеня-кенгуру
+      box(4.8, .3, .55, 'accent', 0, 6.5, 3.1);
+    }
     // руки
     const arms = [-1, 1].map(sx => {
       const a = new T.Group(); a.position.set(sx * 4.9, 9, 0); rig.add(a);
       box(1.8, 3.8, 2.2, 'hoodie', 0, -3.8, 0, a);
-      box(1.9, .6, 2.3, 'accent', 0, -3.4, 0, a);
+      if (!plain) box(1.9, .6, 2.3, 'accent', 0, -3.4, 0, a);
       box(1.5, 1.1, 1.8, 'base', 0, -4.9, 0, a);
       return a;
     });
@@ -364,8 +399,10 @@
     const screen = new T.Mesh(new T.PlaneGeometry(7.6, 5.6),
       new T.MeshBasicMaterial({ map: tex }));
     screen.position.set(0, 4.6, 4.62); head.add(screen);
-    box(.5, 1.6, .5, 'accent', -1.6, -1.2, 4.3, head); // зав'язки капюшона
-    box(.5, 1.3, .5, 'accent', 1.6, -.9, 4.3, head);
+    if (!plain) {
+      box(.5, 1.6, .5, 'accent', -1.6, -1.2, 4.3, head); // зав'язки капюшона
+      box(.5, 1.3, .5, 'accent', 1.6, -.9, 4.3, head);
+    }
     // навушники
     if (!cos || cos.phones !== false) {
       [-1, 1].forEach(sx => {
@@ -382,6 +419,7 @@
       if (cos.fx) addFx(T, root, cos.fx, cos.fxc || '#ffffff', ticks);
     }
     const anim = cos && cos.anim;
+    let fr = null;                                      // кадр анімованої емоції
 
     return {
       root, rig, head, arms, mats, screen, tex, faceC, o,
@@ -424,20 +462,24 @@
           head.rotation.x = Math.max(0, Math.sin(t * 6)) * .16;
           arms[1].rotation.x = -2.8 + Math.sin(t * 6) * .12; arms[1].rotation.z = .25;
           arms[0].rotation.x = Math.sin(t * 3) * .15; rig.position.y = Math.max(0, Math.sin(t * 6)) * .3;
+        } else if (typeof anim === 'function') {
+          anim(t, { rig, head, arms });
         } else if (anim === 'wizard') {
           arms[0].rotation.x = Math.sin(t * 2.2) * .1; arms[1].rotation.x = -.15 + Math.sin(t * 1.3) * .05;
         } else {
           arms[0].rotation.x = Math.sin(t * 2.2) * .12; arms[1].rotation.x = -Math.sin(t * 2.2) * .12;
         }
         if (waving && anim !== 'wizard') arms[1].rotation.z = .6 + Math.sin(t * 14) * .35;
+        const e = E[this.o.emotion];
+        if (e && e.n > 1 && !cface && !this.still) { const f = Math.floor(t * (e.fps || 6)) % e.n; if (f !== fr) { fr = f; this.face(false); } }
         this.tick(t);
       },
       set(n) {
-        Object.assign(this.o, n || {});
+        Object.assign(this.o, n || {}); fr = null;
         if (!cos) ['hoodie', 'accent', 'shoes'].forEach(k => mats[k].color.set(hex(this.o[k])));
         this.face(false);
       },
-      face(blink) { faceCanvas(faceC, this.o.emotion, blink, glow, cface); tex.needsUpdate = true; }
+      face(blink) { faceCanvas(faceC, this.o.emotion, blink, glow, cface, fr); tex.needsUpdate = true; }
     };
   }
 
@@ -532,12 +574,14 @@
     if (!shared) { shared = scene(T, size, size, true); shared.bot = build(T, o); shared.sc.add(shared.bot.root); }
     shared.renderer.setPixelRatio(1); shared.renderer.setSize(size, size, false);
     if ((o.costume || null) !== shared.bot.cos) { shared.sc.remove(shared.bot.root); shared.bot = build(T, o); shared.sc.add(shared.bot.root); }
-    shared.bot.set(o); shared.bot.pose(1.15, false); frame(shared.cam, size, size, ang || .62);
+    shared.bot.still = true; shared.bot.set(o); shared.bot.pose(1.15, false); frame(shared.cam, size, size, ang || .62);
     shared.renderer.render(shared.sc, shared.cam);
     const url = shared.renderer.domElement.toDataURL('image/png');
     cache.set(key, url);
     return url;
   }
 
-  window.In4Robot = { COLORS, EMOTIONS: E, COSTUMES, mount, snapshot, needLevel, build };
+  window.In4Robot = { COLORS, EMOTIONS: E, COSTUMES, mount, snapshot, needLevel, build,
+    /* малює обличчя на canvas: для кнопок вибору емоції та попереднього перегляду */
+    face: (c, emo, f, glow) => faceCanvas(c, emo, false, glow, null, f) };
 })();
