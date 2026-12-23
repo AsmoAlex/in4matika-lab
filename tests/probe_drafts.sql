@@ -1,4 +1,0 @@
--- лише читання: структура незакінчених кодів; усі тексти, імена й числа замасковано
-do $$ begin raise exception 'DRFT %', (select string_agg(x, E'\n@@ ') from (select d.task_id || ' p' || coalesce(d.stats->>'pastes','0') || ' t' || coalesce(d.stats->>'typed','0') || ' r' || coalesce(d.stats->>'runs','0') || E' ::\n' ||
-  regexp_replace(regexp_replace(regexp_replace(d.code, '[А-Яа-яІіЇїЄєҐґ]', 'ж', 'g'), '[0-9]', '9', 'g'), '\m(?!(print|Print|input|name|Name|age|Age|str|int|sep|end|Python|python|a|b|c|p|P)\M)[A-Za-z_]+', 'zz', 'g') x
-  from public.task_drafts d join public.students s on s.id = d.student_id where not s.test_account and not exists (select 1 from public.task_done t where t.student_id = d.student_id and t.task_id = d.task_id) and (d.stats->>'runs')::int > 2 order by d.task_id) q); end $$;
