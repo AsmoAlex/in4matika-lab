@@ -324,6 +324,9 @@ button.pill:hover:not(:disabled),a.pill:hover{transform:none;box-shadow:none;fil
 /* скринька ідей */
 .idea{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px 16px;display:grid;gap:10px;margin-bottom:10px}
 .idea.new{border:2px solid var(--blue)}
+.idea .ers{margin:0;padding-left:20px;font-size:14px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}.idea details{font-weight:700;font-size:14px}.idea summary{cursor:pointer;color:var(--blue);padding:6px 0}.idea pre{margin:4px 0 0;background:#16161b;color:#fff;border-radius:10px;padding:12px;font:500 13px/1.5 "JetBrains Mono",Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto}
+.idea .lbl{font-size:13px;font-weight:700;color:#4b5268}.idea .okk{color:#1c7a3f!important}
+.burger{position:relative}.burger .cnt{position:absolute;right:-5px;top:-5px;background:var(--pink);color:#16161b;font:800 11px/18px Manrope,sans-serif;min-width:18px;border-radius:99px;padding:0 4px;box-sizing:border-box}
 .idea .h1{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;font-weight:800}.idea .h1 span{font-weight:600;font-size:13px;color:#4b5268}
 .idea p{font-size:15px;font-weight:500;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .idea .pics{display:flex;gap:8px;flex-wrap:wrap}.idea .pics button{width:110px;height:110px;border-radius:10px;overflow:hidden;background:var(--soft)}.idea .pics img{width:100%;height:100%;object-fit:cover;display:block}
@@ -435,7 +438,7 @@ function shell() {
   $('#scrim').onclick = () => nav(false);
   $('#nav').onclick = e => { const a = e.target.closest('[data-t]'); if (!a) return; e.preventDefault(); nav(false); go(a.dataset.t); };
   $('#lo').onclick = async () => { try { await rpc('admin_logout', { p_token: token }); } catch {} token = null; store.set(TK, null); gate(false); };
-  view(); ideasCount();
+  view(); ideasCount(); problemsCount(); clearInterval(window._pbT); window._pbT = setInterval(() => { if (token && document.visibilityState === 'visible') problemsCount(); }, 60000);
 }
 function go(t) { if (!MODULES.find(m => m.id === t)) return; tab = t; store.set('in4.admin.tab', t); history.replaceState(null, '', '#' + t); scrollTo(0, 0); view(); }
 function view() {
@@ -443,7 +446,7 @@ function view() {
   $$('#nav [data-t]').forEach(b => b.dataset.t === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('#ttl').innerHTML = `<span class="crumb">${esc(m.group)}</span>${esc(m.label)}`;
   $('#acts').innerHTML = '';
-  document.title = m.label + ' — in4 адмінка';
+  document.title = (pbNew ? `(${pbNew}) ` : '') + m.label + ' — in4 адмінка';
   m.render();
   selUI();
 }
@@ -1550,12 +1553,55 @@ function ideasDraw() {
   });
 }
 
+/* ---------- проблеми учнів: повідомлення й журнал труднощів ---------- */
+const PSTS = [['new', 'Нове'], ['read', 'Прочитано'], ['done', 'Вирішено']];
+let PBS = [], pbF = 'msg', pbNew = 0, pbLast = null;
+function navRedraw() {
+  const n = $('#nav'); if (n) { n.innerHTML = navHTML(); $$('[data-t]', n).forEach(b => b.dataset.t === tab && b.setAttribute('aria-current', 'page')); }
+  const b = $('#burger'); if (b) { b.innerHTML = '☰' + (pbNew ? `<span class="cnt">${pbNew}</span>` : ''); b.setAttribute('aria-label', pbNew ? `Меню, нових повідомлень про проблеми: ${pbNew}` : 'Меню'); }
+  document.title = document.title.replace(/^\(\d+\) /, ''); if (pbNew) document.title = `(${pbNew}) ` + document.title;
+}
+async function problemsCount() {
+  let r; try { r = await rpc('admin_problems_new', { p_token: token }); } catch { return; }
+  const fresh = r.last && r.last !== pbLast && r.n > 0; pbLast = r.last; pbNew = r.n; navRedraw();
+  if (!fresh) return;
+  if (tab === 'pb') { if (!$('.idea details[open]')) problemsTab(true); } else toast(`🆘 ${r.who}: ${r.title || 'проблема із завданням'}`, 6000);
+}
+async function problemsTab(quiet) {
+  if (quiet !== true) $('#v').innerHTML = '<div style="display:grid;place-items:center;padding:40px"><span class="spin"></span></div>';
+  try { PBS = await rpc('admin_problems', { p_token: token }); }
+  catch (e) { if (e.hint === 'auth') { token = null; store.set(TK, null); return gate(false); } return $('#v').innerHTML = `<div class="card err">${esc(e.message)}</div>`; }
+  if (tab === 'pb') problemsDraw();
+}
+const PF = { msg: ['Повідомлення', x => x.sent_at && x.status !== 'done'], log: ['Журнал', x => !x.sent_at && x.status !== 'done'], done: ['Вирішені', x => x.status === 'done'] };
+function problemsDraw() {
+  const L = PBS.filter(PF[pbF][1]);
+  $('#v').innerHTML = `<div class="segc" style="margin-bottom:10px">${Object.entries(PF).map(([k, [t, f]]) => `<button type="button" data-f="${k}" aria-pressed="${pbF === k}">${t} ${PBS.filter(f).length}</button>`).join('')}</div>
+    <p class="lbl" style="font-size:14px;font-weight:600;color:#4b5268;margin:0 0 14px">${{ msg: 'Учень сам натиснув «Повідомити вчителю».', log: 'Учень багато разів помилився, але не написав. Записується саме, без сповіщення.', done: 'Записи, які ви позначили вирішеними.' }[pbF]}</p>
+    ${L.map(x => `<article class="idea ${x.sent_at && x.status === 'new' ? 'new' : ''}" data-id="${esc(x.id)}"><div class="h1">${esc(x.student)}<span>${esc(x.class)}${x.nickname ? ' · @' + esc(x.nickname) : ''}${x.test ? ' · тестовий' : ''}</span><span>${when(x.at)}</span></div>
+      <div class="lbl" style="font-size:15px;color:#16161b">${/^[A-Za-z0-9_][\w./#-]*$/.test(x.page) ? `<a href="${esc(IN4.lessons.replace(/\/?$/, '/') + x.page)}" target="_blank" rel="noopener">${esc(x.title || x.item)}</a>` : esc(x.title || x.item)}</div>
+      ${x.comment ? `<p>${esc(x.comment)}</p>` : x.sent_at ? '<p style="color:#4b5268">Без коментаря</p>' : ''}
+      <div class="lbl">Невдалих спроб: ${x.fails}${x.device ? ' · ' + esc(PDEV[x.device.split(':')[0]] || '') + ' ' + esc(x.device.split(':')[1] || '') : ''}${x.solved_at ? ` · <span class="okk">✓ згодом вийшло, ${when(x.solved_at)}</span>` : ''}</div>
+      ${x.errors.length ? `<div><div class="lbl">Останні помилки</div><ul class="ers">${x.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></div>` : ''}
+      ${x.code ? `<details><summary>Код учня</summary><pre>${esc(x.code)}</pre></details>` : ''}
+      <div class="row"><div class="segc">${PSTS.filter(([k]) => x.sent_at || k !== 'read').map(([k, t]) => `<button type="button" data-s="${k}" aria-pressed="${x.status === k}">${!x.sent_at && k === 'new' ? 'Відкрито' : t}</button>`).join('')}</div><span style="flex:1"></span><button class="pill danger" data-del>Видалити</button></div></article>`).join('')
+      || `<div class="card empty-st"><b>${{ msg: 'Нових повідомлень немає', log: 'Журнал порожній', done: 'Вирішених ще немає' }[pbF]}</b>${pbF === 'msg' ? 'Кнопка з’являється в учня після кількох невдалих спроб поспіль.' : ''}</div>`}`;
+  $$('[data-f]').forEach(b => b.onclick = () => { pbF = b.dataset.f; problemsDraw(); });
+  $$('.idea').forEach(el => {
+    const x = PBS.find(i => i.id === el.dataset.id);
+    $$('[data-s]', el).forEach(b => b.onclick = async () => { if (x.status === b.dataset.s) return; try { await act('admin_problem_set', { p_id: x.id, p_status: b.dataset.s }, 'Статус змінено'); x.status = b.dataset.s; problemsDraw(); problemsCount(); } catch {} });
+    $('[data-del]', el).onclick = async () => { if (!confirm(`Видалити запис від ${x.student}? Повернути його не можна.`)) return; try { await act('admin_problem_delete', { p_id: x.id }, 'Видалено'); PBS = PBS.filter(i => i !== x); problemsDraw(); problemsCount(); } catch {} };
+  });
+}
+const PDEV = { phone: 'Телефон', tablet: 'Планшет', desktop: 'Комп’ютер' };
+
 /* ---------- розділи адмінки (новий розділ = ще один registerModule) ---------- */
 registerModule({ id: 'st', group: 'Клас', icon: '👥', label: 'Учні', render: students });
 registerModule({ id: 'tk', group: 'Навчання', icon: '📚', label: 'Уроки й завдання', render: tasksTab });
 registerModule({ id: 'bd', group: 'Нагороди', icon: '🏅', label: 'Бейджі', render: badges });
 registerModule({ id: 'it', group: 'Нагороди', icon: '🛍️', label: 'Магазин', render: itemsTab });
 registerModule({ id: 'nw', group: 'Комунікація', icon: '📣', label: 'Сповіщення', render: newsTab });
+registerModule({ id: 'pb', group: 'Комунікація', icon: '🆘', label: 'Проблеми учнів', render: problemsTab, count: () => pbNew });
 registerModule({ id: 'id', group: 'Комунікація', icon: '💡', label: 'Ідеї учнів', render: ideasTab, count: () => idNew });
 registerModule({ id: 'an', group: 'Дані', icon: '📊', label: 'Аналітика', render: () => analytics(true) });
 registerModule({ id: 'lg', group: 'Дані', icon: '🧾', label: 'Журнал', render: ledger });
