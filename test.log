@@ -1,0 +1,151 @@
+event: push  commit: 31bbaf9  time: 2026-12-25T22:37:09Z
+=== tests/security.sql
+Target: project fdsqpjgaeczjvuyhtczk
+Confirmed by --yes: Run a SQL statement on project fdsqpjgaeczjvuyhtczk
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: БЕЗПЕКА (скасовано):\nвхід заблокованого: Акаунт тимчасово заблоковано. Звернись до вчителя.\nучень → адмінка: Потрібен вхід адміністратора.\nучень → нагорода собі: Потрібен вхід адміністратора.\n_award для anon: permission denied for function _award\nstudents напряму: permission denied for table students\nsessions напряму: permission denied for table sessions\nadmins напряму: permission denied for table admins\n\nCONTEXT:  PL/pgSQL function inline_code_block line 26 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage1.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: Такий нікнейм уже зайнятий. Спробуй інший.\nCONTEXT:  PL/pgSQL function student_set_nickname(text,text) line 14 at RAISE\nPL/pgSQL function inline_code_block line 38 at assignment\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage10.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 10 (скасовано):\nучень: total=30 practice=30 outside=30 days=1\nтестовий у звіті: false\nslots=[{\"dow\": 1, \"end\": \"08:45\", \"class\": \"CI-7\", \"start\": \"08:00\"}] daily=8\noverview test flag: true\nучень → аналітика: Потрібен вхід адміністратора.\n\nCONTEXT:  PL/pgSQL function inline_code_block line 26 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage11.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 11 (скасовано):\nучень: gender=f phone=30 shop_opens=1 taps=1\nзавдання: [{\"ms\": 9000, \"len\": 8, \"runs\": 2, \"task\": \"pr17-1\", \"tries\": 0, \"typed\": 8, \"done_at\": \"2026-12-25T22:37:17.068194+00:00\", \"in_lesson\": false, \"started_at\": \"2026-12-25T22:37:17.068194+00:00\"}]\nмагазин king: {\"item\": \"costume-king\", \"kind\": \"costume\", \"name\": \"Король класу\", \"seen\": 15, \"taps\": 0, \"worn\": 0, \"price\": 600, \"wants\": 1, \"bought\": 0, \"rarity\": \"legend\", \"buy_opens\": 0, \"min_level\": 4, \"want_students\": 1}\nпристрої: [{\"sec\": 3473, \"class\": \"7Б\", \"device\": \"desktop:Linux\", \"students\": 2}, {\"sec\": 19693, \"class\": \"7А\", \"device\": \"desktop:Windows\", \"students\": 6}, {\"sec\": 3432, \"class\": \"7Б\", \"device\": \"desktop:Windows\", \"students\": 2}, {\"sec\": 29978, \"class\": \"7В\", \"device\": \"desktop:Windows\", \"students\": 9}, {\"sec\": 443, \"class\": \"7А\", \"device\": \"phone:And
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage12.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 12 (скасовано):\nстан: [{\"id\": \"urok1\", \"url\": \"urok-01.html\", \"kind\": \"lesson\", \"open\": true, \"title\": \"Урок 1 · Привіт, Python!\"}, {\"id\": \"pr17\", \"url\": \"praktychna-17.html\", \"kind\": \"practice\", \"open\": true, \"title\": \"Урок 2 · Практична №17\"}, {\"id\": \"lab1\", \"url\": \"laboratoria-01.html\", \"kind\": \"lab\", \"open\": true, \"title\": \"Урок 3 · Лабораторія 1.0\"}, {\"id\": \"urok3\", \"url\": \"urok-03.html\", \"kind\": \"lesson\", \"open\": false, \"title\": \"Урок 4 · Введення даних і арифметика\"}, {\"id\": \"boss1\", \"url\": \"boss-01.html\", \"kind\": \"boss\", \"open\": false, \"title\": \"Урок 5 · Бос №1 – Краб-404\"}, {\"id\": \"urok4\", \"url\": \"urok-04.html\", \"kind\": \"lesson\", \"open\": false, \"title\": \"Урок 6 · Модулі math і random\"}, {\"id\": \"pr18\", \"url\": \"praktychna-18.html\", \"kind\": \"practice\", \"open\": false, \"title\": \"Урок 7 · Практична №18\"}]\nзакрито: Цей урок п
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage14.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 14 (скасовано):\nігри уроку 1: [{\"id\": \"g1-burger\", \"xp\": 10, \"best\": null, \"coins\": 5, \"stars\": null, \"bonus3\": 5}, {\"id\": \"g1-robot\", \"xp\": 15, \"best\": null, \"coins\": 5, \"stars\": null, \"bonus3\": 5}] відкрито=true\nбутерброд 3★: +10xp +10Б\nробот 1★: +15xp +5Б\n\nCONTEXT:  PL/pgSQL function inline_code_block line 18 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage15.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 15 (скасовано):\nдизайн є: true art=custom\nта сама версія без даних: true\nпогане зображення: Зображення має бути PNG, JPEG або WebP.\nбез дизайну art=null\nчернетка прихована: false\nпоп-ап після публікації: Новий дроп стрічка=2\nпісля перегляду поп-ап: Святковий розпродаж -50%\nпублічно: 2 / сторінка: Новий дроп\nстатистика: 1 бачили, 1 відкрили\nпоказати знову: Новий дроп\nзнято: публічно 1\nучень → адмінка: Потрібен вхід адміністратора.\n\nCONTEXT:  PL/pgSQL function inline_code_block line 42 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage16.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 16 (скасовано):\nу магазині: Бейдж «Тест-магазин» ціна=70 art=custom\nпісля перейменування: Бейдж «Нова назва»\nкупив: coins=435 має бейдж=true\nзнято з продажу, у магазині: 0, у учня лишився=true\n\nCONTEXT:  PL/pgSQL function inline_code_block line 23 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage17.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 17 (скасовано):\nтовари: costume-frog, badge-ghost\nзнижка на 2 товари: 2\nкостюм: ціна=90 стара=120 -25%\nсписано: 90\nзнижку прибрано: ціна=70 стара=-\n95%: Знижка має бути від 0 до 90%.\n\nCONTEXT:  PL/pgSQL function inline_code_block line 26 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage18.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 18 (скасовано):\nшапка: рівень=1 Б=5\n1-ша: +10 XP +5 Б, лишилось 2\n2-га: +0 XP, лишилось 1\nsvg: Це фото не підходить. Спробуй інше.\n4-та: Сьогодні ти вже надіслав 3 пропозиції. Повертайся завтра!\nфото: 2, у скриньці ≥3: true\nстатус: plan\nучень → скринька: Потрібен вхід адміністратора.\nучень → експорт: Потрібен вхід адміністратора.\nрейтинг з Байтсами: 10\nперегляд товару: 1/1\nднів у динаміці: 1\nекспорт без імен: true\nлабораторія: lab true\n\nCONTEXT:  PL/pgSQL function inline_code_block line 34 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage19.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \nуроки: Урок 1 · Привіт, Python! | Урок 2 · Практична №17 | Урок 3 · Лабораторія 1.0 | Урок 4 · Введення даних і арифметика | Урок 5 · Бос №1 – Краб-404 | Урок 6 · Модулі math і random | Урок 7 · Практична №18\nлабораторія закрита: false\nзвичайний у журналі: true\nтестовий у журналі: false\nісторія в картці тестового: true\nвиконань менше на: 1\nCONTEXT:  PL/pgSQL function inline_code_block line 18 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage2.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: МАГАЗИН (скасовано):\nтоварів: 51\nбез грошей: Не вистачає Байтсів: потрібно 120, у тебе 5.\nкупив жабеня: coins=35 items=[\"costume-frog\"]\nвдруге: У тебе вже є «Робожаб».\nрівень: «Король класу» відкривається з 4 рівня.\nаватар: {\"shoes\": \"black\", \"accent\": \"white\", \"hoodie\": \"orange\", \"costume\": \"costume-frog\", \"emotion\": \"love\"}\nзакритий колір: Цей колір відкриється на 8 рівні.\nзакрита емоція: Ця емоція відкриється на 10 рівні.\nне куплений костюм: Спершу купи цей костюм у магазині.\nподарунок: 1\nпісля вимкнення ніндзя в магазині: 50\nзабрали жабеня: items=[\"costume-king\"] costume=null\nрейтинг має аватар: true\nадмінка товарів: 53\n\nCONTEXT:  PL/pgSQL function inline_code_block line 37 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage20.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \nлабораторія зараз відкрита: true\nзакрито: Цей урок поки що закритий вчителем.\nзакрито: Цей урок поки що закритий вчителем.\nтаблиця призів закрита\nбейдж після 7 призів: false\nповторно claw-1: +0 XP\nбейдж після 8-го: true\nбейдж удруге: false\nстан: Санта стежить, є=true, призів=8, зірки={\"lab-bird\": 3, \"lab-claw\": 3, \"lab-catch\": 3, \"lab-santa\": 3}\nразом: +250 XP, +75 Байтсів\nCONTEXT:  PL/pgSQL function inline_code_block line 25 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage21.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1: зараховано true\n2: Код правильний, але більша його частина з’явилася одним шматком. Зітри цю частину, набери її з клавіатури й запусти ще раз — нагорода зарахується.\n3: Код правильний, але більша його частина з’явилася одним шматком. Зітри цю частину, набери її з клавіатури й запусти ще раз — нагорода зарахується.\n4: зараховано true\n\nCONTEXT:  PL/pgSQL function inline_code_block line 11 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage22.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 журнал без сповіщення: true\n2 сповіщення: true, той самий запис: true, коментар true, спроб 7, чужу адресу відкинуто true\n3 пауза між повідомленнями: true\n4 вийшло згодом: true\n5 після «Вирішено» новий запис: true\n6 учень не бачить журналу: true\n7 таблиця закрита: true\nCONTEXT:  PL/pgSQL function inline_code_block line 22 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage23.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 незапущену не дає: true\n2 запущену дає: true, у списку: true\n3 рівень перевіряється: true\n4 сховали: true, робот: happy\n5 костюм у магазині: true\n6 двічі не запускається: true\n7 учень не може запускати: true\n8 таблиця закрита: true\nCONTEXT:  PL/pgSQL function inline_code_block line 21 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage25.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 почата гра: true\n2 пройдена, невдачі після успіху не рахуються: true\n3 чернетка = почате завдання: true\n4 тестового немає: true, вигаданого немає: true\n5 завдань та ігор у списку: 33, відкрив урок: true\n6 торішній період порожній: true\n7 учень не бачить аналітики: true\n8 таблиця закрита: true\nCONTEXT:  PL/pgSQL function inline_code_block line 28 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage26.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 обидві покупки: true, бейдж: true, забраний і знятий костюм: true\n2 тестового немає: true\n3 разом покупок: 9, з них бейджів 6, речей 3, без товару 0\n4 учень не бачить: true\nCONTEXT:  PL/pgSQL function inline_code_block line 17 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage27.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 двоє, тестового немає: true\n2 перший онлайн, другий ні: true\n3 дії: сторінка true, код true, магазин true, код у списку не видно: true\n4 один учень із кодом: true\n5 учень не бачить: true\n6 усі класи: учнів 8, мс 9, байтів 5500\nCONTEXT:  PL/pgSQL function inline_code_block line 23 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage28.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 збережено, повтори прибрано, порядок: true\n2 у списку вчителя: true\n3 учень у своєму кабінеті цього не бачить: true\n4 учень не читає: true\n5 учень не пише: true\n6 чужий діапазон відхилено: true\n7 таблиця закрита: true\n8 порожня характеристика видаляється: true\nCONTEXT:  PL/pgSQL function inline_code_block line 17 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage29.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n0 вручень у базі: 5, учнів: 5\n1 бейдж за перший вхід не вручення: true\n2 вручення з коментарем: true\n3 інший учень його не бачить: true\n4 інший учень його не гасить: true\n5 після відкриття більше не показуємо: true\n6 повторна видача нічого не робить: true\n7 подарований товар-бейдж теж скринею, без службового тексту: true\n8 без входу закрито: true\n\nCONTEXT:  PL/pgSQL function inline_code_block line 26 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage3.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: Цього товару вже немає в магазині.\nCONTEXT:  PL/pgSQL function shop_buy(text,text) line 6 at RAISE\nPL/pgSQL function inline_code_block line 20 at assignment\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage30.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 учитель бачить код: true\n2 учень не читає: true\n3 без входу закрито: true\n\nCONTEXT:  PL/pgSQL function inline_code_block line 13 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage31.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: \n1 без повідомлення вчителя чату немає: true\n2 учень не може почати: true\n3 один чат, два нових: true\n4 інший учень не бачить: true\n5 у чужий чат не пише: true\n6 прочитано, старе не повторюється: true\n7 вчитель бачить відповідь: true\n8 переписка: true\n9 довге обрізано до 500: true, обмеження частоти: true\n10 закрито для учня: true\n11 нова розмова без старої: true\n12 учень не читає чати вчителя: true\n13 таблиця закрита: true\n\nCONTEXT:  PL/pgSQL function inline_code_block line 32 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage4.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 4 (скасовано):\nнекуплений фон: Спершу купи цей фон у магазині.\nкупив фон, coins=305 items=[\"bg-winter\"]\nфон: bg-winter\nпісля зміни кольорів фон лишився: bg-winter\nфон як костюм: Спершу купи цей костюм у магазині.\nрейтинг bg: bg-winter\nзнято: null\nфонів у магазині: 5\n\nCONTEXT:  PL/pgSQL function inline_code_block line 26 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage5.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 5 (скасовано):\nдо: перший=HideMe rank=1\nпісля: у рейтингу 32→31, перший=Goose rank=null\nв адмінці hidden=true\nучень → приховування: Потрібен вхід адміністратора.\n\nCONTEXT:  PL/pgSQL function inline_code_block line 20 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage6.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 6 (скасовано):\ncostume-frog=120/L1/common, costume-king=600/L4/legend, costume-wizard=650/L4/legend, costume-kawaii=240/L2/rare, costume-rock=300/L3/rare, costume-kpop=360/L3/epic, badge-ghost=70/L1/rare, bg-winter=200/L1/rare\nCONTEXT:  PL/pgSQL function inline_code_block line 5 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage7.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 7 (скасовано):\nзавдань=9 xp0=10 coins0=5\nвставка: Код правильний, але більша його частина з’явилася одним шматком. Зітри цю частину, набери її з клавіатури й запусти ще раз — нагорода зарахується.\nшвидко: Код правильний, але більша його частина з’явилася одним шматком. Зітри цю частину, набери її з клавіатури й запусти ще раз — нагорода зарахується.\nок: awarded=true +20xp +10Б lvl 1→1 badge=true coins=15\nповтор: awarded=false already=true coins=15\nпауза: Не так швидко 🙂 Спробуй ще раз за мить.\ndone=1 журнал=151\nучень → журнал: Потрібен вхід адміністратора.\n\nCONTEXT:  PL/pgSQL function inline_code_block line 25 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage8.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 8 (скасовано):\nсвій: code=a = 5/b = 7/c = 6 stats={\"ms\": 6000, \"runs\": 0, \"tries\": 0, \"typed\": 14, \"pastes\": 0} saved=true\nінший учень бачить: code=null\nбез входу: Сесія завершилась. Увійди ще раз.\nнеіснуюче: Такого завдання немає.\n\nCONTEXT:  PL/pgSQL function inline_code_block line 22 at RAISE\n"}
+Try rerunning the command with --debug to troubleshoot the error.
+=== tests/stage9.sql
+Target: project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+Confirmed by --yes: Run a SQL statement on project in4-lab (fdsqpjgaeczjvuyhtczk) · production
+unexpected status 400: {"message":"Failed to run sql query: ERROR:  P0001: ЕТАП 9 (скасовано):\nстан: [{\"id\": \"urok1\", \"url\": \"urok-01.html\", \"kind\": \"lesson\", \"open\": true, \"title\": \"Урок 1 · Привіт, Python!\"}, {\"id\": \"pr17\", \"url\": \"praktychna-17.html\", \"kind\": \"practice\", \"open\": true, \"title\": \"Урок 2 · Практична №17\"}, {\"id\": \"lab1\", \"url\": \"laboratoria-01.html\", \"kind\": \"lab\", \"open\": true, \"title\": \"Урок 3 · Лабораторія 1.0\"}, {\"id\": \"urok3\", \"url\": \"urok-03.html\", \"kind\": \"lesson\", \"open\": false, \"title\": \"Урок 4 · Введення даних і арифметика\"}, {\"id\": \"boss1\", \"url\": \"boss-01.html\", \"kind\": \"boss\", \"open\": false, \"title\": \"Урок 5 · Бос №1 – Краб-404\"}, {\"id\": \"urok4\", \"url\": \"urok-04.html\", \"kind\": \"lesson\", \"open\": false, \"title\": \"Урок 6 · Модулі math і random\"}, {\"id\": \"pr18\", \"url\": \"praktychna-18.html\", \"kind\": \"practice\", \"open\": false, \"title\": \"Урок 7 · Практична №18\"}]\nзакрито: lesson_open
+Try rerunning the command with --debug to troubleshoot the error.
