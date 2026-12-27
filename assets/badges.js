@@ -156,9 +156,13 @@
   }
   function remember(id, d) { if (id) { if (d) DEF[id] = d; else delete DEF[id]; } }
 
+  /* бейдж за Краба-404: той самий малюнок, що й у boss/src/main.js */
+  const CRAB = `<g transform="scale(.5)"><g stroke="#16161b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M100 194c-52 0-84-30-84-72 0-24 11-38 21-52 3 11 8 16 14 18-3-25 7-45 25-58-1 14 4 22 11 27 2-20 9-36 23-49 1 22 12 32 24 45 5-6 7-13 6-21 18 14 27 33 24 56 6-3 10-9 12-16 8 13 12 28 12 48 0 44-34 74-88 74z" fill="#ff5a14"/><path d="M100 188c-42 0-68-24-68-58 0-16 6-27 13-36 4 9 9 12 15 13-2-18 5-32 17-42 1 11 6 17 13 20 2-13 7-23 15-31 3 16 12 23 20 33 5-4 7-9 8-15 11 11 15 24 13 38 5-2 8-6 10-11 6 9 9 19 9 31 0 35-26 58-65 58z" fill="#ffc928" stroke="none"/><path d="M150 128l40-22c7-4 13 6 6 10l-40 24z" fill="#3b4052"/><ellipse cx="96" cy="136" rx="70" ry="40" fill="#23262f"/><ellipse cx="96" cy="131" rx="60" ry="31" fill="#4a5064" stroke-width="4"/><path d="M58 140l-16 7M62 149l-13 11M134 140l16 7M130 149l13 11" fill="none" stroke-width="8"/><path d="M52 112c-19 0-29-15-25-32 7 7 12 7 16 4-4-8-2-16 4-22 14 9 19 27 9 44z" fill="#e0232e"/><path d="M140 112c19 0 29-15 25-32-7 7-12 7-16 4 4-8 2-16-4-22-14 9-19 27-9 44z" fill="#e0232e"/><path d="M48 130c0-26 20-41 48-41s48 15 48 41c0 16-20 26-48 26s-48-10-48-26z" fill="#e0232e"/><path d="M80 91V78M112 91V78" fill="none"/><circle cx="80" cy="72" r="11" fill="#fff"/><circle cx="112" cy="72" r="11" fill="#fff"/><path d="M75 67l10 10m0-10-10 10M107 67l10 10m0-10-10 10" stroke-width="4"/><path d="M83 134c4-8 22-8 26 0" fill="none" stroke-width="5"/></g><path d="M62 112c6-9 16-14 27-15" fill="none" stroke="#ff8f7a" stroke-width="6" stroke-linecap="round"/><path d="M70 120l12 12M90 108l14 14M112 108l12 12" stroke="#7d0d16" stroke-width="5" stroke-linecap="round" opacity=".75"/><g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M60 52c-6-8 6-12 0-20M132 50c-6-8 6-12 0-20"/></g><path d="M44 168h112l-9 24H53z" fill="#d3f75b" stroke="#16161b" stroke-width="6" stroke-linejoin="round"/><text x="100" y="186" text-anchor="middle" font-family="Unbounded,Arial Black,sans-serif" font-weight="900" font-size="15" fill="#16161b">БОС №1</text></g>`;
+
   function svg(b, size) {
     size = size || 64;
     const a = b.art || '';
+    if (a === 'boss-crab') return wrap(size, b.name, '', CRAB);
     if (a === 'custom' || b.design) {
       const d = b.design || DEF[b.id];
       if (d) return design(d, size, b.name);
