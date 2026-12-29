@@ -1,0 +1,41 @@
+-- Етап 34: «уроку немає» і розклад на окремий день. Відкочується.
+do $$
+declare aid uuid; adm text; r text := E'\n'; j jsonb; bid bigint; k text;
+begin
+  r := r || '0 розклад 29.12 і 31.12: ' || (select string_agg(to_char(day, 'DD.MM') || ' ' || class_label || ' ' || to_char(t_start, 'HH24:MI') || '-' || to_char(t_end, 'HH24:MI'), ', ' order by day, t_start) from public.lesson_days) || E'\n';
+  r := r || '0 перерви: ' || coalesce((select string_agg(to_char(start_at at time zone 'Europe/Kyiv', 'DD.MM HH24:MI') || '-' || coalesce(to_char(end_at at time zone 'Europe/Kyiv', 'HH24:MI'), 'триває') || ' ' || reason, ', ') from public.lesson_breaks), 'немає') || E'\n';
+  insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
+  adm := public._new_token(); insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
+  delete from public.lesson_breaks; delete from public.lesson_days; delete from public.lesson_slots;
+  insert into public.lesson_slots (class_label, dow, t_start, t_end) values ('7А', 2, '15:25', '16:05');
+  set local role anon;
+  begin perform public.admin_day('нема'); r := r || E'1 ПОМИЛКА: без входу\n'; exception when others then r := r || E'1 без входу: відхилено\n'; end;
+  j := public.admin_save_day(adm, '2026-12-29', '[{"class":"7A","start":"12:45","end":"13:15"}]');
+  reset role;
+  r := r || '2 скорочений день: ' || (public._in_lesson('7А', '2026-12-29 12:50+02') and not public._in_lesson('7А', '2026-12-29 15:30+02') and public._in_lesson('7А', '2026-12-22 15:30+02')) || E'\n';
+  set local role anon;
+  j := public.admin_break_save(adm, null, '2026-12-29 12:45', '2026-12-29 13:00', 'Тривога'); bid := (j->'breaks'->0->>'id')::bigint;
+  reset role;
+  r := r || '3 під час тривоги не урок, після — урок: ' || (not public._in_lesson('7А', '2026-12-29 12:50+02') and public._in_lesson('7А', '2026-12-29 13:05+02')) || E'\n';
+  set local role anon;
+  j := public.admin_break_save(adm, bid, '2026-12-29 12:45', null, 'Тривога');
+  reset role;
+  r := r || '4 незавершена діє лише до кінця дня: ' || (not public._in_lesson('7А', '2026-12-29 13:10+02') and public._in_lesson('7А', '2027-01-05 15:30+02')) || E'\n';
+  set local role anon;
+  j := public.admin_break_save(adm, null, '2027-01-01 00:00', '2027-01-19 00:00', 'Канікули');
+  reset role;
+  r := r || '5 кілька днів: ' || (not public._in_lesson('7А', '2027-01-05 15:30+02') and public._in_lesson('7А', '2027-01-19 15:30+02')) || E'\n';
+  set local role anon;
+  begin perform public.admin_break_save(adm, null, '2026-12-29 13:00', '2026-12-29 12:00', 'x'); r := r || E'6 ПОМИЛКА: кінець раніше початку\n'; exception when others then r := r || E'6 кінець раніше початку: відхилено\n'; end;
+  j := public.admin_break_delete(adm, bid);
+  j := public.admin_break(adm, true, 'Світло'); r := r || '7 увімкнено: ' || (j->'open'->>'reason' = 'Світло') || E'\n';
+  j := public.admin_break(adm, true, 'Тривога'); r := r || '8 двічі не дублюється: ' || ((select count(*) from jsonb_array_elements(j->'breaks') x where (x->>'open')::boolean) = 1) || E'\n';
+  reset role; update public.lesson_breaks set start_at = now() - interval '10 minutes' where end_at is null; set local role anon;
+  j := public.admin_break(adm, false); r := r || '9 вимкнено, запис лишився: ' || (j->'open' = 'null'::jsonb and exists (select 1 from jsonb_array_elements(j->'breaks') x where x->>'reason' = 'Світло')) || E'\n';
+  j := public.admin_save_day(adm, '2026-12-29', '[]');
+  reset role;
+  r := r || '10 день знову звичайний: ' || public._in_lesson('7А', '2026-12-29 15:30+02') || E'\n';
+  set local role anon;
+  perform public.admin_analytics(adm, null, null); perform public.admin_insights(adm); perform public.admin_items(adm); r := r || E'11 звіти працюють\n';
+  raise exception '%', r;
+end $$;
