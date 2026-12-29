@@ -5,6 +5,8 @@ begin
   r := r || '0 джерело: ' || (select string_agg(id || ' ' || coalesce(to_char(last_ok at time zone 'Europe/Kyiv', 'DD.MM HH24:MI:SS'), 'ще ні') || coalesce(' помилка ' || last_error, ''), '; ' order by id) from public.air_regions) || E'\n';
   r := r || '0 тривог у базі: ' || (select coalesce(string_agg(region_id || ': ' || n, ', '), '0') from (select region_id, count(*) n from public.air_alarms group by 1 order by 1) x)
          || '; остання: ' || coalesce((select to_char(start_at at time zone 'Europe/Kyiv', 'DD.MM HH24:MI:SS') || '-' || coalesce(to_char(end_at at time zone 'Europe/Kyiv', 'HH24:MI:SS'), 'триває') from public.air_alarms order by start_at desc limit 1), 'немає') || E'\n';
+  r := r || '0 зараз: тривога ' || exists (select 1 from public.air_alarms a where a.end_at is null and now() < public._air_end(a)) || ', ручних позначок ' || (select count(*) from public.lesson_breaks)
+         || ', 29.12 о 12:50 урок 7А: ' || public._in_lesson('7А', '2026-12-29 12:50+02') || ', 24.12 о 12:20: ' || public._in_lesson('7А', '2026-12-24 12:20+02') || E'\n';
   insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
   adm := public._new_token(); insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
   insert into public.air_regions (id, title) values (104, 'тест'), (18, 'тест'); delete from public.air_alarms; delete from public.lesson_breaks; delete from public.lesson_days; delete from public.lesson_slots;
