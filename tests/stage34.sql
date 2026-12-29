@@ -6,7 +6,7 @@ begin
   r := r || '0 перерви: ' || coalesce((select string_agg(to_char(start_at at time zone 'Europe/Kyiv', 'DD.MM HH24:MI') || '-' || coalesce(to_char(end_at at time zone 'Europe/Kyiv', 'HH24:MI'), 'триває') || ' ' || reason, ', ') from public.lesson_breaks), 'немає') || E'\n';
   insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
   adm := public._new_token(); insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
-  delete from public.lesson_breaks; delete from public.lesson_days; delete from public.lesson_slots;
+  delete from public.air_alarms; delete from public.lesson_breaks; delete from public.lesson_days; delete from public.lesson_slots;
   insert into public.lesson_slots (class_label, dow, t_start, t_end) values ('7А', 2, '15:25', '16:05');
   set local role anon;
   begin perform public.admin_day('нема'); r := r || E'1 ПОМИЛКА: без входу\n'; exception when others then r := r || E'1 без входу: відхилено\n'; end;
