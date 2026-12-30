@@ -286,12 +286,44 @@
     return { root, tick(t) { neck.rotation.z = Math.sin(t * 2.1) * .07; neck.rotation.x = Math.sin(t * 1.5) * .05; head.rotation.z = Math.sin(t * 3.2) * .09; head.rotation.y = Math.sin(t * 1.1) * .15; } };
   }
 
+  /* ================= 6. СМАЙЛ: звичайний жовтий смайлик з ручками й ніжками ================= */
+  function smile() {
+    const root = new T.Group(), body = new T.Group(); root.add(body);
+    const R = 4.1, ball = new T.Group(); ball.position.y = 5.3; body.add(ball);
+    add(ball, S(R, 64, 48), M('#ffd21f', { roughness: .32 }), [0, 0, 0], null, .12);
+    const on = (a, b, r = R) => new T.Vector3(Math.sin(a) * Math.cos(b) * r, Math.sin(b) * r, Math.cos(a) * Math.cos(b) * r); // точка на кулі
+    const put = (m, a, b) => { m.rotation.order = 'YXZ'; m.rotation.set(-b, a, 0); return m; };
+    // очі
+    const eyes = [-1, 1].map(s => { const g = new T.Group(), a = s * .33, b = .3; g.position.copy(on(a, b, R - .04)); put(g, a, b); ball.add(g);
+      add(g, S(1), M(INK, { roughness: .12 }), [0, 0, 0], [.46, .78, .2], 0);
+      add(g, S(1, 14, 10), new T.MeshBasicMaterial({ color: 0xffffff }), [-.13, .34, .15], [.15, .2, .08], 0); return g; });
+    // усмішка: трубка по поверхні кулі
+    const pts = []; for (let i = 0; i <= 28; i++) { const u = i / 14 - 1; pts.push(on(u * .6, -.36 + .3 * u * u, R + .02)); }
+    const ink = M(INK, { roughness: .3 }), mouth = add(ball, new T.TubeGeometry(new T.CatmullRomCurve3(pts), 60, .17, 12), ink, null, null, 0);
+    [pts[0], pts[28]].forEach(v => add(ball, S(.24, 16, 12), ink, [v.x, v.y, v.z], null, 0));
+    // рум'янець
+    [-1, 1].forEach(s => { const a = s * .74, b = .02; put(add(ball, S(1, 20, 14), M('#ff9a4a', { transparent: true, opacity: .55 }), on(a, b, R - .06).toArray(), [.62, .42, .14], 0), a, b).castShadow = false; });
+    // ручки в рукавичках
+    const arms = [-1, 1].map(s => { const g = new T.Group(); g.position.set(s * 3.85, 4.7, .5); body.add(g);
+      const c = add(g, new T.CylinderGeometry(.24, .24, 1.5, 12), M('#e6ab00'), [s * .5, -.35, 0], null, .06); c.rotation.z = s * 1.0;
+      add(g, S(.68, 24, 18), M('#ffffff', { roughness: .5 }), [s * 1.2, -.85, .05], [1, 1.05, .9], .08); add(g, S(.27, 14, 10), M('#ffffff', { roughness: .5 }), [s * .86, -.5, .45], null, .06); return g; });
+    // ніжки й кросівки
+    [-1, 1].forEach(s => { add(body, new T.CylinderGeometry(.28, .28, 1.6, 12), M('#e6ab00'), [s * 1.35, 1.35, 0], null, .06);
+      add(root, S(1, 28, 18), M('#3a5ff0', { roughness: .4 }), [s * 1.45, .62, .4], [.95, .6, 1.35], .08); add(root, new T.CylinderGeometry(1, 1, .28, 28), M('#ffffff'), [s * 1.45, .14, .4], [1, 1, 1.4], .06); add(root, S(.2, 12, 8), M('#d3f75b'), [s * 1.45, 1.13, .85], [2, .7, 1], 0); });
+    return { root, tick(t) {
+      const c = t % 6, j = c > 4.6 && c < 5.4 ? Math.sin((c - 4.6) / .8 * Math.PI) : 0, w = Math.sin(t * 2.2);
+      body.position.y = j * 1.3; root.scale.y = 1 + w * .012; ball.rotation.z = w * .05; ball.rotation.y = Math.sin(t * .8) * .14; ball.scale.set(1 + w * .01 - j * .03, 1 - w * .012 + j * .05, 1 + w * .01 - j * .03);
+      const bl = t % 3.4 > 3.24 ? .12 : 1, wink = c > 2.3 && c < 2.9 ? .12 : bl; eyes[0].scale.y = bl; eyes[1].scale.y = wink;
+      arms[0].rotation.z = -.1 - j * 1.1 + w * .08; arms[1].rotation.z = (c > 1.6 && c < 3.4 ? 1.35 + Math.sin(t * 11) * .25 : .1) + j * 1.1 - w * .08; } };
+  }
+
   const LIST = {
     colgate: { name: 'Колгейт пес', make: colgate },
     burmalda: { name: 'Бурмалда', make: burmalda },
     kotost: { name: 'Котость', make: kotost },
     cheremsha: { name: 'Черемша', make: cheremsha },
-    b: { name: 'Бь', make: b }
+    b: { name: 'Бь', make: b },
+    smile: { name: 'Смайл', make: smile }
   };
   window.In4Pets = { LIST, build: id => LIST[id].make() };
 })();

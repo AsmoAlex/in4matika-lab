@@ -7,7 +7,8 @@
     burmalda: { name: 'Бурмалда', file: 'Burmalda-V3.glb' },
     kotost: { name: 'Котость', file: 'Calico.glb' },
     cheremsha: { name: 'Черемша', file: 'Cheremsha.glb' },
-    b: { name: 'Бь', code: 'b' }
+    b: { name: 'Бь', code: 'b' },
+    smile: { name: 'Смайл', code: 'smile' }
   };
   const SCALE = 9, cache = {};
   function load(onEach) {
