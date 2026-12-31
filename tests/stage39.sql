@@ -1,0 +1,41 @@
+-- Етап 39: сповіщення по класах і подарунок Байтсів. Відкочується.
+do $$
+declare aid uuid; adm text; a uuid; b uuid; ta text; tb text; r text := E'\n'; j jsonb; n uuid; c0 integer;
+begin
+  insert into public.admins (username, pw_hash) values ('ci-' || md5(random()::text), 'x') returning id into aid;
+  adm := public._new_token(); insert into public.sessions (token_hash, admin_id, expires_at) values (public._hash(adm), aid, now() + interval '1 hour');
+  a := ((public.admin_create_student(adm, 'Подарунок Перший', 'ЦІ-А'))->>'id')::uuid; ta := (public.student_login((public.admin_reset_code(adm, a))->>'code'))->>'token';
+  b := ((public.admin_create_student(adm, 'Подарунок Другий', 'ЦІ-Б'))->>'id')::uuid; tb := (public.student_login((public.admin_reset_code(adm, b))->>'code'))->>'token';
+  update public.announcements set published_at = null, classes = '{}';
+  select coins into c0 from public.students where id = a;
+  set local role anon;
+  n := public.admin_news_save(adm, null, '{"title":"Тест","body":"Привіт, {клас}!","by_class":true,"coins":100,"cover":"https://in4matika.org.ua/app/assets/news/ny2027.webp"}');
+  r := r || '1 чернетку не видно: ' || (public.student_news(ta)->'popup' = 'null') || E'\n';
+  begin perform public.student_news_claim(ta, n); r := r || E'2 ПОМИЛКА\n'; exception when others then r := r || E'2 чернетку не забрати: true\n'; end;
+  begin perform public.admin_news_publish(adm, n, true); r := r || E'3 ПОМИЛКА\n'; exception when others then r := r || E'3 без класу не публікується: true\n'; end;
+  perform public.admin_news_send(adm, n, 'ТЕСТ');
+  r := r || '4 тест не потрапляє учням: ' || (public.student_news(ta)->'popup' = 'null') || E'\n';
+  perform public.admin_news_send(adm, n, 'ЦІ-А'); perform public.admin_news_send(adm, n, 'ЦІ-А');
+  j := public.student_news(ta)->'popup';
+  r := r || '5 свій клас бачить, клас підставлено: ' || (j->>'id' = n::text and j->>'body' = 'Привіт, ЦІ-А!' and public.student_brief(ta)->>'gift_coins' = '100') || E'\n';
+  r := r || '6 інший клас не бачить: ' || (public.student_news(tb)->'popup' = 'null' and public.student_news(tb)->'list' = '[]' and public.student_brief(tb)->>'gift_coins' = '0') || E'\n';
+  begin perform public.student_news_claim(tb, n); r := r || E'7 ПОМИЛКА\n'; exception when others then r := r || E'7 інший клас не забере: true\n'; end;
+  r := r || '8 на головній немає: ' || (public.news_public(20) = '[]') || E'\n';
+  perform public.student_news_seen(ta, n);
+  r := r || '9 закрив без «Забрати» — чекає далі: ' || (public.student_news(ta)->'popup'->>'id' = n::text) || E'\n';
+  j := public.student_news_claim(ta, n);
+  r := r || '10 +100: ' || (j->>'got' = '100' and (j->>'coins')::int = c0 + 100) || E'\n';
+  j := public.student_news_claim(ta, n);
+  r := r || '11 вдруге нічого: ' || (j->>'got' = '0' and (j->>'coins')::int = c0 + 100 and public.student_news(ta)->'popup' = 'null' and public.student_brief(ta)->>'gift_coins' = '0') || E'\n';
+  perform public.admin_news_publish(adm, n, true, true); perform public.admin_news_publish(adm, n, false); perform public.admin_news_send(adm, n, 'ЦІ-А');
+  r := r || '12 після повторного надсилання теж: ' || (public.student_news_claim(ta, n)->>'got' = '0') || E'\n';
+  select x into j from jsonb_array_elements(public.admin_news(adm)->'list') x where x->>'id' = n::text;
+  r := r || '13 лічильники в адмінці: ' || (j->>'claimed' = '1' and j->>'aud' = '1' and j->'by' @> '[{"c":"ЦІ-А","n":1,"got":1},{"c":"ЦІ-Б","n":1,"got":0}]') || E'\n';
+  perform public.admin_news_save(adm, n, '{"title":"Тест 2"}');
+  select x into j from jsonb_array_elements(public.admin_news(adm)->'list') x where x->>'id' = n::text;
+  r := r || '14 стара адмінка не стирає налаштувань: ' || (j->>'coins' = '100' and (j->>'by_class')::boolean) || E'\n';
+  begin perform public.admin_news_send(ta, n, 'ЦІ-Б'); r := r || E'15 ПОМИЛКА\n'; exception when others then r := r || E'15 учень не надішле: true\n'; end;
+  n := public.admin_news_save(adm, null, '{"title":"Для всіх"}'); perform public.admin_news_publish(adm, n, true);
+  r := r || '16 звичайна новина для всіх працює: ' || (public.student_news(tb)->'popup'->>'id' = n::text and jsonb_array_length(public.news_public(20)) = 1) || E'\n';
+  raise exception '%', r;
+end $$;
